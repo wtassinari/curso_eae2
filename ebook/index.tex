@@ -1,0 +1,1876 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  a4paper,
+]{scrbook}
+
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else  
+    % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[top=25mm,bottom=25mm,left=25mm,right=25mm]{geometry}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{5}
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+\makeatletter
+\@ifpackageloaded{tcolorbox}{}{\usepackage[skins,breakable]{tcolorbox}}
+\@ifpackageloaded{fontawesome5}{}{\usepackage{fontawesome5}}
+\definecolor{quarto-callout-color}{HTML}{909090}
+\definecolor{quarto-callout-note-color}{HTML}{0758E5}
+\definecolor{quarto-callout-important-color}{HTML}{CC1914}
+\definecolor{quarto-callout-warning-color}{HTML}{EB9113}
+\definecolor{quarto-callout-tip-color}{HTML}{00A047}
+\definecolor{quarto-callout-caution-color}{HTML}{FC5300}
+\definecolor{quarto-callout-color-frame}{HTML}{acacac}
+\definecolor{quarto-callout-note-color-frame}{HTML}{4582ec}
+\definecolor{quarto-callout-important-color-frame}{HTML}{d9534f}
+\definecolor{quarto-callout-warning-color-frame}{HTML}{f0ad4e}
+\definecolor{quarto-callout-tip-color-frame}{HTML}{02b875}
+\definecolor{quarto-callout-caution-color-frame}{HTML}{fd7e14}
+\makeatother
+\makeatletter
+\@ifpackageloaded{bookmark}{}{\usepackage{bookmark}}
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+
+\usepackage{bookmark}
+
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  pdftitle={Estatística Aplicada à Epidemiologia II},
+  pdfauthor={Wagner Tassinari · ENSP/Fiocruz},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Estatística Aplicada à Epidemiologia II}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Correlação, modelos de regressão e aplicações em Epidemiologia
+com R}
+\author{Wagner Tassinari · ENSP/Fiocruz}
+\date{2026}
+
+\begin{document}
+\frontmatter
+\maketitle
+
+\renewcommand*\contentsname{Table of contents}
+{
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+
+\mainmatter
+\bookmarksetup{startatroot}
+
+\chapter*{Prefácio}\label{prefuxe1cio}
+\addcontentsline{toc}{chapter}{Prefácio}
+
+\markboth{Prefácio}{Prefácio}
+
+Este ebook reúne o conteúdo da disciplina \textbf{Estatística Aplicada à
+Epidemiologia II}, ministrada na Escola Nacional de Saúde Pública Sergio
+Arouca (ENSP/Fiocruz). Ele foi escrito para um público específico:
+mestrandos e doutorandos da área da Saúde que precisam compreender,
+aplicar e \textbf{interpretar criticamente} modelos estatísticos em seus
+projetos de dissertação ou tese --- e que, muitas vezes, não têm
+familiaridade prévia com a linguagem matemática.
+
+Por isso, o texto começa quase sempre pelo \textbf{problema
+epidemiológico}, e não pela fórmula. Cada capítulo foi organizado para
+responder a quatro perguntas:
+
+\textbf{Qual problema epidemiológico queremos investigar?} \textbf{Por
+que esse método estatístico é adequado?} \textbf{Como realizar a análise
+no R?} \textbf{Como interpretar os resultados para responder à pergunta
+de pesquisa?}
+
+\section*{Para quem este material foi
+escrito}\label{para-quem-este-material-foi-escrito}
+\addcontentsline{toc}{section}{Para quem este material foi escrito}
+
+\markright{Para quem este material foi escrito}
+
+O material pressupõe que você já cursou Estatística Aplicada à
+Epidemiologia I ou tem noções de estatística descritiva, probabilidade e
+inferência (intervalos de confiança e testes de hipótese). Não pressupõe
+domínio de álgebra avançada: as fórmulas aparecem quando ajudam a
+entender a lógica, sempre acompanhadas da explicação de cada símbolo.
+
+O objetivo não é formar especialistas em teoria estatística, mas
+capacitar você a reconhecer quando cada método se aplica, executá-lo com
+segurança e defender as escolhas metodológicas na banca.
+
+\section*{Como o material está
+organizado}\label{como-o-material-estuxe1-organizado}
+\addcontentsline{toc}{section}{Como o material está organizado}
+
+\markright{Como o material está organizado}
+
+Cada capítulo tem a mesma estrutura, para facilitar o estudo e a
+consulta:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Seção
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+O que você encontra
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Problema epidemiológico & Uma pergunta concreta de Saúde Pública que
+motiva o método \\
+Conceitos essenciais & A ideia do método em linguagem acessível \\
+A matemática, sem susto & As expressões necessárias, com cada símbolo
+explicado \\
+Como fazer no R & O passo a passo comentado, usando a base do curso \\
+Interpretando os resultados & O que cada número da saída significa \\
+Cuidados e erros comuns & Pressupostos, armadilhas e más
+interpretações \\
+Ligação com a dissertação & Como aplicar ao seu próprio projeto \\
+Exercícios & Prática graduada, com gabarito separado \\
+\end{longtable}
+
+Cada capítulo tem três materiais de apoio: os \textbf{slides} da aula, a
+\textbf{lista de exercícios} e o \textbf{gabarito comentado}, com os
+comandos em R.
+
+\section*{A base de dados do curso}\label{a-base-de-dados-do-curso}
+\addcontentsline{toc}{section}{A base de dados do curso}
+
+\markright{A base de dados do curso}
+
+Todos os exemplos usam a mesma base: uma coorte hipotética de
+\textbf{900 nascimentos} em uma maternidade pública, com variáveis
+maternas, de assistência pré-natal e de desfechos perinatais. Os dados
+são \textbf{simulados} --- não correspondem a pessoas reais --- e
+existem por três razões:
+
+\begin{itemize}
+\tightlist
+\item
+  permitem praticar sem qualquer questão ética ou de confidencialidade;
+\item
+  garantem que todos obtenham exatamente os mesmos resultados (a
+  simulação usa uma semente fixa);
+\item
+  foram construídos para que as associações tenham magnitudes realistas
+  e permitam discutir confundimento.
+\end{itemize}
+
+O script que gera a base (\texttt{R/00\_simula\_dados.R}) está
+disponível no projeto e pode ser modificado: alterar parâmetros e
+observar o que muda nos resultados é uma excelente forma de aprender.
+
+\section*{Pré-requisitos de
+software}\label{pruxe9-requisitos-de-software}
+\addcontentsline{toc}{section}{Pré-requisitos de software}
+
+\markright{Pré-requisitos de software}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{R} (versão 4.3 ou superior) e \textbf{Positron} ou
+  \textbf{RStudio}.
+\item
+  Pacotes: \texttt{tidyverse}, \texttt{broom}, \texttt{corrplot},
+  \texttt{car}, \texttt{performance} e, para o capítulo de DAGs,
+  \texttt{dagitty} e \texttt{ggdag}.
+\item
+  \textbf{Quarto} para renderizar este ebook e os slides.
+\end{itemize}
+
+\section*{Uma última
+recomendação}\label{uma-uxfaltima-recomendauxe7uxe3o}
+\addcontentsline{toc}{section}{Uma última recomendação}
+
+\markright{Uma última recomendação}
+
+Leia com o R aberto. Digitar o código, errar, corrigir e ver o resultado
+na sua tela ensina muito mais do que a leitura passiva. E, sempre que
+possível, repita cada análise com os dados do \textbf{seu} projeto: é
+assim que a estatística deixa de ser uma disciplina e passa a ser uma
+ferramenta de pesquisa.
+
+\bookmarksetup{startatroot}
+
+\chapter{Apresentação da
+disciplina}\label{apresentauxe7uxe3o-da-disciplina}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-note-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-note-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Capítulo em elaboração}, toprule=.15mm]
+
+Este capítulo está sendo redigido.
+
+\end{tcolorbox}
+
+\bookmarksetup{startatroot}
+
+\chapter{Correlação entre
+variáveis}\label{correlauxe7uxe3o-entre-variuxe1veis}
+
+\section{Qual problema queremos
+investigar?}\label{qual-problema-queremos-investigar}
+
+Em uma maternidade pública, a equipe de vigilância em saúde observa que
+alguns recém-nascidos chegam com peso muito abaixo do esperado. Uma das
+primeiras perguntas que surgem é simples: \textbf{bebês nascidos mais
+cedo nascem mais leves?} E, se sim, \textbf{quão forte é essa relação}?
+
+Essa pergunta é o ponto de partida natural de qualquer análise
+bivariada. Antes de construir modelos, antes de ajustar confundidores,
+precisamos saber se existe sinal para investigar --- e de que magnitude.
+
+\textbf{Pergunta de pesquisa:} na coorte de nascimentos estudada, o peso
+ao nascer se associa à idade gestacional? Qual é a direção e a força
+dessa associação?
+
+O instrumento mais direto para responder é o \textbf{coeficiente de
+correlação}. Neste capítulo, vamos entender o que ele mede, como
+calculá-lo no R, como interpretá-lo --- e, sobretudo, \textbf{o que ele
+não permite concluir}.
+
+\section{Por que a correlação vem antes dos
+modelos}\label{por-que-a-correlauxe7uxe3o-vem-antes-dos-modelos}
+
+A correlação é a forma mais simples de resumir a relação entre duas
+variáveis numéricas. Ela tem três virtudes didáticas:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{É intuitiva:} descreve se as variáveis ``caminham juntas'' e
+  quão perto isso está de uma linha reta.
+\item
+  \textbf{É a base da regressão:} o \(R^2\) da regressão linear simples
+  é exatamente o quadrado do coeficiente de correlação de Pearson.
+  Entender a correlação é entender o que o modelo vai quantificar.
+\item
+  \textbf{Expõe os limites da análise bivariada:} ao estudá-la, você
+  percebe por que precisamos de modelos múltiplos e de um raciocínio
+  causal (Capítulo 4).
+\end{itemize}
+
+\section{O que a correlação mede}\label{o-que-a-correlauxe7uxe3o-mede}
+
+Um gráfico de dispersão (\emph{scatter plot}) mostra a relação entre
+duas variáveis: cada ponto é uma observação, com o valor de \(x\) no
+eixo horizontal e o de \(y\) no vertical.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(dados, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ idade\_gest, }\AttributeTok{y =}\NormalTok{ peso\_nasc)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.45}\NormalTok{, }\AttributeTok{colour =} \StringTok{"\#123E5A"}\NormalTok{, }\AttributeTok{size =} \DecValTok{2}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Idade gestacional (semanas)"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Peso ao nascer (g)"}\NormalTok{) }\SpecialCharTok{+}
+\NormalTok{  tema}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{02_correlacao_files/figure-pdf/unnamed-chunk-1-1.pdf}}
+
+}
+
+\caption{Dispersão entre idade gestacional e peso ao nascer na coorte (n
+= 900).}
+
+\end{figure}%
+
+O padrão é claro: à medida que a idade gestacional aumenta, o peso tende
+a aumentar. Mas há muita dispersão --- dois bebês com a mesma idade
+gestacional podem diferir em centenas de gramas.
+
+O coeficiente de correlação resume esse padrão em um único número entre
+\(-1\) e \(+1\), descrevendo três coisas:
+
+\textbf{Direção.} Valores positivos indicam que as duas variáveis
+crescem juntas; valores negativos, que uma cresce quando a outra
+diminui.
+
+\textbf{Força.} Quanto mais próximo de \(\pm 1\), mais os pontos se
+aproximam de uma reta. Quanto mais próximo de zero, mais dispersa é a
+nuvem de pontos.
+
+\textbf{Forma (linear).} O coeficiente mede associação \textbf{linear}.
+Uma relação em U ou em curva pode ter coeficiente próximo de zero, mesmo
+sendo forte.
+
+\section{A fórmula de Pearson, sem
+susto}\label{a-fuxf3rmula-de-pearson-sem-susto}
+
+O coeficiente de correlação de Pearson é calculado assim:
+
+\[
+r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2}\;\sqrt{\sum_{i=1}^{n}(y_i - \bar{y})^2}}
+\]
+
+Vamos por partes:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x_i\) e \(y_i\) são os valores das duas variáveis para a observação
+  \(i\) (aqui, a idade gestacional e o peso de cada bebê).
+\item
+  \(\bar{x}\) e \(\bar{y}\) são as médias de cada variável.
+\item
+  \((x_i - \bar{x})\) é o quanto aquela observação está \textbf{acima ou
+  abaixo da média} em \(x\).
+\item
+  O produto \((x_i - \bar{x})(y_i - \bar{y})\) é \textbf{positivo}
+  quando a observação está acima da média nas duas variáveis (ou abaixo
+  nas duas) e \textbf{negativo} quando está acima em uma e abaixo na
+  outra.
+\item
+  A soma desses produtos (a chamada \textbf{covariância}) indica a
+  direção geral: se os desvios caminham juntos, a soma é positiva.
+\item
+  O denominador apenas \textbf{padroniza} o resultado, colocando-o na
+  escala de \(-1\) a \(+1\), independentemente das unidades de medida
+  (gramas, semanas, salários mínimos).
+\end{itemize}
+
+\textbf{A ideia em uma frase:} o coeficiente pergunta ``quando uma
+variável está acima da sua média, a outra também tende a estar?'' --- e
+quantifica essa tendência.
+
+Você não precisa calcular nada disso à mão. O R faz a conta; o que
+importa é entender o que o número significa.
+
+\section{\texorpdfstring{O coeficiente de determinação:
+\(r^2\)}{O coeficiente de determinação: r\^{}2}}\label{o-coeficiente-de-determinauxe7uxe3o-r2}
+
+Elevar \(r\) ao quadrado responde a outra pergunta: \textbf{que fração
+da variação de uma variável é acompanhada pela outra?}
+
+Se \(r = 0{,}60\), então \(r^2 = 0{,}36\): cerca de 36\% da
+variabilidade do peso ao nascer está associada à idade gestacional. Os
+outros 64\% dependem de outros fatores --- genética, nutrição materna,
+tabagismo, condições do parto.
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-note-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-note-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{``Explicar'' não é ``causar''}, toprule=.15mm]
+
+Quando dizemos que a idade gestacional ``explica'' 36\% da variação do
+peso, estamos falando de \textbf{variação compartilhada}, não de
+mecanismo causal. É uma medida descritiva da sobreposição entre as duas
+variáveis.
+
+\end{tcolorbox}
+
+\section{Pearson ou Spearman?}\label{pearson-ou-spearman}
+
+O coeficiente de \textbf{Spearman} (\(\rho\)) aplica a mesma lógica aos
+\textbf{postos} das observações, e não aos valores. Ele é útil quando:
+
+\begin{itemize}
+\tightlist
+\item
+  as variáveis são \textbf{ordinais} (escolaridade, escala de dor,
+  estágio da doença);
+\item
+  a distribuição é muito \textbf{assimétrica} (como a renda);
+\item
+  existem \textbf{outliers} que distorcem o Pearson;
+\item
+  a relação é \textbf{monotônica}, mas não linear.
+\end{itemize}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Coeficiente
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+O que mede
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Quando usar
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Pearson (\(r\)) & Associação linear entre os valores & Variáveis
+numéricas, relação aproximadamente linear, sem outliers extremos \\
+Spearman (\(\rho\)) & Associação monotônica entre os postos & Variáveis
+ordinais, distribuições assimétricas, presença de outliers \\
+\end{longtable}
+
+\section{Como fazer no R}\label{como-fazer-no-r}
+
+Com a base carregada, os comandos são curtos:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Coeficiente de Pearson}
+\FunctionTok{cor}\NormalTok{(dados}\SpecialCharTok{$}\NormalTok{peso\_nasc, dados}\SpecialCharTok{$}\NormalTok{idade\_gest)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.6004314
+\end{verbatim}
+
+O valor é aproximadamente 0,60. Para obter também o teste de hipótese e
+o intervalo de confiança:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cor.test}\NormalTok{(dados}\SpecialCharTok{$}\NormalTok{peso\_nasc, dados}\SpecialCharTok{$}\NormalTok{idade\_gest)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+
+    Pearson's product-moment correlation
+
+data:  dados$peso_nasc and dados$idade_gest
+t = 22.5, df = 898, p-value < 2.2e-16
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ 0.5569359 0.6406426
+sample estimates:
+      cor 
+0.6004314 
+\end{verbatim}
+
+Para o coeficiente de Spearman:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cor}\NormalTok{(dados}\SpecialCharTok{$}\NormalTok{peso\_nasc, dados}\SpecialCharTok{$}\NormalTok{idade\_gest, }\AttributeTok{method =} \StringTok{"spearman"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 0.5005099
+\end{verbatim}
+
+\subsection{Várias variáveis de uma
+vez}\label{vuxe1rias-variuxe1veis-de-uma-vez}
+
+Quando você quer explorar várias variáveis numéricas, a matriz de
+correlações ajuda:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{dados }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{select}\NormalTok{(peso\_nasc, idade\_gest, renda\_sm, consultas\_prenatal, idade\_mae) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{cor}\NormalTok{() }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{round}\NormalTok{(}\DecValTok{2}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{corrplot}\NormalTok{(}\AttributeTok{method =} \StringTok{"color"}\NormalTok{, }\AttributeTok{addCoef.col =} \StringTok{"black"}\NormalTok{,}
+           \AttributeTok{tl.col =} \StringTok{"black"}\NormalTok{, }\AttributeTok{tl.srt =} \DecValTok{35}\NormalTok{, }\AttributeTok{number.cex =} \FloatTok{0.8}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{02_correlacao_files/figure-pdf/unnamed-chunk-5-1.pdf}}
+
+}
+
+\caption{Matriz de correlações entre cinco variáveis da coorte.}
+
+\end{figure}%
+
+\section{\texorpdfstring{Interpretando a saída do
+\texttt{cor.test()}}{Interpretando a saída do cor.test()}}\label{interpretando-a-sauxedda-do-cor.test}
+
+A saída completa tem cinco informações que você vai usar:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cor.test}\NormalTok{(dados}\SpecialCharTok{$}\NormalTok{peso\_nasc, dados}\SpecialCharTok{$}\NormalTok{idade\_gest) }\SpecialCharTok{|\textgreater{}} \FunctionTok{tidy}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+# A tibble: 1 x 8
+  estimate statistic  p.value parameter conf.low conf.high method    alternative
+     <dbl>     <dbl>    <dbl>     <int>    <dbl>     <dbl> <chr>     <chr>      
+1    0.600      22.5 2.90e-89       898    0.557     0.641 Pearson'~ two.sided  
+\end{verbatim}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{estimate (0,60):} a força e a direção da associação linear.
+\item
+  \textbf{statistic (t):} o valor da estatística de teste, calculado a
+  partir de \(r\) e do tamanho da amostra.
+\item
+  \textbf{p.value:} a probabilidade de observar um coeficiente tão
+  distante de zero se, na população, não houvesse associação.
+\item
+  \textbf{conf.low e conf.high:} o intervalo de confiança de 95\% para o
+  coeficiente na população.
+\item
+  \textbf{method:} o método utilizado (Pearson, por padrão).
+\end{itemize}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-important-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-important-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-important-color}{\faExclamation}\hspace{0.5em}{O que o p-valor não diz}, toprule=.15mm]
+
+O p-valor \textbf{não} mede a força da associação nem a relevância dela
+para a Saúde Pública. Com amostras grandes, coeficientes pequenos podem
+ter p-valores minúsculos. Reporte sempre o coeficiente, o intervalo de
+confiança \textbf{e} o p-valor --- nessa ordem de importância.
+
+\end{tcolorbox}
+
+\section{Três armadilhas que você vai
+encontrar}\label{truxeas-armadilhas-que-vocuxea-vai-encontrar}
+
+\subsection{Correlação não é
+causalidade}\label{correlauxe7uxe3o-nuxe3o-uxe9-causalidade}
+
+Na nossa coorte, renda familiar e número de consultas de pré-natal têm
+correlação de aproximadamente 0,64. Isso é compatível com várias
+histórias causais diferentes:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Renda → consultas:} famílias com mais recursos conseguem
+  comparecer às consultas com mais frequência.
+\item
+  \textbf{Consultas → renda:} pouco plausível, mas possível se o
+  acompanhamento gerar benefícios.
+\item
+  \textbf{Terceiro fator:} escolaridade, acesso geográfico e vínculo com
+  a unidade afetam as duas variáveis.
+\end{itemize}
+
+A correlação é compatível com todas elas e não permite escolher entre
+elas. Para isso, precisamos de um desenho de estudo adequado, de
+controle de confundimento e de um modelo causal explícito --- o assunto
+do Capítulo 4 (DAGs).
+
+\subsection{\texorpdfstring{O quarteto de Anscombe: o mesmo \(r\),
+realidades
+diferentes}{O quarteto de Anscombe: o mesmo r, realidades diferentes}}\label{o-quarteto-de-anscombe-o-mesmo-r-realidades-diferentes}
+
+Quatro conjuntos de dados podem ter exatamente a mesma correlação (0,82)
+e a mesma reta de regressão, e ainda assim descreverem situações
+completamente distintas: uma relação linear, uma curva, um outlier que
+``puxa'' a reta e uma observação alavanca.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../images/fig_anscombe.png}}
+
+}
+
+\caption{Quarteto de Anscombe: mesma correlação, formas completamente
+diferentes.}
+
+\end{figure}%
+
+A lição é simples e vale para toda a disciplina: \textbf{olhe sempre o
+gráfico antes de confiar no número}.
+
+\subsection{Outliers, faixa restrita e não
+linearidade}\label{outliers-faixa-restrita-e-nuxe3o-linearidade}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Outliers:} um único valor extremo pode criar ou destruir uma
+  correlação.
+\item
+  \textbf{Restrição de faixa:} se você estudar apenas bebês a termo, a
+  correlação entre idade gestacional e peso cai (de 0,60 para cerca de
+  0,41), não porque a relação desapareceu, mas porque a variação da
+  exposição ficou menor.
+\item
+  \textbf{Não linearidade:} relações em U têm coeficiente próximo de
+  zero apesar de fortes.
+\item
+  \textbf{Agregação:} correlações calculadas com médias de municípios
+  não valem para indivíduos (falácia ecológica).
+\end{itemize}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{dados }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ idade\_gest, }\AttributeTok{y =}\NormalTok{ peso\_nasc)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.35}\NormalTok{, }\AttributeTok{colour =} \StringTok{"\#123E5A"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{colour =} \StringTok{"\#B4553F"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =} \FunctionTok{paste0}\NormalTok{(}\StringTok{"Toda a base (r = "}\NormalTok{, }\FunctionTok{round}\NormalTok{(}\FunctionTok{cor}\NormalTok{(dados}\SpecialCharTok{$}\NormalTok{peso\_nasc, dados}\SpecialCharTok{$}\NormalTok{idade\_gest), }\DecValTok{2}\NormalTok{), }\StringTok{")"}\NormalTok{),}
+       \AttributeTok{x =} \StringTok{"Idade gestacional"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Peso (g)"}\NormalTok{) }\SpecialCharTok{+}
+\NormalTok{  tema}
+\NormalTok{dados }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(prematuro }\SpecialCharTok{==} \StringTok{"Nao"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ idade\_gest, }\AttributeTok{y =}\NormalTok{ peso\_nasc)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.35}\NormalTok{, }\AttributeTok{colour =} \StringTok{"\#2C7A6B"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{FALSE}\NormalTok{, }\AttributeTok{colour =} \StringTok{"\#B4553F"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =} \FunctionTok{paste0}\NormalTok{(}\StringTok{"Apenas a termo (r = "}\NormalTok{,}
+                      \FunctionTok{round}\NormalTok{(}\FunctionTok{cor}\NormalTok{(}\FunctionTok{filter}\NormalTok{(dados, prematuro }\SpecialCharTok{==} \StringTok{"Nao"}\NormalTok{)}\SpecialCharTok{$}\NormalTok{peso\_nasc,}
+                                \FunctionTok{filter}\NormalTok{(dados, prematuro }\SpecialCharTok{==} \StringTok{"Nao"}\NormalTok{)}\SpecialCharTok{$}\NormalTok{idade\_gest), }\DecValTok{2}\NormalTok{), }\StringTok{")"}\NormalTok{),}
+       \AttributeTok{x =} \StringTok{"Idade gestacional"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Peso (g)"}\NormalTok{) }\SpecialCharTok{+}
+\NormalTok{  tema}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}
+
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{02_correlacao_files/figure-pdf/unnamed-chunk-7-1.pdf}}
+
+}
+
+\subcaption{Restrição de faixa: a mesma relação, com e sem os
+prematuros.}
+
+\end{figure}%
+
+\end{minipage}%
+%
+\begin{minipage}{0.50\linewidth}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{02_correlacao_files/figure-pdf/unnamed-chunk-7-2.pdf}}
+
+}
+
+\subcaption{Restrição de faixa: a mesma relação, com e sem os
+prematuros.}
+
+\end{figure}%
+
+\end{minipage}%
+
+\end{figure}%
+
+\section{Como relatar o resultado}\label{como-relatar-o-resultado}
+
+Um bom parágrafo de correlação informa a população e o tamanho da
+amostra, o coeficiente com o intervalo de confiança, a interpretação da
+direção e da força e uma frase sobre os limites da análise.
+
+\begin{quote}
+Na coorte estudada (n = 900), o peso ao nascer apresentou correlação
+linear positiva de forte magnitude com a idade gestacional
+(\(r = 0{,}60\); IC95\% 0,56--0,64; \(p < 0{,}001\)), indicando que
+recém-nascidos mais prematuros tenderam a apresentar menor peso. A idade
+gestacional respondeu por cerca de 36\% da variação do peso
+(\(r^2 = 0{,}36\)), sugerindo que outros fatores --- como tabagismo
+materno e condições socioeconômicas --- também contribuem para o
+desfecho. Como se trata de análise bivariada, não é possível separar o
+efeito da idade gestacional do de outros determinantes.
+\end{quote}
+
+\section{Ligação com a
+dissertação}\label{ligauxe7uxe3o-com-a-dissertauxe7uxe3o}
+
+A correlação é útil em três momentos do seu projeto:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Análise exploratória:} para identificar associações
+  promissoras antes de modelar.
+\item
+  \textbf{Verificação de multicolinearidade:} duas variáveis muito
+  correlacionadas não devem entrar juntas em um modelo múltiplo
+  (Capítulo 5).
+\item
+  \textbf{Comunicação inicial:} gráficos de dispersão são excelentes
+  figuras para a seção de resultados preliminares.
+\end{itemize}
+
+O que ela \textbf{não} faz: substituir um modelo, estimar efeitos
+ajustados ou sustentar afirmações causais.
+
+\section{Exercícios}\label{exercuxedcios}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Calcule a correlação entre \texttt{peso\_nasc} e
+  \texttt{consultas\_prenatal}. Interprete o sinal e a magnitude.
+\item
+  Compare Pearson e Spearman para \texttt{renda\_sm} e
+  \texttt{consultas\_prenatal}. Por que os valores diferem?
+\item
+  Faça o gráfico de dispersão de \texttt{peso\_nasc} ×
+  \texttt{renda\_sm}. A relação parece linear?
+\item
+  Recalcule a correlação peso × idade gestacional apenas entre bebês a
+  termo. O que aconteceu com \(r\)?
+\item
+  Escreva um parágrafo interpretando o resultado do exercício 1, como se
+  fosse para sua dissertação.
+\end{enumerate}
+
+\subsection{Resumo do capítulo}\label{resumo-do-capuxedtulo}
+
+\begin{itemize}
+\tightlist
+\item
+  A correlação mede \textbf{direção} e \textbf{força} de uma associação
+  \textbf{linear} entre duas variáveis numéricas.
+\item
+  \(r\) varia de \(-1\) a \(+1\); \(r^2\) informa a fração de variação
+  compartilhada.
+\item
+  Spearman é a alternativa para relações monotônicas não lineares,
+  variáveis ordinais e outliers.
+\item
+  Sempre examine o gráfico de dispersão antes de interpretar o
+  coeficiente.
+\item
+  Correlação não estabelece causalidade.
+\end{itemize}
+
+\section{Para saber mais}\label{para-saber-mais}
+
+\begin{itemize}
+\tightlist
+\item
+  Anscombe, F. J. (1973). Graphs in statistical analysis. \emph{The
+  American Statistician}, 27(1), 17--21.
+\item
+  Healy, K. (2019). \emph{Data Visualization: A Practical Introduction}.
+  Princeton University Press.
+\item
+  Rothman, K. J.; Greenland, S.; Lash, T. L. (2008). \emph{Modern
+  Epidemiology} (3ª ed.). Lippincott.
+\item
+  Manual de R para Epidemiologistas (tradução para português):
+  \url{https://epirhandbook.com/pt/index.pt.html}
+\end{itemize}
+
+\bookmarksetup{startatroot}
+
+\chapter{Regressão linear simples}\label{regressuxe3o-linear-simples}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-note-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-note-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Capítulo em elaboração}, toprule=.15mm]
+
+Este capítulo está sendo redigido.
+
+\end{tcolorbox}
+
+\bookmarksetup{startatroot}
+
+\chapter{DAGs: o que são e como fazer no
+R}\label{dags-o-que-suxe3o-e-como-fazer-no-r}
+
+\section{Qual problema queremos
+investigar?}\label{qual-problema-queremos-investigar-1}
+
+Imagine que você quer saber se o \textbf{pré-natal inadequado} aumenta a
+chance de \textbf{baixo peso ao nascer}. Você tem uma base com renda
+familiar, escolaridade, tabagismo, prematuridade e idade materna. A
+pergunta que trava muitos projetos aparece na hora:
+
+\begin{quote}
+``Quais variáveis eu coloco no modelo?''
+\end{quote}
+
+A resposta intuitiva --- ``todas as que eu tenho'' --- costuma estar
+errada. Incluir a variável errada pode \textbf{criar} uma associação que
+não existe; deixar de fora a variável certa mantém o
+\textbf{confundimento} no resultado.
+
+\textbf{A pergunta central deste capítulo:} como decidir, de forma
+transparente e defensável, quais variáveis ajustar em um modelo?
+
+A resposta não está nos dados. Está no \textbf{conhecimento sobre o
+problema}: na literatura, nos mecanismos biológicos, na experiência
+clínica e no desenho do estudo. O instrumento que torna esse
+conhecimento visível e discutível é o \textbf{DAG}.
+
+\section{O que é um DAG}\label{o-que-uxe9-um-dag}
+
+\textbf{DAG} é a sigla de \emph{Directed Acyclic Graph} --- em
+português, \textbf{gráfico acíclico direcionado}. Três palavras, três
+propriedades:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Gráfico:} é um conjunto de nós (caixas) e arestas (setas).
+\item
+  \textbf{Direcionado:} cada seta tem uma direção e indica uma
+  influência: \texttt{A\ →\ B} significa ``A influencia B''.
+\item
+  \textbf{Acíclico:} não há caminhos que retornem ao ponto de partida;
+  não existe \texttt{A\ →\ B\ →\ A}.
+\end{itemize}
+
+Cada nó é uma variável do estudo: a exposição (E), o desfecho (D), os
+confundidores, os mediadores. Cada seta é uma \textbf{hipótese de efeito
+direto}.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=0.65\linewidth,height=\textheight,keepaspectratio]{../images/fig_dag_confundidor.png}
+
+}
+
+\caption{DAG mínimo: exposição, desfecho e um confundidor.}
+
+\end{figure}%
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-important-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-important-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-important-color}{\faExclamation}\hspace{0.5em}{O DAG não é um modelo estatístico}, toprule=.15mm]
+
+O DAG \textbf{não é estimado} a partir dos dados e não produz
+coeficientes. Ele é um diagrama das suas suposições causais, construído
+\textbf{antes} da análise, com base no conhecimento do tema. A
+estatística entra depois, para estimar os efeitos à luz dessas
+suposições.
+
+\end{tcolorbox}
+
+\section{Como ler um DAG}\label{como-ler-um-dag}
+
+Ler um DAG é responder a três perguntas:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{O que influencia o quê?} Cada seta representa uma hipótese de
+  efeito direto que você deve conseguir justificar.
+\item
+  \textbf{Por quais caminhos a exposição se conecta ao desfecho?} Existe
+  o caminho que queremos medir (o efeito causal) e os caminhos ``de
+  trás'', que geram associação sem causalidade.
+\item
+  \textbf{Quais variáveis estão nos caminhos de trás?} São essas que
+  precisam ser controladas no modelo.
+\end{enumerate}
+
+\section{As três estruturas
+fundamentais}\label{as-truxeas-estruturas-fundamentais}
+
+Praticamente todo DAG é construído a partir de três blocos.
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../images/fig_dag_estruturas.png}}
+
+}
+
+\caption{Confundidor, mediador e colisor.}
+
+\end{figure}%
+
+\subsection{Confundidor (fork)}\label{confundidor-fork}
+
+\begin{verbatim}
+        C
+       ↙ ↘
+      E   D
+\end{verbatim}
+
+C causa a exposição \textbf{e} o desfecho. Isso cria uma associação
+entre E e D mesmo quando não há efeito causal. \textbf{Deve ser
+ajustado.}
+
+Exemplo: renda familiar influencia tanto o acesso ao pré-natal quanto o
+peso ao nascer.
+
+\subsection{Mediador (cadeia)}\label{mediador-cadeia}
+
+\begin{verbatim}
+      E → M → D
+\end{verbatim}
+
+O efeito da exposição sobre o desfecho passa pelo mediador. Ajustar pelo
+mediador \textbf{bloqueia} justamente a parte do efeito que queremos
+medir.
+
+Exemplo: o pré-natal inadequado aumenta a prematuridade, e a
+prematuridade reduz o peso ao nascer.
+
+\subsection{Colisor (collider)}\label{colisor-collider}
+
+\begin{verbatim}
+      E ↘
+          C
+      D ↗
+\end{verbatim}
+
+A variável do meio é \textbf{causada} pela exposição e pelo desfecho.
+Sem ajuste, E e D não se associam por esse caminho; ao ajustar (ou ao
+selecionar a amostra por ela), \textbf{surge} uma associação espúria.
+
+Exemplo: idade gestacional e baixo peso são ambas causas de internação
+em UTI neonatal. Estudar apenas os internados cria uma associação
+artificial entre as duas.
+
+\section{Caminhos: frente e trás}\label{caminhos-frente-e-truxe1s}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../images/fig_dag_backdoor.png}}
+
+}
+
+\caption{Caminho de trás (porta dos fundos) e caminho causal de
+interesse.}
+
+\end{figure}%
+
+No DAG acima:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Caminho causal:} E → D. É o efeito que queremos estimar.
+\item
+  \textbf{Caminho de trás:} E ← C → D. Gera associação entre E e D sem
+  que exista efeito causal.
+\end{itemize}
+
+Para estimar o efeito, é preciso \textbf{fechar todos os caminhos de
+trás}. Em geral, isso é feito incluindo as variáveis desses caminhos no
+modelo --- mas apenas as que \textbf{não} são descendentes da exposição.
+
+\section{O critério de porta dos
+fundos}\label{o-crituxe9rio-de-porta-dos-fundos}
+
+O critério que formaliza essa ideia é o \textbf{critério de porta dos
+fundos} (\emph{backdoor criterion}). Um conjunto de variáveis \textbf{Z}
+é suficiente para estimar o efeito de E sobre D se:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Nenhuma variável de Z é \textbf{descendente} da exposição (o que
+  exclui mediadores).
+\item
+  Todo caminho de trás entre E e D fica \textbf{bloqueado} por pelo
+  menos uma variável de Z.
+\end{enumerate}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{../images/fig_dag_ajuste.png}}
+
+}
+
+\caption{Ajuste correto x ajuste por mediador.}
+
+\end{figure}%
+
+O conjunto mínimo nem sempre é único: às vezes renda \textbf{ou}
+escolaridade fecham o caminho; às vezes é preciso ajustar pelas duas.
+
+\section{Construindo um DAG com
+honestidade}\label{construindo-um-dag-com-honestidade}
+
+Um DAG útil não é o mais completo possível: é o mais
+\textbf{transparente}. Um roteiro prático:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Comece pela pergunta.} Qual é a exposição? Qual é o desfecho?
+\item
+  \textbf{Liste as variáveis} que a literatura aponta como determinantes
+  de um ou de outro.
+\item
+  \textbf{Desenhe as setas} que você consegue justificar com uma frase.
+\item
+  \textbf{Identifique as estruturas:} confundidores, mediadores,
+  colisores.
+\item
+  \textbf{Simplifique:} cinco a oito variáveis costumam bastar para uma
+  dissertação.
+\item
+  \textbf{Registre as decisões:} cada seta deve ter uma justificativa na
+  seção de métodos.
+\end{itemize}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-tip-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-tip-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-tip-color}{\faLightbulb}\hspace{0.5em}{Teste de robustez}, toprule=.15mm]
+
+Um bom exercício é desenhar \textbf{dois ou três DAGs alternativos} (com
+ou sem determinada seta) e verificar se o conjunto de ajuste muda. Se
+mudar, discuta a diferença no texto --- isso mostra maturidade
+metodológica.
+
+\end{tcolorbox}
+
+\section{\texorpdfstring{DAG no R: a biblioteca
+\texttt{dagitty}}{DAG no R: a biblioteca dagitty}}\label{dag-no-r-a-biblioteca-dagitty}
+
+No R, o DAG é escrito como texto e interpretado pela biblioteca
+\texttt{dagitty}.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#| eval: false}
+\CommentTok{\# Instalação (uma única vez)}
+\FunctionTok{install.packages}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"dagitty"}\NormalTok{, }\StringTok{"ggdag"}\NormalTok{))}
+
+\FunctionTok{library}\NormalTok{(dagitty)}
+\FunctionTok{library}\NormalTok{(ggdag)}
+
+\NormalTok{dag }\OtherTok{\textless{}{-}} \FunctionTok{dagitty}\NormalTok{(}\StringTok{\textquotesingle{}dag \{}
+\StringTok{  renda        {-}\textgreater{} prenatal}
+\StringTok{  renda        {-}\textgreater{} baixo\_peso}
+\StringTok{  escolaridade {-}\textgreater{} renda}
+\StringTok{  escolaridade {-}\textgreater{} prenatal}
+\StringTok{  tabagismo    {-}\textgreater{} baixo\_peso}
+\StringTok{  idade\_gest   {-}\textgreater{} baixo\_peso}
+\StringTok{  prenatal     {-}\textgreater{} baixo\_peso}
+\StringTok{\}\textquotesingle{}}\NormalTok{)}
+
+\CommentTok{\# Desenho do DAG}
+\FunctionTok{ggdag}\NormalTok{(dag, }\AttributeTok{text =} \ConstantTok{FALSE}\NormalTok{) }\SpecialCharTok{+} \FunctionTok{theme\_dag}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+A sintaxe é simples: cada linha é uma seta. Os nomes das variáveis não
+podem conter espaços nem acentos --- use \texttt{baixo\_peso}, não
+``baixo peso''.
+
+\subsection{Perguntando o que ajustar}\label{perguntando-o-que-ajustar}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#| eval: false}
+\CommentTok{\# Todos os caminhos entre exposição e desfecho}
+\FunctionTok{paths}\NormalTok{(dag, }\AttributeTok{from =} \StringTok{"prenatal"}\NormalTok{, }\AttributeTok{to =} \StringTok{"baixo\_peso"}\NormalTok{)}
+
+\CommentTok{\# Conjuntos de ajuste que fecham os caminhos de trás}
+\FunctionTok{adjustmentSets}\NormalTok{(dag, }\AttributeTok{exposure =} \StringTok{"prenatal"}\NormalTok{, }\AttributeTok{outcome =} \StringTok{"baixo\_peso"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\textbf{Saída esperada:}
+
+\begin{verbatim}
+{ renda, escolaridade }
+\end{verbatim}
+
+Se a saída mostrar várias linhas, cada uma é um conjunto
+\textbf{suficiente} alternativo. Se mostrar \texttt{\{\ \}}, o DAG
+indica que não há confundimento a controlar.
+
+\section{Do DAG ao modelo}\label{do-dag-ao-modelo}
+
+Com o conjunto de ajuste definido, o modelo é direto:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{bruto }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(baixo\_peso }\SpecialCharTok{\textasciitilde{}}\NormalTok{ prenatal\_inadequado,}
+             \AttributeTok{data =}\NormalTok{ dados, }\AttributeTok{family =}\NormalTok{ binomial)}
+
+\NormalTok{ajustado }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(baixo\_peso }\SpecialCharTok{\textasciitilde{}}\NormalTok{ prenatal\_inadequado }\SpecialCharTok{+}\NormalTok{ renda\_sm }\SpecialCharTok{+}\NormalTok{ escolaridade,}
+                \AttributeTok{data =}\NormalTok{ dados, }\AttributeTok{family =}\NormalTok{ binomial)}
+
+\FunctionTok{tidy}\NormalTok{(bruto, }\AttributeTok{exponentiate =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(term }\SpecialCharTok{==} \StringTok{"prenatal\_inadequadoSim"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{select}\NormalTok{(term, estimate, conf.low, conf.high)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+# A tibble: 1 x 4
+  term                   estimate conf.low conf.high
+  <chr>                     <dbl>    <dbl>     <dbl>
+1 prenatal_inadequadoSim     3.26     1.66      7.17
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{tidy}\NormalTok{(ajustado, }\AttributeTok{exponentiate =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{conf.int =} \ConstantTok{TRUE}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{filter}\NormalTok{(term }\SpecialCharTok{==} \StringTok{"prenatal\_inadequadoSim"}\NormalTok{) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{select}\NormalTok{(term, estimate, conf.low, conf.high)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+# A tibble: 1 x 4
+  term                   estimate conf.low conf.high
+  <chr>                     <dbl>    <dbl>     <dbl>
+1 prenatal_inadequadoSim     1.83    0.875      4.23
+\end{verbatim}
+
+O OR cai de \textbf{3,26} (IC95\% 1,66--7,17) para \textbf{1,83} (IC95\%
+0,88--4,23). Parte da associação bruta vinha de renda e escolaridade,
+que afetam tanto o pré-natal quanto o peso. Depois do ajuste, o
+intervalo de confiança inclui o valor nulo: a evidência fica
+\textbf{inconclusiva} nesta amostra.
+
+O resultado não ``desapareceu'': ele ficou \textbf{honesto}. O efeito
+bruto estava inflado por confundimento, e o DAG foi o instrumento que
+permitiu perceber isso antes de interpretar o modelo.
+
+\section{Limitações: o que o DAG não
+faz}\label{limitauxe7uxf5es-o-que-o-dag-nuxe3o-faz}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Não estima efeitos.} Organiza suposições; a estimativa vem do
+  modelo.
+\item
+  \textbf{Não substitui conhecimento do tema.} Um DAG errado leva a um
+  ajuste errado.
+\item
+  \textbf{Não resolve confundimento não medido.} Variáveis ausentes da
+  base não podem ser ajustadas --- no máximo, discutidas.
+\item
+  \textbf{Não corrige desenho inadequado}, erro de medida ou viés de
+  seleção.
+\item
+  \textbf{Não é uma prova.} É um registro explícito das suas hipóteses,
+  aberto à crítica.
+\end{itemize}
+
+\section{Ligação com a
+dissertação}\label{ligauxe7uxe3o-com-a-dissertauxe7uxe3o-1}
+
+O DAG deve aparecer na seção de \textbf{métodos}, com uma figura e um
+parágrafo explicando as escolhas. Um modelo de redação:
+
+\begin{quote}
+As variáveis de ajuste foram definidas a partir de um modelo causal
+representado por um DAG (Figura X), construído com base na literatura
+sobre determinantes do baixo peso ao nascer. Renda e escolaridade foram
+identificadas como confundidores da associação entre pré-natal
+inadequado e baixo peso, compondo o conjunto mínimo de ajuste.
+Prematuridade foi tratada como mediador e, portanto, não incluída no
+modelo principal, de modo a estimar o efeito total.
+\end{quote}
+
+\section{Exercícios}\label{exercuxedcios-1}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Classifique como confundidor, mediador ou colisor: (a) renda entre
+  tabagismo e baixo peso; (b) prematuridade entre pré-natal e baixo
+  peso; (c) internação entre idade gestacional e baixo peso.
+\item
+  Desenhe um DAG para ``a poluição do ar aumenta a internação por
+  asma?'' considerando renda, tabagismo passivo e idade da criança.
+\item
+  Escreva esse DAG no R e rode \texttt{adjustmentSets()}.
+\item
+  Ajuste dois modelos (bruto e ajustado) para o tabagismo e compare os
+  coeficientes.
+\item
+  Escreva o parágrafo de métodos do seu estudo com base no DAG que você
+  desenhou.
+\end{enumerate}
+
+\subsection{Resumo do capítulo}\label{resumo-do-capuxedtulo-1}
+
+\begin{itemize}
+\tightlist
+\item
+  Um DAG é um diagrama das suposições causais: nós são variáveis, setas
+  são influências diretas.
+\item
+  Confundidor: ajustar. Mediador: não ajustar (efeito total). Colisor:
+  não ajustar.
+\item
+  O critério de porta dos fundos define o conjunto mínimo de ajuste.
+\item
+  \texttt{dagitty} escreve, desenha e calcula conjuntos de ajuste;
+  \texttt{ggdag} produz a figura.
+\item
+  O DAG vem antes do modelo: ele decide as variáveis; o modelo estima os
+  efeitos.
+\end{itemize}
+
+\section{Para saber mais}\label{para-saber-mais-1}
+
+\begin{itemize}
+\tightlist
+\item
+  Greenland, S.; Pearl, J.; Robins, J. M. (1999). Causal diagrams for
+  epidemiologic research. \emph{Epidemiology}, 10(1), 37--48.
+\item
+  Textor, J.; van der Zander, B.; Gilthorpe, M. S.; Liskiewicz, M.;
+  Ellison, G. T. (2016). Robust causal inference using directed acyclic
+  graphs: the R package `dagitty'. \emph{International Journal of
+  Epidemiology}, 45(6), 1887--1894.
+\item
+  Barrett, M. (2021). \emph{ggdag: Analyze and Create Elegant Directed
+  Acyclic Graphs}. Documentação do pacote.
+\item
+  Hernán, M. A.; Robins, J. M. (2020). \emph{Causal Inference: What If}.
+  Chapman \& Hall/CRC.
+\end{itemize}
+
+\bookmarksetup{startatroot}
+
+\chapter{Regressão linear
+múltipla}\label{regressuxe3o-linear-muxfaltipla}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-note-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-note-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Capítulo em elaboração}, toprule=.15mm]
+
+Este capítulo está sendo redigido.
+
+\end{tcolorbox}
+
+\bookmarksetup{startatroot}
+
+\chapter{Como o R estima os modelos: máxima
+verossimilhança}\label{como-o-r-estima-os-modelos-muxe1xima-verossimilhanuxe7a}
+
+\section{Qual problema queremos
+resolver?}\label{qual-problema-queremos-resolver}
+
+Até aqui, você aprendeu a \textbf{interpretar} o que o R devolve:
+coeficientes, intervalos de confiança, p-valores, \(R^2\). Mas há uma
+pergunta que costuma ficar sem resposta: \textbf{de onde vêm esses
+números?}
+
+Quando você escreve \texttt{lm()} ou \texttt{glm()} e aperta ``Run'', o
+computador não ``adivinha'' os coeficientes. Ele resolve um problema de
+otimização: entre todas as retas (ou curvas) possíveis, escolhe uma
+segundo um critério. Na regressão linear, esse critério é
+\textbf{minimizar a soma dos resíduos ao quadrado} --- como vimos no
+Capítulo 3. Na regressão logística, esse critério não funciona, e o R
+usa outro: a \textbf{máxima verossimilhança}.
+
+\textbf{Pergunta central do capítulo:} qual é a lógica que o R usa para
+escolher os coeficientes de um modelo --- e por que ela explica saídas
+que parecem misteriosas, como \texttt{deviance}, \texttt{AIC} e
+``converged''?
+
+Entender essa lógica não é preciosismo teórico. Ela é a base para
+comparar modelos, interpretar testes de hipótese e perceber quando o
+modelo não é confiável.
+
+\section{A ideia central: qual modelo torna os dados mais
+plausíveis?}\label{a-ideia-central-qual-modelo-torna-os-dados-mais-plausuxedveis}
+
+\textbf{Verossimilhança} (\emph{likelihood}) é a plausibilidade dos
+dados observados sob um determinado valor de parâmetro.
+
+A lógica inverte a pergunta usual:
+
+\begin{itemize}
+\tightlist
+\item
+  Na \textbf{probabilidade}, o parâmetro é conhecido e perguntamos sobre
+  o resultado: ``se a moeda tem 50\% de chance de dar cara, qual a
+  probabilidade de sair 7 caras em 10 lançamentos?''
+\item
+  Na \textbf{verossimilhança}, o resultado é conhecido (os dados que
+  você coletou) e perguntamos sobre o parâmetro: ``dado que saíram 7
+  caras em 10, qual valor de \(p\) é mais plausível?''
+\end{itemize}
+
+A \textbf{estimativa de máxima verossimilhança} é o valor do parâmetro
+que torna os dados observados mais prováveis. É esse valor que o R
+reporta como coeficiente.
+
+\section{Um exemplo concreto: a
+moeda}\label{um-exemplo-concreto-a-moeda}
+
+Suponha que você lance uma moeda 10 vezes e observe 7 caras. Qual é a
+``força'' mais plausível da moeda?
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{caras }\OtherTok{\textless{}{-}} \DecValTok{7}
+\NormalTok{lancamentos }\OtherTok{\textless{}{-}} \DecValTok{10}
+
+\NormalTok{p }\OtherTok{\textless{}{-}} \FunctionTok{seq}\NormalTok{(}\FloatTok{0.01}\NormalTok{, }\FloatTok{0.99}\NormalTok{, }\AttributeTok{by =} \FloatTok{0.01}\NormalTok{)}
+
+\FunctionTok{tibble}\NormalTok{(}\AttributeTok{p =}\NormalTok{ p, }\AttributeTok{L =} \FunctionTok{dbinom}\NormalTok{(caras, }\AttributeTok{size =}\NormalTok{ lancamentos, }\AttributeTok{prob =}\NormalTok{ p)) }\SpecialCharTok{|\textgreater{}}
+  \FunctionTok{ggplot}\NormalTok{(}\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ p, }\AttributeTok{y =}\NormalTok{ L)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_line}\NormalTok{(}\AttributeTok{colour =} \StringTok{"\#123E5A"}\NormalTok{, }\AttributeTok{linewidth =} \FloatTok{1.4}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_vline}\NormalTok{(}\AttributeTok{xintercept =}\NormalTok{ caras }\SpecialCharTok{/}\NormalTok{ lancamentos, }\AttributeTok{linetype =} \StringTok{"dashed"}\NormalTok{,}
+             \AttributeTok{colour =} \StringTok{"\#B4553F"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{x =} \StringTok{"Proporção de caras (p)"}\NormalTok{, }\AttributeTok{y =} \StringTok{"Verossimilhança"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{(}\AttributeTok{base\_size =} \DecValTok{14}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+{\centering \pandocbounded{\includegraphics[keepaspectratio]{06_maxima_verossimilhanca_files/figure-pdf/unnamed-chunk-1-1.pdf}}
+
+}
+
+\caption{Curva de verossimilhança para 7 caras em 10 lançamentos.}
+
+\end{figure}%
+
+A curva mostra, para cada valor possível de \(p\), quão plausível seria
+observar 7 caras em 10 lançamentos. O ponto mais alto está em
+\(p = 0{,}7\) --- exatamente a proporção observada.
+
+Dois detalhes importantes:
+
+\begin{itemize}
+\tightlist
+\item
+  A \textbf{altura} da curva não tem interpretação direta
+  (verossimilhanças não são probabilidades de parâmetros).
+\item
+  A \textbf{largura} da curva indica \textbf{precisão}: uma curva
+  estreita significa estimativa precisa; uma curva larga, estimativa
+  incerta. Com 10 lançamentos, a curva é larga; com 1.000 lançamentos,
+  seria bem mais estreita.
+\end{itemize}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-note-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-note-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{A mesma lógica na regressão}, toprule=.15mm]
+
+Na regressão, o computador testa combinações de coeficientes
+(\(\beta_0\), \(\beta_1\), \(\beta_2\)\ldots) e procura aquela que torna
+os 900 pesos observados mais prováveis. A diferença é que agora há
+vários parâmetros ao mesmo tempo --- e nenhuma fórmula fechada para o
+ponto de máximo.
+
+\end{tcolorbox}
+
+\section{Verossimilhança não é
+probabilidade}\label{verossimilhanuxe7a-nuxe3o-uxe9-probabilidade}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Probabilidade
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Verossimilhança
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+O que varia & O resultado (dados) & O parâmetro \\
+O que é fixo & O parâmetro & Os dados observados \\
+Pergunta & ``Se \(p = 0{,}7\), qual a chance de 7 caras?'' & ``Com 7
+caras, qual \(p\) é mais plausível?'' \\
+Soma/integral & Soma 1 sobre todos os resultados possíveis & Não precisa
+somar 1 \\
+\end{longtable}
+
+É por isso que se diz ``plausibilidade'' e não ``probabilidade do
+parâmetro''. Uma verossimilhança de 0,24 não significa ``24\% de chance
+de \(p\) ser 0,7''.
+
+\section{Por que usar o logaritmo?}\label{por-que-usar-o-logaritmo}
+
+A verossimilhança de observações independentes é um \textbf{produto} de
+probabilidades. Com 900 observações, esse produto se torna um número
+minúsculo (facilmente abaixo de \(10^{-100}\)), o que causa problemas
+numéricos no computador.
+
+A solução é trabalhar com o \textbf{logaritmo}, que transforma produtos
+em somas:
+
+\[
+\log L = \sum_{i=1}^{n} \log f(y_i \mid \theta)
+\]
+
+Como o logaritmo é uma função \textbf{crescente}, o valor do parâmetro
+que maximiza \(L\) também maximiza \(\log L\). Nada muda
+conceitualmente; ganha-se estabilidade computacional.
+
+Daí vêm duas quantidades que aparecem em toda saída do R:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{log-verossimilhança} (\texttt{logLik}): quanto maior, melhor.
+\item
+  \textbf{deviance}: \(-2 \times \log L\). Quanto menor, melhor.
+\end{itemize}
+
+\section{Como o computador encontra o
+máximo}\label{como-o-computador-encontra-o-muxe1ximo}
+
+Na maioria dos modelos não existe fórmula fechada para o ponto de
+máximo. O R usa \textbf{algoritmos iterativos}:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Escolhe valores iniciais para os coeficientes.
+\item
+  Calcula a log-verossimilhança e a direção em que ela cresce.
+\item
+  Dá um passo nessa direção e recalcula.
+\item
+  Repete até que o ganho seja desprezível --- nesse momento, a saída
+  informa que o modelo \textbf{convergiu}.
+\end{enumerate}
+
+Na regressão logística, o método usado é o IRLS (\emph{iteratively
+reweighted least squares}), equivalente ao método de Newton-Raphson
+nesse contexto. É também por isso que, ao pedir intervalos de confiança,
+o R imprime ``Waiting for profiling to be done\ldots{}'': ele refaz o
+ajuste dezenas de vezes, variando um coeficiente de cada vez, para
+traçar o perfil da verossimilhança.
+
+\section{Mínimos quadrados é um caso de máxima
+verossimilhança}\label{muxednimos-quadrados-uxe9-um-caso-de-muxe1xima-verossimilhanuxe7a}
+
+Na regressão linear, se assumirmos que os resíduos seguem distribuição
+normal com variância constante:
+
+\[
+\text{maximizar } \log L \;\equiv\; \text{minimizar} \sum_{i=1}^{n}(y_i - \hat{y}_i)^2
+\]
+
+Ou seja, a reta de \textbf{mínimos quadrados} do Capítulo 3 é também a
+reta de \textbf{máxima verossimilhança}, sob a hipótese de normalidade
+dos resíduos. Isso explica por que a normalidade aparece como
+pressuposto: é ela que garante a equivalência entre os dois critérios.
+
+No modelo logístico, o desfecho é binário e a hipótese passa a ser
+\textbf{binomial} --- e aí não existe fórmula fechada.
+
+\section{O que a log-verossimilhança permite
+comparar}\label{o-que-a-log-verossimilhanuxe7a-permite-comparar}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{m\_linear }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(peso\_nasc }\SpecialCharTok{\textasciitilde{}}\NormalTok{ idade\_gest, }\AttributeTok{data =}\NormalTok{ dados)}
+\NormalTok{m\_logit  }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(baixo\_peso }\SpecialCharTok{\textasciitilde{}}\NormalTok{ prenatal\_inadequado, }\AttributeTok{data =}\NormalTok{ dados,}
+                \AttributeTok{family =}\NormalTok{ binomial)}
+
+\FunctionTok{logLik}\NormalTok{(m\_linear)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+'log Lik.' -6668.506 (df=3)
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{logLik}\NormalTok{(m\_logit)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+'log Lik.' -211.3424 (df=2)
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{deviance}\NormalTok{(m\_logit)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 422.6849
+\end{verbatim}
+
+A log-verossimilhança do modelo linear é muito maior (menos negativa)
+que a do logístico --- mas \textbf{não} se deve concluir que ele é
+``melhor'': os desfechos são diferentes (gramas versus 0/1) e as
+densidades envolvidas também. Comparações de verossimilhança só fazem
+sentido entre modelos do \textbf{mesmo tipo}, ajustados aos
+\textbf{mesmos dados}.
+
+\subsection{Teste da razão de verossimilhanças
+(LRT)}\label{teste-da-razuxe3o-de-verossimilhanuxe7as-lrt}
+
+Para comparar modelos \textbf{aninhados} (um contém o outro), a
+diferença de deviances segue uma distribuição qui-quadrado:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{m1 }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(baixo\_peso }\SpecialCharTok{\textasciitilde{}}\NormalTok{ prenatal\_inadequado, }\AttributeTok{data =}\NormalTok{ dados, }\AttributeTok{family =}\NormalTok{ binomial)}
+\NormalTok{m2 }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(baixo\_peso }\SpecialCharTok{\textasciitilde{}}\NormalTok{ prenatal\_inadequado }\SpecialCharTok{+}\NormalTok{ renda\_sm, }\AttributeTok{data =}\NormalTok{ dados,}
+          \AttributeTok{family =}\NormalTok{ binomial)}
+
+\FunctionTok{anova}\NormalTok{(m1, m2, }\AttributeTok{test =} \StringTok{"LRT"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+Analysis of Deviance Table
+
+Model 1: baixo_peso ~ prenatal_inadequado
+Model 2: baixo_peso ~ prenatal_inadequado + renda_sm
+  Resid. Df Resid. Dev Df Deviance Pr(>Chi)   
+1       898     422.68                        
+2       897     413.00  1   9.6838 0.001859 **
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+A deviance cai de aproximadamente 422,7 para 413,0 (diferença ≈ 9,68,
+com 1 grau de liberdade), com \(p \approx 0{,}002\): a inclusão da renda
+melhora significativamente o ajuste.
+
+\subsection{Critério de informação de Akaike
+(AIC)}\label{crituxe9rio-de-informauxe7uxe3o-de-akaike-aic}
+
+\[
+\text{AIC} = -2\log L + 2k
+\]
+
+onde \(k\) é o número de parâmetros estimados. O AIC penaliza modelos
+mais complexos, equilibrando ajuste e simplicidade.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{m3 }\OtherTok{\textless{}{-}} \FunctionTok{glm}\NormalTok{(baixo\_peso }\SpecialCharTok{\textasciitilde{}}\NormalTok{ prenatal\_inadequado }\SpecialCharTok{+}\NormalTok{ renda\_sm }\SpecialCharTok{+}\NormalTok{ escolaridade,}
+          \AttributeTok{data =}\NormalTok{ dados, }\AttributeTok{family =}\NormalTok{ binomial)}
+
+\FunctionTok{AIC}\NormalTok{(m1, m2, m3)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+   df      AIC
+m1  2 426.6849
+m2  3 419.0011
+m3  5 422.4740
+\end{verbatim}
+
+O menor AIC (≈ 419,0) é o do modelo \texttt{m2}: acrescentar
+escolaridade não compensou a perda de parcimônia. O AIC só pode ser
+comparado entre modelos ajustados aos mesmos dados.
+
+\section{Quando a verossimilhança ``não encontra o
+máximo''}\label{quando-a-verossimilhanuxe7a-nuxe3o-encontra-o-muxe1ximo}
+
+Três situações comuns explicam saídas estranhas:
+
+\textbf{Não convergência.} O algoritmo não encontrou o máximo (dados
+escassos, modelo complexo, escala ruim das variáveis). A saída traz
+avisos ou erros-padrão absurdos.
+
+\textbf{Separação.} Uma variável (ou combinação) prediz o desfecho
+perfeitamente. O coeficiente ``explode'' para o infinito e o erro-padrão
+fica enorme. O R avisa:
+\texttt{fitted\ probabilities\ numerically\ 0\ or\ 1\ occurred}.
+
+\textbf{Excesso de variáveis para poucos eventos.} A verossimilhança
+fica otimista e o modelo instável. A regra prática é ter pelo menos
+\textbf{10 eventos por variável} --- com 59 casos de baixo peso, no
+máximo cerca de 5 variáveis.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Quantos eventos existem na base?}
+\FunctionTok{sum}\NormalTok{(dados}\SpecialCharTok{$}\NormalTok{baixo\_peso }\SpecialCharTok{==} \StringTok{"Sim"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+[1] 59
+\end{verbatim}
+
+\section{O que fazer na prática}\label{o-que-fazer-na-pruxe1tica}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Compare modelos com LRT} quando um é aninhado do outro e o
+  desfecho é o mesmo.
+\item
+  \textbf{Use AIC} para comparar modelos alternativos com os mesmos
+  dados; menor é melhor.
+\item
+  \textbf{Reporte o número de eventos e de variáveis} ao descrever um
+  modelo logístico.
+\item
+  \textbf{Desconfie de erros-padrão gigantes} ou de coeficientes com
+  magnitude absurda.
+\item
+  \textbf{Prefira modelos mais simples} quando o ganho de ajuste é
+  pequeno --- parcimônia é uma virtude estatística e epidemiológica.
+\end{itemize}
+
+\section{Ligação com a
+dissertação}\label{ligauxe7uxe3o-com-a-dissertauxe7uxe3o-2}
+
+Você não precisa reportar log-verossimilhança e AIC em todos os artigos,
+mas precisa saber o que eles significam. Na seção de métodos, basta
+indicar o modelo e o software; nos resultados, informe os testes de
+comparação de modelos quando eles fundamentarem uma escolha. E, se o seu
+modelo não convergiu, isso precisa ser dito --- e não escondido.
+
+\section{Exercícios}\label{exercuxedcios-2}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Em 12 lançamentos, saíram 9 caras. Calcule a verossimilhança para
+  \(p = 0{,}3\), \(0{,}5\), \(0{,}7\) e \(0{,}9\).
+\item
+  Explique a diferença entre probabilidade e verossimilhança em no
+  máximo cinco linhas.
+\item
+  Mostre que maximizar \(L\) e maximizar \(\log L\) levam ao mesmo
+  resultado.
+\item
+  Obtenha \texttt{logLik()} e \texttt{deviance()} de um modelo logístico
+  e verifique a relação entre eles.
+\item
+  Rode \texttt{anova(m1,\ m2,\ test\ =\ "LRT")} e interprete o resultado
+  em uma frase.
+\item
+  Quantos eventos de baixo peso existem na base? Quantas variáveis você
+  poderia incluir?
+\end{enumerate}
+
+\subsection{Resumo do capítulo}\label{resumo-do-capuxedtulo-2}
+
+\begin{itemize}
+\tightlist
+\item
+  O R escolhe os coeficientes que tornam os dados observados mais
+  plausíveis: máxima verossimilhança.
+\item
+  A verossimilhança vira log-verossimilhança (estabilidade numérica) e
+  deviance (\(-2 \log L\)).
+\item
+  Na regressão linear, máxima verossimilhança e mínimos quadrados
+  coincidem sob normalidade.
+\item
+  Na regressão logística, o R usa máxima verossimilhança com algoritmo
+  iterativo.
+\item
+  LRT e AIC são as ferramentas de comparação que derivam da
+  verossimilhança.
+\end{itemize}
+
+\section{Para saber mais}\label{para-saber-mais-2}
+
+\begin{itemize}
+\tightlist
+\item
+  Harrell, F. E. (2015). \emph{Regression Modeling Strategies} (2ª ed.).
+  Springer. Capítulo 9.
+\item
+  Agresti, A. (2019). \emph{An Introduction to Categorical Data
+  Analysis} (3ª ed.). Wiley.
+\item
+  Hosmer, D. W.; Lemeshow, S.; Sturdivant, R. X. (2013). \emph{Applied
+  Logistic Regression} (3ª ed.). Wiley.
+\end{itemize}
+
+\bookmarksetup{startatroot}
+
+\chapter{Regressão logística
+simples}\label{regressuxe3o-loguxedstica-simples}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-note-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-note-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Capítulo em elaboração}, toprule=.15mm]
+
+Este capítulo está sendo redigido.
+
+\end{tcolorbox}
+
+\bookmarksetup{startatroot}
+
+\chapter{Regressão logística
+múltipla}\label{regressuxe3o-loguxedstica-muxfaltipla}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-note-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-note-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Capítulo em elaboração}, toprule=.15mm]
+
+Este capítulo está sendo redigido.
+
+\end{tcolorbox}
+
+\bookmarksetup{startatroot}
+
+\chapter{Da análise à
+dissertação}\label{da-anuxe1lise-uxe0-dissertauxe7uxe3o}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, breakable, colframe=quarto-callout-note-color-frame, opacitybacktitle=0.6, rightrule=.15mm, coltitle=black, opacityback=0, titlerule=0mm, arc=.35mm, colbacktitle=quarto-callout-note-color!10!white, left=2mm, colback=white, bottomtitle=1mm, toptitle=1mm, bottomrule=.15mm, title=\textcolor{quarto-callout-note-color}{\faInfo}\hspace{0.5em}{Capítulo em elaboração}, toprule=.15mm]
+
+Este capítulo está sendo redigido.
+
+\end{tcolorbox}
+
+
+\backmatter
+
+
+\end{document}

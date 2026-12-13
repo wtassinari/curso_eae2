@@ -1,0 +1,160 @@
+---
+title: "Lista de exercícios — Regressão logística simples"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 7"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    code-fold: false
+    embed-resources: false
+---
+
+::: {.callout-note}
+## Como entregar
+Resolva **todas** as questões em um único script `.R` comentado. Para cada análise, inclua o código, a saída do R e **um parágrafo interpretando o resultado** em linguagem epidemiológica. Entregue o script e um arquivo `.docx`/`.pdf` com as respostas.
+:::
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (coorte simulada de nascimentos, n = 900). O desfecho de interesse neste módulo é `baixo_peso` (59 casos, 6,6%). Para carregar:
+
+```r
+library(tidyverse)
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+---
+
+## Questão 1 — Por que não usar uma reta
+
+Ajuste uma regressão linear de mínimos quadrados para o desfecho binário, codificando `baixo_peso` como 0 (Não) e 1 (Sim):
+
+```r
+reta <- lm(as.numeric(baixo_peso == "Sim") ~ renda_sm, data = dados)
+```
+
+a) Calcule as probabilidades previstas para rendas de 1, 5, 10 e 14 salários mínimos. Algum valor é impossível?
+
+b) Olhe os resíduos (`range(resid(reta))`). Por que eles não podem seguir uma distribuição normal?
+
+c) O que essas violações fazem com o erro-padrão, o IC95% e o p-valor desse modelo?
+
+---
+
+## Questão 2 — A equação logística e o logito
+
+Considere $p$ = probabilidade de baixo peso ao nascer e $x = 1$ para pré-natal inadequado, $x = 0$ para adequado.
+
+a) Escreva o modelo na escala da probabilidade e na escala do logito. Qual é a função de ligação?
+
+b) Monte a tabela 2x2, calcule a proporção de baixo peso em cada grupo e transforme essas proporções em logitos com `qlogis()`.
+
+c) Qual é a diferença entre os dois logitos? Como ela se relaciona ao coeficiente $\beta_1$ do modelo?
+
+---
+
+## Questão 3 — Ajustando o modelo no R
+
+Ajuste o modelo logístico simples:
+
+```r
+modelo1 <- glm(baixo_peso ~ prenatal_inadequado, data = dados, family = binomial)
+summary(modelo1)$coefficients
+```
+
+a) Quantos parâmetros foram estimados? Quais são os valores?
+
+b) O que a opção `family = binomial` informa ao R? Qual método estima os coeficientes?
+
+c) Refaça o ajuste **sem** `family = binomial`. O que muda na saída e por que esse resultado não serve para responder à pergunta?
+
+---
+
+## Questão 4 — Coeficiente, logito e OR
+
+Com base em `modelo1`:
+
+a) Interprete o coeficiente de `prenatal_inadequadoSim` na escala do logito.
+
+b) Calcule `exp()` do coeficiente e interprete o resultado como razão de chances.
+
+c) Interprete o intercepto nas duas escalas (logito e OR). O que ele representa neste modelo?
+
+---
+
+## Questão 5 — OR a partir da tabela 2x2
+
+Monte a tabela de contingência entre `prenatal_inadequado` e `baixo_peso` com `table()`.
+
+a) Apresente os quatro números da tabela.
+
+b) Calcule a OR à mão pela fórmula $\dfrac{a/b}{c/d}$, em que $a$ e $b$ são os casos e não casos entre os expostos.
+
+c) Compare o valor manual com `exp(coef(modelo1)[2])`. Por que os dois coincidem exatamente?
+
+---
+
+## Questão 6 — Intervalo de confiança da OR
+
+Obtenha a tabela do modelo com:
+
+```r
+tidy(modelo1, exponentiate = TRUE, conf.int = TRUE)
+```
+
+a) Reporte a OR e o IC95% do pré-natal inadequado, com duas casas decimais.
+
+b) O intervalo inclui o valor 1? O que isso significa para a associação?
+
+c) Por que o intervalo não é simétrico em torno da OR (por que não é 3,26 ± algo)?
+
+---
+
+## Questão 7 — p-valor e teste de Wald
+
+a) Qual é o p-valor do coeficiente de `prenatal_inadequado`? Qual hipótese nula ele testa?
+
+b) Eleve a estatística $z$ ao quadrado. Compare o resultado com a estatística qui-quadrado de `car::Anova(modelo1, test = "Wald")`.
+
+c) Um p-valor pequeno significa que a associação é forte? Justifique com os números deste modelo.
+
+---
+
+## Questão 8 — Probabilidades previstas
+
+Use o modelo para prever a probabilidade de baixo peso nos dois grupos:
+
+```r
+novos <- tibble(prenatal_inadequado = factor(c("Nao", "Sim"), levels = c("Nao", "Sim")))
+predict(modelo1, newdata = novos, type = "response")
+```
+
+a) Quais são as probabilidades previstas? Arredonde para três casas.
+
+b) Compare com as proporções observadas na tabela 2x2. O que explica a coincidência?
+
+c) O que muda se você retirar `type = "response"`? Interprete os valores obtidos.
+
+---
+
+## Questão 9 — OR não é risco relativo
+
+a) Calcule o risco de baixo peso nos dois grupos de pré-natal e o risco relativo (RR).
+
+b) Compare RR e OR. Qual é maior? A diferença é grande?
+
+c) Em que situação a OR se afasta mais do RR? Por que isso ocorre?
+
+d) Por que, em um estudo de caso-controle, só é possível estimar a OR e não o RR?
+
+---
+
+## Questão 10 — O desfecho binário do seu projeto
+
+Pense no desfecho binário do seu projeto de dissertação (por exemplo, óbito, reinternação, cura, abandono do tratamento).
+
+a) Qual é o desfecho, quantos eventos existem na sua base e qual é a prevalência?
+
+b) Escolha a exposição principal, ajuste um modelo logístico simples com `glm(..., family = binomial)` e reporte OR, IC95% e p-valor.
+
+c) Escreva um parágrafo de resultados no formato da dissertação, incluindo n, eventos, medida, intervalo de confiança e uma limitação do desenho.

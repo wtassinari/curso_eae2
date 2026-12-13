@@ -1,0 +1,319 @@
+---
+title: "Gabarito — Regressão logística simples"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 7 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-tools: true
+    code-fold: false
+    embed-resources: false
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+```{r helpers}
+#| include: false
+fmt <- function(x, d = 2) {
+  formatC(x, format = "f", digits = d, decimal.mark = ",")
+}
+
+fmt_p <- function(p) {
+  ifelse(p < 0.001, "< 0,001",
+         formatC(p, format = "f", digits = 3, decimal.mark = ","))
+}
+
+tab_or <- function(modelo, variaveis) {
+  tidy(modelo, exponentiate = TRUE, conf.int = TRUE) |>
+    filter(term != "(Intercept)") |>
+    transmute(`Variável` = variaveis,
+              `OR` = fmt(estimate),
+              `IC95%` = paste0(fmt(conf.low), "–", fmt(conf.high)),
+              `Valor de p` = fmt_p(p.value))
+}
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+O foco é **reproduzir a análise e justificar cada escolha**, não decorar números. Se sua saída diferir, verifique se carregou a base com `mutate(across(where(is.character), factor))` e se usou `family = binomial`.
+:::
+
+## Questão 1 — Por que não usar uma reta
+
+```{r}
+#| echo: true
+reta <- lm(as.numeric(baixo_peso == "Sim") ~ renda_sm, data = dados)
+
+predict(reta, newdata = tibble(renda_sm = c(1, 5, 10, 14))) |> round(3)
+
+range(fitted(reta)) |> round(3)
+range(resid(reta)) |> round(3)
+```
+
+```{r}
+#| echo: true
+#| fig-height: 3.8
+ggplot(dados, aes(x = renda_sm, y = as.numeric(baixo_peso == "Sim"))) +
+  geom_jitter(height = 0.015, alpha = 0.15, colour = "#123E5A") +
+  geom_smooth(method = "lm", se = FALSE, colour = "#B4553F") +
+  geom_hline(yintercept = c(0, 1), linetype = "dashed", colour = "grey40") +
+  labs(x = "Renda familiar (salários mínimos)", y = "Baixo peso (0/1)") +
+  theme_minimal(base_size = 14)
+```
+
+**Respostas esperadas**
+
+a) 0,096 (1 SM), 0,042 (5 SM), **−0,024** (10 SM) e **−0,078** (14 SM). A reta prevê probabilidade **negativa** para famílias com renda alta: um valor impossível.
+
+b) O desfecho só assume 0 ou 1, então os resíduos se concentram em dois grupos de valores (aproximadamente 0,92 e −0,07); o intervalo vai de −0,107 a 0,983. Não há como essa distribuição ser normal.
+
+c) Os erros-padrão, o IC95% e o p-valor partem da hipótese de normalidade e de variância constante dos resíduos. Violadas essas hipóteses, a inferência fica **inválida**: o IC pode incluir probabilidades impossíveis e o teste pode ficar anticonservador. Por isso usamos a regressão logística, que modela diretamente uma probabilidade entre 0 e 1.
+
+## Questão 2 — A equação logística e o logito
+
+```{r}
+#| echo: true
+p_obs <- c(adequado = 9 / 320, inadequado = 50 / 580)
+logito <- qlogis(p_obs)
+
+c(p_obs, logito) |> round(4)
+
+diff(logito) |> round(4)
+```
+
+**Respostas esperadas**
+
+a) Na escala da probabilidade:
+
+$$
+p = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x)}}
+$$
+
+Na escala do logito:
+
+$$
+\ln\left(\frac{p}{1-p}\right) = \beta_0 + \beta_1 x
+$$
+
+A função de ligação é o **logit**, o logaritmo natural da chance.
+
+b) 2,81% (adequado) e 8,62% (inadequado); logitos de **−3,54** e **−2,36**.
+
+c) A diferença é **1,18**, exatamente o coeficiente $\beta_1$ do modelo: passar de pré-natal adequado para inadequado eleva o logito da probabilidade de baixo peso em 1,18.
+
+## Questão 3 — Ajustando o modelo no R
+
+```{r}
+#| echo: true
+modelo1 <- glm(baixo_peso ~ prenatal_inadequado, data = dados,
+               family = binomial)
+
+summary(modelo1)$coefficients
+```
+
+```{r}
+#| echo: true
+# O mesmo comando, sem family
+lm(baixo_peso ~ prenatal_inadequado, data = dados) |> coef()
+
+# Forçando o desfecho para 0/1
+lm(as.numeric(baixo_peso == "Sim") ~ prenatal_inadequado, data = dados) |> coef()
+```
+
+**Respostas esperadas**
+
+a) Dois parâmetros: intercepto **−3,54** (erro-padrão 0,338) e coeficiente **1,18** (erro-padrão 0,369), com $z = 3{,}20$ e $p = 0{,}001$.
+
+b) `family = binomial` diz que o desfecho é binário (0/1) e que a ligação é o logit. Os coeficientes são estimados por **máxima verossimilhança**, por um algoritmo iterativo (mínimos quadrados reponderados), como visto no Módulo 6.
+
+c) Sem `family`, o R ajusta uma reta por mínimos quadrados. Com o desfecho como fator, ele converte "Nao"/"Sim" em 1/2 e devolve 1,028 e 0,058 — números que não são probabilidades. Mesmo forçando 0/1, os coeficientes seriam 0,028 e 0,058, ainda com os problemas da Questão 1: previsões fora do intervalo 0–1 e inferência inválida. A escala e a função de ligação erradas tornam o modelo inútil para responder à pergunta.
+
+## Questão 4 — Coeficiente, logito e OR
+
+```{r}
+#| echo: true
+tibble(
+  Termo = c("Intercepto", "Pré-natal inadequado"),
+  Logito = fmt(coef(modelo1), 3),
+  OR = fmt(exp(coef(modelo1)), 3)
+) |>
+  knitr::kable(align = "lcc")
+
+# Probabilidade prevista para o grupo de referência
+plogis(coef(modelo1)[1]) |> round(4)
+```
+
+**Respostas esperadas**
+
+a) O coeficiente **1,18** significa que o logito (log da chance) de baixo peso é 1,18 unidade maior entre mulheres com pré-natal inadequado do que entre as com pré-natal adequado.
+
+b) $e^{1{,}18} = 3{,}26$: a **chance** de baixo peso é 3,26 vezes maior no grupo com pré-natal inadequado.
+
+c) O intercepto **−3,54** é o logito do grupo de referência (pré-natal adequado); $e^{-3{,}54} = 0{,}029$, ou seja, chance de 0,029 (cerca de 1 para 35), que corresponde à probabilidade de 2,8%.
+
+## Questão 5 — OR a partir da tabela 2x2
+
+```{r}
+#| echo: true
+tab <- table(prenatal = dados$prenatal_inadequado,
+             baixo_peso = dados$baixo_peso)
+tab |>
+  knitr::kable(col.names = c("Baixo peso: Não", "Baixo peso: Sim"),
+               align = "lrr")
+
+or_manual <- (tab["Sim", "Sim"] / tab["Sim", "Nao"]) /
+             (tab["Nao", "Sim"] / tab["Nao", "Nao"])
+
+c(or_manual = unname(or_manual),
+  or_modelo = unname(exp(coef(modelo1)[2]))) |>
+  round(3)
+```
+
+**Respostas esperadas**
+
+a) Pré-natal inadequado: 50 casos e 530 não casos; pré-natal adequado: 9 casos e 311 não casos.
+
+b) $OR = \dfrac{50/530}{9/311} = \dfrac{0{,}0943}{0{,}0289} = 3{,}26$.
+
+c) Os valores coincidem porque o modelo tem **um único preditor binário e é saturado**: ele reproduz exatamente as quatro células da tabela. A regressão logística só acrescenta algo quando há mais de uma variável.
+
+## Questão 6 — Intervalo de confiança da OR
+
+```{r}
+#| echo: true
+tidy(modelo1, exponentiate = TRUE, conf.int = TRUE) |>
+  select(term, estimate, conf.low, conf.high, p.value)
+```
+
+```{r}
+#| echo: true
+tab_or(modelo1, "Pré-natal inadequado") |>
+  knitr::kable(align = "lccc")
+```
+
+**Respostas esperadas**
+
+a) OR = **3,26**, IC95% **1,66–7,17**.
+
+b) O intervalo **não inclui 1**: há evidência de associação. Mas ele é largo (de 1,66 a 7,17), o que mostra que a força da associação é imprecisa.
+
+c) O IC é calculado na escala do logito, onde a distribuição é aproximadamente simétrica, e depois exponenciado. Por isso fica assimétrico em torno da OR: 1,66 está mais próximo de 3,26 do que 7,17.
+
+::: {.callout-note}
+## Detalhe técnico
+O `tidy()` obtém o IC pela **verossimilhança perfilada** (`confint.glm`). Um IC de Wald calculado à mão, $\exp(\hat\beta \pm 1{,}96\,EP)$, daria aproximadamente 1,58–6,72. As duas versões levam à mesma conclusão; o importante é declarar qual foi usada.
+:::
+
+## Questão 7 — p-valor e teste de Wald
+
+```{r}
+#| echo: true
+t <- tidy(modelo1)
+t$statistic[2]^2
+
+car::Anova(modelo1, test = "Wald")
+```
+
+**Respostas esperadas**
+
+a) $p = 0{,}0014$ (reportado como 0,001). A hipótese nula é $H_0: \beta_1 = 0$, equivalente a OR = 1: nenhuma associação entre pré-natal e baixo peso.
+
+b) $z^2 = 3{,}20^2 = 10{,}25$, exatamente a estatística qui-quadrado do teste de Wald (1 grau de liberdade), com $p = 0{,}001$.
+
+c) **Não.** O p-valor mede evidência contra $H_0$, não a força da associação. A magnitude está na OR (3,26) e a precisão, no IC. Um p pequeno com n = 900 pode acompanhar uma associação modesta; aqui a OR é grande, mas o IC é largo.
+
+## Questão 8 — Probabilidades previstas
+
+```{r}
+#| echo: true
+novos <- tibble(prenatal_inadequado = factor(c("Nao", "Sim"),
+                                             levels = c("Nao", "Sim")))
+
+predict(modelo1, newdata = novos, type = "response") |>
+  round(3) |>
+  set_names(c("Adequado", "Inadequado"))
+
+predict(modelo1, newdata = novos) |>
+  round(3) |>
+  set_names(c("Adequado", "Inadequado"))
+```
+
+**Respostas esperadas**
+
+a) **2,8%** (pré-natal adequado) e **8,6%** (inadequado).
+
+b) São as próprias proporções observadas (9/320 e 50/580). Com um preditor binário e modelo saturado, as probabilidades previstas reproduzem a tabela 2x2.
+
+c) Sem `type = "response"`, o R devolve o **logito**: −3,54 e −2,36. Para obter probabilidades é preciso usar `type = "response"` ou aplicar `plogis()`.
+
+## Questão 9 — OR não é risco relativo
+
+```{r}
+#| echo: true
+p_exp <- mean(dados$baixo_peso[dados$prenatal_inadequado == "Sim"] == "Sim")
+p_nao <- mean(dados$baixo_peso[dados$prenatal_inadequado == "Nao"] == "Sim")
+rr <- p_exp / p_nao
+or <- unname(exp(coef(modelo1)[2]))
+
+c(p_exp = p_exp, p_nao = p_nao, RR = rr, OR = or) |> round(3)
+
+c(razao_OR_RR = or / rr,
+  or_pela_formula = rr * (1 - p_nao) / (1 - p_exp)) |> round(3)
+```
+
+**Respostas esperadas**
+
+a) 8,6% entre expostos e 2,8% entre não expostos; **RR = 3,07**.
+
+b) OR = 3,26 é maior que RR = 3,07, mas a diferença é pequena (cerca de 6%).
+
+c) A OR se afasta do RR quando o desfecho é **comum**: a fórmula $OR = RR \times \dfrac{1-p_0}{1-p_1}$ mostra que, se as proporções não são pequenas, o fator de correção se distancia de 1. Como o desfecho aqui é raro (6,6%), o fator vale 0,97/0,91 = 1,06 e os dois números ficam próximos. Com prevalências acima de 10% a 15%, a OR passa a exagerar o efeito.
+
+d) No caso-controle, a proporção de casos na amostra é escolhida pelo pesquisador, não reflete a incidência na população; logo, os riscos não são estimáveis. A OR, por outro lado, é invariante a essa amostragem e pode ser estimada.
+
+## Questão 10 — O desfecho binário do seu projeto
+
+Exemplo com outro desfecho binário da base, o óbito neonatal:
+
+```{r}
+#| echo: true
+modelo_obito <- glm(mortalidade_neonatal ~ baixo_peso, data = dados,
+                    family = binomial)
+
+tab_or(modelo_obito, "Baixo peso ao nascer") |>
+  knitr::kable(align = "lccc")
+
+c(n = nrow(dados), eventos = sum(dados$mortalidade_neonatal == "Sim"))
+```
+
+**Respostas esperadas**
+
+a) Exemplo: óbito neonatal, com **22 eventos** em 900 nascimentos (2,4%).
+
+b) OR = **5,84** (IC95% 2,03–14,85; $p < 0{,}001$): o baixo peso ao nascer associou-se a maior chance de óbito neonatal.
+
+c) **Parágrafo-modelo**
+
+> Na coorte estudada (n = 900; 22 óbitos neonatais), o baixo peso ao nascer associou-se a maior chance de óbito neonatal (OR = 5,84; IC95% 2,03–14,85; p < 0,001), com prevalência de óbito de 10,2% entre os bebês com baixo peso e de 1,9% entre os demais. O intervalo de confiança é muito largo, reflexo do pequeno número de eventos, e o desenho observacional não permite concluir causalidade: parte da associação pode dever-se a condições obstétricas e socioeconômicas não medidas.
+
+Para o seu projeto, verifique: o desfecho está codificado como fator com duas categorias? A exposição está bem definida? Você reportou OR, IC95%, p, n e número de eventos? A interpretação fala em **chance**, não em risco?
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+| Critério | Peso |
+|:---|:---:|
+| Código correto e reprodutível | 30% |
+| Compreensão da ligação logit e da escala dos coeficientes | 20% |
+| Interpretação correta de OR, IC95% e p-valor | 25% |
+| Distinção entre OR e risco relativo | 10% |
+| Aplicação ao próprio projeto | 15% |
+:::

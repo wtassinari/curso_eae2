@@ -1,0 +1,264 @@
+---
+title: "Gabarito — Apresentação da disciplina"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 1 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: false
+    code-tools: true
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+O objetivo não é "decorar a saída", mas **saber ler cada comando e justificar por que ele foi usado**. Se os seus números diferirem, verifique primeiro se a base foi carregada do caminho certo e se a conversão das variáveis de texto em fator foi feita.
+:::
+
+## Questão 1 — Configurando o ambiente
+
+```{r}
+#| echo: true
+# Instalar uma única vez por máquina (comando deixado comentado de propósito)
+# install.packages(c("tidyverse", "broom", "corrplot", "car", "performance"))
+
+# Carregar em todo script
+library(tidyverse)
+library(broom)
+
+# Registrar versões usadas
+R.version.string
+packageVersion("tidyverse")
+packageVersion("broom")
+```
+
+**Respostas esperadas**
+
+a) `install.packages()` baixa e grava o pacote no disco: é feito **uma vez**. `library()` carrega o pacote na sessão atual: precisa ser repetido **a cada nova sessão**. Sem `library()`, o script falha mesmo com o pacote instalado; sem o registro do pacote, outra pessoa não sabe o que instalar.
+
+b) `install.packages(c("tidyverse", "broom"))`. As versões ficam registradas no script (como acima) ou no arquivo `sessionInfo()` salvo junto com a análise.
+
+c) Porque o resultado depende de três coisas que variam entre máquinas: versão do R, versão dos pacotes e versão dos dados. Fixar as duas primeiras no script e nunca editar a base bruta resolve a maior parte do problema.
+
+## Questão 2 — Primeira leitura da base
+
+```{r}
+#| echo: true
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+
+dim(dados)
+names(dados)
+```
+
+**Respostas esperadas**
+
+a) 900 linhas e 13 colunas: cada linha é um nascimento, cada coluna uma variável.
+
+b) `id`, `idade_mae`, `escolaridade`, `renda_sm`, `tabagismo`, `consultas_prenatal`, `prenatal_inadequado`, `sexo`, `prematuro`, `idade_gest`, `peso_nasc`, `baixo_peso`, `mortalidade_neonatal`.
+
+c) `read_csv()` (readr) devolve um *tibble*, imprime de forma mais informativa, não converte texto em fator automaticamente e é bem mais rápido em bases grandes; `read.csv()` (base R) devolve `data.frame`, converte texto em fator por padrão em versões antigas do R e é mais lento. Além disso, `read_csv()` avisa quando um valor não pôde ser convertido para o tipo esperado.
+
+## Questão 3 — O primeiro olhar: `glimpse()` e `summary()`
+
+```{r}
+#| echo: true
+glimpse(dados)
+```
+
+```{r}
+#| echo: true
+summary(dados)
+```
+
+**Respostas esperadas**
+
+a) `glimpse()` mostra a **estrutura**: número de linhas e colunas, o tipo de cada variável e os primeiros valores de cada uma. É a leitura "deitada" da base, útil para detectar variável que entrou como texto quando deveria ser número.
+
+b) Para `escolaridade` (fator), o `summary()` mostra a contagem em cada categoria: Fundamental 334, Médio 361, Superior 205. Para `peso_nasc`, mostra mínimo (1.493 g), 1º quartil (2.949 g), mediana (3.282 g), média (3.266 g), 3º quartil (3.606 g) e máximo (4.980 g).
+
+c) Porque respondem a perguntas diferentes: `glimpse()` diz **como a base está montada** (tipos, nomes, primeiras linhas); `summary()` diz **como os valores se distribuem** (faixa, centro, dispersão, contagens). Rodar os dois leva dez segundos e evita a maior parte dos erros de digitação e de tipo.
+
+## Questão 4 — Contando categorias
+
+```{r}
+#| echo: true
+dados |> count(escolaridade)
+dados |> count(tabagismo)
+dados |> count(prematuro)
+dados |> count(sexo)
+
+# Proporção de mães fumantes, em porcentagem
+mean(dados$tabagismo == "Sim") * 100
+```
+
+**Respostas esperadas**
+
+a) Escolaridade: Fundamental 334, Médio 361, Superior 205. Tabagismo: não 740, sim 160. Prematuro: não 832, sim 68. Sexo: feminino 444, masculino 456.
+
+b) Todas somam 900. Uma soma menor indicaria **valores ausentes** (o `count()` não conta `NA` por padrão) ou valores escritos de forma diferente da esperada (por exemplo, `"Não"` com acento, que criaria uma categoria nova).
+
+c) `mean(dados$tabagismo == "Sim") * 100` resulta em 17,8% (160 de 900).
+
+## Questão 5 — Que tipo de variável é essa?
+
+```{r}
+#| echo: true
+tibble(variavel = names(dados),
+       classe = map_chr(dados, ~ class(.x)[1]),
+       n_distinct = map_int(dados, n_distinct))
+```
+
+**Respostas esperadas**
+
+a) Variáveis numéricas:
+
+| Variável | Tipo | Como resumir | Como analisar |
+|:---|:---|:---|:---|
+| `id` | identificador | não se resume | só serve para juntar bases |
+| `idade_mae` | numérica contínua (em anos) | média e desvio ou mediana e IIQ | correlação, regressão linear |
+| `renda_sm` | numérica contínua, assimétrica | mediana e IIQ | correlação de Spearman, categorização |
+| `consultas_prenatal` | numérica discreta (contagem, 0–12) | mediana e IIQ | tabelas de frequência, regressão |
+| `idade_gest` | numérica contínua | média e desvio | correlação, regressão linear |
+| `peso_nasc` | numérica contínua | média e desvio | desfecho de regressão linear |
+
+b) Variáveis categóricas:
+
+| Variável | Tipo | Como resumir | Como analisar |
+|:---|:---|:---|:---|
+| `escolaridade` | ordinal, 3 categorias | n e % por categoria | tendência linear, χ² |
+| `tabagismo` | nominal binária | n e % de "Sim" | χ², razão de prevalência, OR |
+| `prenatal_inadequado` | nominal binária | n e % de "Sim" | χ², OR |
+| `sexo` | nominal binária | n e % | χ², ajuste em modelos |
+| `prematuro` | nominal binária | n e % de "Sim" | χ², OR |
+| `baixo_peso`, `mortalidade_neonatal` | binárias de desfecho | n de eventos e % | desfechos de regressão logística |
+
+c) Porque os valores são **contagens inteiras**, e não medidas de uma escala contínua: a distância entre 0 e 1 consulta não é a mesma coisa que entre 7 e 8 em termos de cuidado pré-natal, e a distribuição é assimétrica à direita. Por isso a mediana e o intervalo interquartil descrevem melhor do que a média, que é puxada pelos valores altos.
+
+d) `escolaridade`. Sendo ordinal, as categorias têm ordem: é possível testar tendência (em vez de simples diferença entre grupos) e, com cautela, codificá-la como 1–2–3 em um modelo, desde que a suposição de espaçamento constante seja discutida.
+
+## Questão 6 — Lendo as medidas descritivas
+
+```{r}
+#| echo: true
+vars <- c("peso_nasc", "renda_sm", "idade_mae", "consultas_prenatal")
+
+map_dfr(vars, function(v) {
+  x <- dados[[v]]
+  tibble(variavel = v,
+         media = mean(x),
+         mediana = median(x),
+         amplitude = diff(range(x)))
+})
+```
+
+**Respostas esperadas**
+
+a) Tabela acima: peso ao nascer (média 3.266 g; mediana 3.282 g; amplitude 3.487 g), renda (3,26; 2,56; 13,98 salários mínimos), idade materna (25,9; 26; 29 anos) e consultas (4,90; 4; 12).
+
+b) Na **renda**: média 3,26 e mediana 2,56 salários mínimos. A média bem acima da mediana indica distribuição **assimétrica à direita** — muitas famílias com renda baixa e poucas com renda muito alta puxando a média para cima.
+
+c) A **mediana**, com o intervalo interquartil. A média, nesse caso, descreve uma família "típica" que não existe: mais da metade das famílias ganha menos do que a média.
+
+d) A amplitude usa apenas **dois valores** (o mínimo e o máximo) e ignora todo o resto. Ela é muito sensível a um único valor extremo e não diz nada sobre onde os valores se concentram.
+
+## Questão 7 — Dados ausentes e valores plausíveis
+
+```{r}
+#| echo: true
+colSums(is.na(dados))
+anyNA(dados)
+
+range(dados$consultas_prenatal)
+range(dados$idade_mae)
+range(dados$renda_sm)
+```
+
+**Respostas esperadas**
+
+a) Não há valores ausentes: todas as colunas têm zero `NA` e `anyNA(dados)` retorna `FALSE`. Isso é típico de uma base simulada; em bases reais, a ausência de `NA` costuma indicar que os faltantes foram codificados de outro jeito (por exemplo, 99 ou "Ignorado").
+
+b) Consultas de 0 a 12 (o máximo esperado é 12), idade materna de 14 a 43 anos e renda de 0,17 a 14,15 salários mínimos. Todos plausíveis para uma coorte de nascimentos.
+
+c) Seriam valores **implausíveis**, provavelmente erro de digitação ou de unidade (peso em kg digitado na coluna de gramas). A conduta é voltar ao prontuário ou à fonte original, corrigir quando possível e, se não for possível, excluir o registro **documentando** a decisão. Apagar sem registro muda o denominador, não deixa rastro para quem for revisar a análise e pode introduzir viés se os erros não forem aleatórios.
+
+## Questão 8 — Proporções dos desfechos
+
+```{r}
+#| echo: true
+dados |>
+  summarise(across(c(baixo_peso, prematuro, mortalidade_neonatal),
+                   ~ round(mean(.x == "Sim") * 100, 1)))
+```
+
+**Respostas esperadas**
+
+a) Baixo peso: 6,6% (59 casos). Prematuro: 7,6% (68 casos). Mortalidade neonatal: 2,4% (22 casos).
+
+b) A **mortalidade neonatal**, com 22 eventos. Nos modelos logísticos (Módulos 7 e 8), a precisão dos coeficientes depende do número de **eventos**, não do número de observações: com 22 eventos, cabem no máximo duas variáveis pela regra de 10 eventos por variável.
+
+c) A precisão cairia muito: em 100 crianças, esperam-se cerca de 2 a 3 óbitos, e o intervalo de confiança de qualquer proporção ficaria muito largo. O desfecho raro exige base grande, ou estratégias como pareamento, análise de caso-controle ou modelos com correção para pequenas amostras.
+
+## Questão 9 — Pastas, script e reprodutibilidade
+
+```{r}
+#| echo: true
+# Estrutura de pastas sugerida (uma linha por nível)
+# projeto/
+#   dados/       -> base bruta, nunca editada
+#   dados_tratados/
+#   scripts/     -> 01_leitura.R, 02_descritiva.R, ...
+#   saidas/      -> tabelas e figuras geradas pelo código
+#   relatorio.qmd
+
+# Sorteio reprodutível
+set.seed(2026)
+sorteio1 <- dados |> slice_sample(n = 30)
+
+set.seed(2026)
+sorteio2 <- dados |> slice_sample(n = 30)
+
+identical(sorteio1$id, sorteio2$id)
+head(sorteio1$id, 5)
+```
+
+**Respostas esperadas**
+
+a) Separar as pastas permite refazer a análise do zero a qualquer momento e voltar à base original se algo der errado. Dados brutos são a "fonte primária": se forem editados à mão, nenhum código consegue reproduzir o que foi feito.
+
+b) Comentar é explicar **por que**, não repetir o que o código já diz. Útil: `# exclui gestações gemelares, que alteram o peso ao nascer`. Inútil: `# filtra a base` logo acima de um `filter()`.
+
+c) Os dois sorteios são **idênticos** (`identical()` retorna `TRUE`, primeiros ids 733, 633, 294, 557 e 623). Isso demonstra que a semente fixa o gerador de números aleatórios: qualquer pessoa que rode o mesmo código com a mesma semente obtém exatamente o mesmo resultado.
+
+d) Porque o environment guarda **objetos**, não as instruções que os produziram. Ele não documenta a ordem das operações, não permite corrigir um passo intermediário e não é legível por outra pessoa. O script é a receita; o environment é o bolo já pronto.
+
+## Questão 10 — A base do seu projeto
+
+**Respostas esperadas**
+
+Não há uma resposta única — o que se avalia é se a descrição é **completa e coerente**. Um exemplo de resposta bem estruturada:
+
+> O desfecho é a ocorrência de sífilis congênita (binário: sim/não), com 148 eventos entre 2.300 nascimentos. A exposição principal é o número de consultas de pré-natal (contagem, tratada como contínua ou categorizada em ≥ 6 versus < 6), e as covariáveis são idade materna (contínua), escolaridade (ordinal) e raça/cor (nominal). Os três primeiros comandos seriam: `read_csv()` para carregar, `glimpse()` para conferir tipos e `summary()` para ver a distribuição e detectar valores implausíveis.
+
+Os itens avaliados: (i) o desfecho tem tipo declarado; (ii) a exposição é distinta do desfecho e das covariáveis; (iii) o n e o número de eventos estão informados; (iv) os comandos citados fazem sentido para a etapa de exploração.
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+| Critério | Peso |
+|:---|:---:|
+| Ambiente configurado e script reprodutível (pacotes, versões, `set.seed`) | 25% |
+| Leitura e exploração corretas da base (`read_csv`, `dim`, `glimpse`, `summary`, `count`) | 25% |
+| Classificação dos tipos de variável e método correspondente | 25% |
+| Interpretação das medidas descritivas e dos valores plausíveis | 15% |
+| Descrição da base do próprio projeto | 10% |
+:::

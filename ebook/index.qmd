@@ -1,0 +1,54 @@
+# Prefácio {.unnumbered}
+
+Este ebook reúne o conteúdo da disciplina **Estatística Aplicada à Epidemiologia II**, ministrada na Escola Nacional de Saúde Pública Sergio Arouca (ENSP/Fiocruz). Ele foi escrito para um público específico: mestrandos e doutorandos da área da Saúde que precisam compreender, aplicar e **interpretar criticamente** modelos estatísticos em seus projetos de dissertação ou tese — e que, muitas vezes, não têm familiaridade prévia com a linguagem matemática.
+
+Por isso, o texto começa quase sempre pelo **problema epidemiológico**, e não pela fórmula. Cada capítulo foi organizado para responder a quatro perguntas:
+
+<div class="pergunta">
+
+**Qual problema epidemiológico queremos investigar?** **Por que esse método estatístico é adequado?** **Como realizar a análise no R?** **Como interpretar os resultados para responder à pergunta de pesquisa?**
+
+</div>
+
+## Para quem este material foi escrito
+
+O material pressupõe que você já cursou Estatística Aplicada à Epidemiologia I ou tem noções de estatística descritiva, probabilidade e inferência (intervalos de confiança e testes de hipótese). Não pressupõe domínio de álgebra avançada: as fórmulas aparecem quando ajudam a entender a lógica, sempre acompanhadas da explicação de cada símbolo.
+
+O objetivo não é formar especialistas em teoria estatística, mas capacitar você a reconhecer quando cada método se aplica, executá-lo com segurança e defender as escolhas metodológicas na banca.
+
+## Como o material está organizado
+
+Cada capítulo tem a mesma estrutura, para facilitar o estudo e a consulta:
+
+| Seção | O que você encontra |
+|:---|:---|
+| Problema epidemiológico | Uma pergunta concreta de Saúde Pública que motiva o método |
+| Conceitos essenciais | A ideia do método em linguagem acessível |
+| A matemática, sem susto | As expressões necessárias, com cada símbolo explicado |
+| Como fazer no R | O passo a passo comentado, usando a base do curso |
+| Interpretando os resultados | O que cada número da saída significa |
+| Cuidados e erros comuns | Pressupostos, armadilhas e más interpretações |
+| Ligação com a dissertação | Como aplicar ao seu próprio projeto |
+| Exercícios | Prática graduada, com gabarito separado |
+
+Cada capítulo tem três materiais de apoio: os **slides** da aula, a **lista de exercícios** e o **gabarito comentado**, com os comandos em R.
+
+## A base de dados do curso
+
+Todos os exemplos usam a mesma base: uma coorte hipotética de **900 nascimentos** em uma maternidade pública, com variáveis maternas, de assistência pré-natal e de desfechos perinatais. Os dados são **simulados** — não correspondem a pessoas reais — e existem por três razões:
+
+- permitem praticar sem qualquer questão ética ou de confidencialidade;
+- garantem que todos obtenham exatamente os mesmos resultados (a simulação usa uma semente fixa);
+- foram construídos para que as associações tenham magnitudes realistas e permitam discutir confundimento.
+
+O script que gera a base (`R/00_simula_dados.R`) está disponível no projeto e pode ser modificado: alterar parâmetros e observar o que muda nos resultados é uma excelente forma de aprender.
+
+## Pré-requisitos de software
+
+- **R** (versão 4.3 ou superior) e **Positron** ou **RStudio**.
+- Pacotes: `tidyverse`, `broom`, `corrplot`, `car`, `performance` e, para o capítulo de DAGs, `dagitty` e `ggdag`.
+- **Quarto** para renderizar este ebook e os slides.
+
+## Uma última recomendação
+
+Leia com o R aberto. Digitar o código, errar, corrigir e ver o resultado na sua tela ensina muito mais do que a leitura passiva. E, sempre que possível, repita cada análise com os dados do **seu** projeto: é assim que a estatística deixa de ser uma disciplina e passa a ser uma ferramenta de pesquisa.

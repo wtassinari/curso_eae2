@@ -1,0 +1,382 @@
+---
+title: "Regressão linear simples"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 3"
+author:
+  - name: "Wagner Tassinari"
+    affiliation: "Escola Nacional de Saúde Pública Sergio Arouca · Fiocruz"
+date: "2026"
+date-format: "YYYY"
+include-after-body:
+  text: |
+    <style>
+    .btn-inicio {
+      position: fixed; top: 12px; left: 14px; z-index: 1000;
+      font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff !important; background: rgba(18,62,90,.88);
+      padding: 8px 14px; border-radius: 999px; text-decoration: none !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: background .15s ease;
+    }
+    .btn-inicio:hover { background: #2C7A6B; }
+    @media print { .btn-inicio { display: none; } }
+    </style>
+    <a class="btn-inicio" href="index.html" title="Voltar à página inicial">&larr; Início</a>
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+tema <- theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", colour = "#123E5A"))
+```
+
+## Qual problema queremos investigar?
+
+<div class="pergunta">
+
+Podemos **prever o peso ao nascer** de um bebê a partir da idade gestacional? E com que margem de erro essa previsão vem?
+
+</div>
+
+- A correlação já mostrou que peso e idade gestacional **se associam** ($r = 0{,}60$).
+- Mas ela não diz **quanto** o peso muda a cada semana de gestação.
+- A regressão linear simples responde a essa pergunta com uma **equação**.
+
+<div class="miudo">
+
+A correlação diz "as duas variáveis caminham juntas"; a regressão diz "quanto, com que sinal e com que erro".
+
+</div>
+
+## Da correlação à reta: o que ganhamos?
+
+- **Quantificar:** a regressão devolve gramas por semana — um número com unidade e sentido clínico.
+- **Prever:** a reta estima o peso esperado para qualquer idade gestacional dentro do que observamos.
+- **Medir incerteza:** erro padrão, intervalo de confiança do coeficiente e intervalo de predição.
+- **Descrever tendências:** a reta é o resumo mais simples de uma relação monotônica.
+- **Base para o próximo passo:** a regressão múltipla é essa mesma reta com mais de um preditor.
+
+<div class="pergunta">
+
+Por que uma **reta**? Porque ela representa a hipótese mais simples: a cada semana, o peso médio muda sempre a mesma quantidade.
+
+</div>
+
+## A equação da reta
+
+::: {.columns}
+::: {.column width="44%"}
+
+$$\hat{y} = \beta_0 + \beta_1 x$$
+
+- $\hat{y}$ ("y chapéu"): o peso **previsto** pela reta, em gramas.
+- $x$: idade gestacional, em semanas.
+- $\beta_0$: o intercepto — o valor de $\hat{y}$ quando $x = 0$.
+- $\beta_1$: a inclinação — quantos gramas o peso muda por semana.
+- Resíduo: $y - \hat{y}$, a distância vertical entre o ponto e a reta.
+
+:::
+::: {.column width="56%"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4.6
+ajuste <- lm(peso_nasc ~ idade_gest, data = dados)
+rotulo <- sprintf("\u0177 = %s + %s \u00b7 x",
+                  formatC(round(coef(ajuste)[1]), big.mark = ".", format = "d"),
+                  round(coef(ajuste)[2]))
+res <- augment(ajuste) |> slice_max(abs(.resid), n = 3)
+
+ggplot(dados, aes(idade_gest, peso_nasc)) +
+  geom_point(alpha = 0.45, colour = "#123E5A", size = 1.7) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = "#B4452F", linewidth = 1.2) +
+  geom_segment(data = res, aes(xend = idade_gest, yend = .fitted),
+               linetype = "dashed", colour = "#2C7A6B", linewidth = 0.7) +
+  geom_point(data = res, colour = "#2C7A6B", size = 2.6) +
+  labs(title = rotulo,
+       x = "Idade gestacional (semanas)", y = "Peso ao nascer (g)") +
+  tema +
+  theme(plot.title = element_text(size = 13, hjust = 0),
+        axis.title = element_text(size = 12),
+        axis.text = element_text(size = 10.5))
+```
+
+:::
+:::
+
+## Como o R escolhe a reta: mínimos quadrados
+
+- Existem infinitas retas possíveis; precisamos de um critério para eleger uma.
+- O critério é **minimizar a soma dos resíduos ao quadrado**.
+
+$$\sum_{i=1}^{n}\left(y_i - \hat{y}_i\right)^2 \;\longrightarrow\; \text{mínimo}$$
+
+- $y_i$: peso observado do bebê $i$; $\hat{y}_i$: peso que a reta prevê para ele.
+- Elevar ao quadrado impede que resíduos positivos e negativos se cancelem.
+- Também pune mais os erros grandes do que os pequenos.
+
+<div class="miudo">
+
+Esse é o método de mínimos quadrados ordinários (MQO), usado pela função `lm()`. Consequência: um outlier distante "puxa" a reta com força — por isso o diagnóstico do slide 14 importa.
+
+</div>
+
+## Ajustando o modelo no R
+
+```{r}
+#| echo: true
+modelo <- lm(peso_nasc ~ idade_gest, data = dados)
+summary(modelo)
+```
+
+<div class="miudo">
+
+`lm()` significa *linear model*: "peso explicado por idade gestacional". `summary()` reúne coeficientes, erros padrão, p-valores, R² e erro padrão residual.
+
+</div>
+
+## Interpretando o coeficiente $\beta_1$
+
+<div class="pergunta">
+
+Cada semana adicional de gestação se associa a cerca de **166 g a mais** de peso ao nascer (estimativa: 166 g/semana).
+
+</div>
+
+- **Unidade:** gramas por semana — o número tem escala e significado clínico.
+- **Sinal:** positivo; mais tempo de gestação, mais peso médio.
+- **Magnitude:** 10 semanas a mais equivalem a cerca de 1.660 g.
+- **Comparação:** o desvio-padrão do peso na coorte é 500 g; uma semana vale um terço dele.
+- **Alcance:** é a variação **média** na coorte, não a de um bebê específico.
+
+<div class="miudo">
+
+Associação média não é efeito individual: dois bebês com a mesma idade gestacional diferem por muitos outros fatores.
+
+</div>
+
+## O intercepto: −3.183 g não faz sentido
+
+<div class="pergunta">
+
+O intercepto é o peso previsto para **0 semanas** de gestação — um valor que não existe. Ele serve para **posicionar a reta**, não para ser interpretado.
+
+</div>
+
+- A reta precisa de um ponto de partida; o intercepto é esse ponto.
+- A idade gestacional observada vai de 30,8 a 42 semanas; zero está fora da faixa.
+- Prever fora da faixa dos dados é **extrapolação**, e ela é arriscada.
+- O mesmo vale para idade, tempo de acompanhamento ou dose: zero raramente é real.
+- Regra prática: reporte o intercepto, mas não o leia biologicamente.
+
+<div class="miudo">
+
+O intercepto só ganha sentido quando $x = 0$ é um cenário real — por exemplo, o grupo de referência em uma variável categórica.
+
+</div>
+
+## Precisão: intervalo de confiança e p-valor
+
+```{r}
+#| echo: true
+tidy(modelo, conf.int = TRUE)
+```
+
+- **Estimate** 166 e **Std. Error** 7,4 g: a estimativa e sua incerteza amostral.
+- **IC95% de 152 a 180 g**: faixa plausível para o coeficiente na população.
+- **p-valor < 0,001**: probabilidade de um coeficiente tão distante de zero se não houvesse associação.
+- O p-valor mede **evidência**, não força: um efeito pequeno pode ter p minúsculo com n = 900.
+
+<div class="miudo">
+
+A largura do IC depende do tamanho da amostra e da variabilidade dos resíduos — não da "qualidade" da causalidade.
+
+</div>
+
+## Qualidade do ajuste: R² e erro padrão residual
+
+```{r}
+#| echo: true
+glance(modelo) |> select(r.squared, adj.r.squared, sigma)
+```
+
+- **R² = 0,36**: 36% da variação do peso acompanha a idade gestacional.
+- Os 64% restantes vêm de genética, nutrição, tabagismo, sexo e assistência ao parto.
+- **Erro padrão residual ≈ 400 g**: erro típico ao prever o peso de um bebê.
+- R² baixo **não invalida** o modelo: ele mede quanto se explica, não se a relação existe.
+- Em Epidemiologia, R² entre 0,2 e 0,4 costuma descrever tendências populacionais úteis.
+
+<div class="miudo">
+
+O erro padrão residual é a medida mais prática para previsão: quanto menor, mais estreita a faixa de erro esperada.
+
+</div>
+
+## Prevendo com `predict()`
+
+```{r}
+#| echo: true
+novos <- tibble(idade_gest = c(36, 39, 41))
+predict(modelo, newdata = novos, interval = "confidence") |> round(0)
+predict(modelo, newdata = novos, interval = "prediction") |> round(0)
+```
+
+- `fit`: o peso médio previsto para cada idade gestacional.
+- `confidence`: faixa provável para a **média** dos bebês daquela idade.
+- `prediction`: faixa provável para **um bebê** — sempre mais larga.
+- A 39 semanas: média de 3.290 g (3.264–3.317); um bebê, de 2.505 a 4.076 g.
+
+<div class="miudo">
+
+Use o intervalo de confiança para falar de grupos e o de predição para falar de indivíduos — confundi-los é um erro frequente em laudos.
+
+</div>
+
+## Os pressupostos, em linguagem intuitiva
+
+::: {.columns}
+::: {.column width="48%"}
+
+- **Linearidade:** a média de $y$ muda de forma reta com $x$. Se falha, a inclinação fica enviesada.
+- **Independência:** uma observação não informa sobre outra. Se falha, o IC fica estreito demais.
+- **Homocedasticidade:** a dispersão dos resíduos é constante ao longo da reta. Se falha, os ICs ficam errados.
+- **Normalidade:** os resíduos seguem um sino centrado em zero. Afeta ICs e p-valores, sobretudo em amostras pequenas.
+
+:::
+::: {.column width="52%"}
+
+![Painel de diagnóstico do modelo peso ao nascer x idade gestacional.](images/fig_pressupostos.png){fig-align="center" width="100%"}
+
+<div class="miudo">
+
+Nenhum pressuposto precisa ser perfeito: o que importa é se o desvio é grande o bastante para distorcer as conclusões.
+
+</div>
+
+:::
+:::
+
+## Diagnóstico na prática: `plot(modelo)`
+
+```{r}
+#| echo: true
+#| fig-height: 3.6
+par(mfrow = c(2, 2), mar = c(3.0, 4.2, 1.4, 0.6), mgp = c(2, 0.6, 0),
+    cex = 1, cex.axis = 0.9, cex.lab = 0.95)
+plot(modelo, id.n = 2)
+```
+
+<div class="miudo">
+
+::: {.columns}
+::: {.column width="50%"}
+
+- **Resíduos × ajustados:** sem curva nem funil — linearidade e variância ok.
+- **Q-Q normal:** pontos sobre a linha — resíduos próximos do normal.
+
+:::
+::: {.column width="50%"}
+
+- **Escala-localização:** linha horizontal estável — variância constante.
+- **Resíduos × alavancagem:** bordas e linhas de Cook pedem atenção.
+
+:::
+:::
+
+</div>
+
+## Quando o pressuposto falha
+
+```{r}
+#| echo: true
+mlog <- lm(log(peso_nasc) ~ idade_gest, data = dados)
+mquad <- lm(peso_nasc ~ idade_gest + I(idade_gest^2), data = dados)
+glance(mlog) |> select(r.squared, sigma)
+tidy(mquad) |> select(term, estimate, p.value)
+```
+
+- **Relação curva:** acrescente um termo quadrático `I(x^2)` e teste o coeficiente.
+- Na coorte o termo quadrático não acrescenta nada (p = 0,48): a reta basta.
+- **Dispersão crescente:** transforme o desfecho com `log()` ou use erros robustos.
+- Com `log(peso)`, a inclinação vira 5,9% por semana e o R² sobe para 0,40.
+- **O que não fazer:** excluir pontos sem critério ou escolher o modelo só pelo R².
+
+## Outliers e observações influentes
+
+::: {.columns}
+::: {.column width="52%"}
+
+```{r}
+#| echo: true
+cozinha <- cooks.distance(modelo)
+limiar <- 4 / nrow(dados)
+sum(cozinha > limiar)
+```
+
+```{r}
+#| echo: false
+dados |>
+  mutate(cooks = cozinha, padronizado = rstandard(modelo)) |>
+  slice_max(cooks, n = 5) |>
+  select(id, idade_gest, peso_nasc, cooks, padronizado) |>
+  mutate(across(c(cooks, padronizado), \(v) round(v, 3))) |>
+  knitr::kable(col.names = c("id", "IG (sem)", "Peso (g)",
+                             "Cook", "Res. padronizado"),
+               format.args = list(decimal.mark = ",", big.mark = "."))
+```
+
+:::
+::: {.column width="48%"}
+
+- **Resíduo grande:** ponto longe da reta; pode ser erro de digitação ou caso atípico.
+- **Alavancagem:** idade gestacional extrema puxa a reta mesmo com resíduo pequeno.
+- **Distância de Cook:** combina as duas; acima de $4/n$ merece conferência.
+- Na coorte, 38 pontos passam do limiar, mas o maior Cook é 0,023: influência pequena.
+- Nenhum valor próximo de 1: o modelo não depende de uma única observação.
+- **Antes de excluir, investigue:** confira o prontuário e justifique no texto.
+
+:::
+:::
+
+## Como escrever o resultado
+
+<div class="pergunta">
+
+Na coorte de 900 nascimentos, cada semana adicional de idade gestacional associou-se a um aumento médio de **166 g** no peso ao nascer (IC95% 152–180; $p < 0{,}001$). A idade gestacional respondeu por cerca de **36%** da variação do peso ($R^2 = 0{,}36$), com erro padrão residual de 400 g — ou seja, previsões individuais erram tipicamente por esse montante. O intercepto (−3.183 g) é uma extrapolação para 0 semanas e não tem interpretação biológica.
+
+</div>
+
+Um bom parágrafo de regressão traz:
+
+- O modelo, o desfecho, a exposição e o tamanho da amostra.
+- O coeficiente com unidade e intervalo de confiança de 95%.
+- A qualidade do ajuste (R² e erro padrão residual).
+- O que o resultado **não** permite concluir: causalidade.
+
+## Exercícios
+
+1. Ajuste `peso_nasc ~ idade_gest` apenas entre bebês a termo. A inclinação muda? Por quê?
+2. Interprete o coeficiente de `lm(peso_nasc ~ tabagismo, data = dados)`: −191 g.
+3. Use `predict()` para 37 e 42 semanas e compare com as médias observadas (3.047 e 3.767 g).
+4. Investigue a observação de id 263: resíduo, alavancagem e Cook. Excluiria esse dado?
+5. Ajuste `peso_nasc ~ renda_sm`. O que um R² de 0,05 diz sobre renda como preditora isolada?
+
+## Resumo do módulo
+
+- A regressão linear quantifica a associação em unidades reais: gramas por semana.
+- A reta de mínimos quadrados minimiza a soma dos resíduos ao quadrado.
+- O coeficiente vem com IC95% e p-valor; o intercepto nem sempre tem leitura.
+- R² e erro residual medem o ajuste — não a causalidade nem a relevância clínica.
+- Diagnóstico sempre: linearidade, dispersão, normalidade e observações influentes.
+
+<div class="pergunta">
+
+**Próximo módulo:** como estimar o efeito da idade gestacional **ajustado** por tabagismo, renda e sexo — e por que isso exige pensar em confundimento com DAGs (Módulo 4).
+
+</div>

@@ -1,0 +1,116 @@
+project:
+  type: website
+  execute-dir: project
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "listas/*.qmd"
+    - "gabaritos/*.qmd"
+    - "!ebook/**"
+
+website:
+  title: "Estatística Aplicada à Epidemiologia II"
+  navbar:
+    logo: images/logo_fiocruz_simbolo.png
+    logo-height: 38px
+    logo-alt: "Fiocruz"
+    title: false
+    left:
+      - text: "Início"
+        href: index.qmd
+      - text: "Módulos"
+        menu:
+          - text: "1. Apresentação da disciplina"
+            href: 01_apresentacao.qmd
+          - text: "2. Correlação"
+            href: 02_correlacao.qmd
+          - text: "3. Regressão linear simples"
+            href: 03_regressao_linear_simples.qmd
+          - text: "4. DAGs: o modelo conceitual dos determinantes"
+            href: 04_dags.qmd
+          - text: "5. Regressão linear múltipla"
+            href: 05_regressao_linear_multipla.qmd
+          - text: "6. Máxima verossimilhança"
+            href: 06_maxima_verossimilhanca.qmd
+          - text: "7. Regressão logística simples"
+            href: 07_regressao_logistica_simples.qmd
+          - text: "8. Regressão logística múltipla"
+            href: 08_regressao_logistica_multipla.qmd
+          - text: "9. Da análise à dissertação"
+            href: 09_sintese.qmd
+      - text: "Listas"
+        menu:
+          - text: "1. Apresentação da disciplina"
+            href: listas/01_apresentacao_lista.qmd
+          - text: "2. Correlação"
+            href: listas/02_correlacao_lista.qmd
+          - text: "3. Regressão linear simples"
+            href: listas/03_regressao_linear_simples_lista.qmd
+          - text: "4. DAGs"
+            href: listas/04_dags_lista.qmd
+          - text: "5. Regressão linear múltipla"
+            href: listas/05_regressao_linear_multipla_lista.qmd
+          - text: "6. Máxima verossimilhança"
+            href: listas/06_maxima_verossimilhanca_lista.qmd
+          - text: "7. Regressão logística simples"
+            href: listas/07_regressao_logistica_simples_lista.qmd
+          - text: "8. Regressão logística múltipla"
+            href: listas/08_regressao_logistica_multipla_lista.qmd
+          - text: "9. Da análise à dissertação"
+            href: listas/09_sintese_lista.qmd
+      - text: "Gabaritos"
+        menu:
+          - text: "1. Apresentação da disciplina"
+            href: gabaritos/01_apresentacao_gabarito.qmd
+          - text: "2. Correlação"
+            href: gabaritos/02_correlacao_gabarito.qmd
+          - text: "3. Regressão linear simples"
+            href: gabaritos/03_regressao_linear_simples_gabarito.qmd
+          - text: "4. DAGs"
+            href: gabaritos/04_dags_gabarito.qmd
+          - text: "5. Regressão linear múltipla"
+            href: gabaritos/05_regressao_linear_multipla_gabarito.qmd
+          - text: "6. Máxima verossimilhança"
+            href: gabaritos/06_maxima_verossimilhanca_gabarito.qmd
+          - text: "7. Regressão logística simples"
+            href: gabaritos/07_regressao_logistica_simples_gabarito.qmd
+          - text: "8. Regressão logística múltipla"
+            href: gabaritos/08_regressao_logistica_multipla_gabarito.qmd
+          - text: "9. Da análise à dissertação"
+            href: gabaritos/09_sintese_gabarito.qmd
+    right:
+      - icon: github
+        href: https://github.com/wtassinari
+        aria-label: GitHub
+
+format:
+  revealjs:
+    theme: [default, slides.scss]
+    logo: images/logo_fiocruz.png
+    logo-height: 38px
+    footer: "ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II"
+    slide-number: c/t
+    progress: true
+    transition: fade
+    transition-speed: fast
+    highlight-style: arrow
+    code-line-numbers: true
+    code-overflow: wrap
+    incremental: false
+    center: false
+    width: 1200
+    height: 700
+    margin: 0.08
+    auto-stretch: false
+    smaller: true
+    embed-resources: false
+    navigation-mode: vertical
+    controls: true
+    menu: true
+    fig-align: center
+
+execute:
+  echo: true
+  warning: false
+  message: false
+lang: pt

@@ -1,0 +1,142 @@
+---
+title: "Lista de exercícios — Apresentação da disciplina"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 1"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    code-fold: false
+    embed-resources: false
+---
+
+::: {.callout-note}
+## Como entregar
+Resolva **todas** as questões em um único script `.R` comentado. Para cada análise, inclua: o código, a saída do R e **um parágrafo interpretando o resultado**. As questões sem código devem ser respondidas em texto corrido, com no máximo um parágrafo por item. Entregue o script e um arquivo `.docx`/`.pdf` com as respostas.
+:::
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (coorte simulada de nascimentos, n = 900). Para carregar:
+
+```r
+library(tidyverse)
+dados <- read_csv("dados/coorte_nascimentos.csv") |>
+  mutate(across(where(is.character), factor))
+```
+
+---
+
+## Questão 1 — Configurando o ambiente
+
+Você acabou de instalar o R. Antes de qualquer análise, precisa preparar o ambiente de trabalho.
+
+a) Qual é a diferença entre **instalar** um pacote (`install.packages()`) e **carregar** um pacote (`library()`)? Por que essa distinção importa para quem vai repetir sua análise?
+
+b) Instale (se ainda não instalou) o `tidyverse` e o `broom`. Escreva o comando de instalação dos dois pacotes de uma só vez e registre no script a versão do R e a versão dos pacotes usados.
+
+c) Explique, em duas ou três linhas, por que um script que "funciona na minha máquina" pode falhar na máquina de um colega.
+
+---
+
+## Questão 2 — Primeira leitura da base
+
+Carregue a base da coorte com `read_csv()` e guarde o resultado em um objeto chamado `dados`.
+
+a) Quantas linhas e quantas colunas a base tem? Use `dim()`.
+
+b) Liste os nomes das variáveis com `names()`.
+
+c) Qual é a diferença prática entre `read_csv()` e `read.csv()`? Cite duas diferenças.
+
+---
+
+## Questão 3 — O primeiro olhar: `glimpse()` e `summary()`
+
+a) Rode `glimpse(dados)`. O que esse comando mostra que `summary()` não mostra?
+
+b) Rode `summary(dados)`. O que a saída informa sobre `escolaridade` e sobre `peso_nasc`?
+
+c) Por que os dois comandos são complementares, e não substitutos?
+
+---
+
+## Questão 4 — Contando categorias
+
+a) Use `count()` para contar quantos recém-nascidos há em cada categoria de `escolaridade`, `tabagismo`, `prematuro` e `sexo`.
+
+b) A soma das contagens de cada variável deve ser 900. Confira. O que uma soma diferente de 900 indicaria?
+
+c) Calcule a proporção de filhos de mães fumantes durante a gestação. Apresente em porcentagem, com uma casa decimal.
+
+---
+
+## Questão 5 — Que tipo de variável é essa?
+
+Para cada variável da base, identifique o **tipo** (identificador, numérica contínua, numérica discreta de contagem, categórica nominal binária, categórica nominal com mais de duas categorias ou ordinal) e o **método** que esse tipo de variável pede para ser resumido e para ser analisado.
+
+a) `id`, `idade_mae`, `renda_sm`, `consultas_prenatal`, `idade_gest`, `peso_nasc`
+
+b) `escolaridade`, `tabagismo`, `prenatal_inadequado`, `sexo`, `prematuro`, `baixo_peso`, `mortalidade_neonatal`
+
+c) Por que `consultas_prenatal` (0 a 12) não deve ser tratada como numérica contínua? Que consequência isso tem para a escolha da medida de tendência central?
+
+d) Qual variável é **ordinal**? O que muda, na prática, quando uma variável categórica é ordinal?
+
+---
+
+## Questão 6 — Lendo as medidas descritivas
+
+Para `peso_nasc` e `renda_sm`, calcule a média, a mediana e a amplitude (máximo menos mínimo).
+
+a) Apresente os valores em uma tabela.
+
+b) Em qual das duas variáveis a média está mais distante da mediana? O que isso sugere sobre a forma da distribuição?
+
+c) Qual medida — média ou mediana — você reportaria para a renda familiar em um artigo? Justifique.
+
+d) O que a amplitude **não** informa sobre a distribuição dos valores?
+
+---
+
+## Questão 7 — Dados ausentes e valores plausíveis
+
+a) Use `colSums(is.na(dados))` e `anyNA()` para verificar se há valores ausentes na base.
+
+b) Verifique o intervalo de valores de `consultas_prenatal`, `idade_mae` e `renda_sm` com `range()`. Os valores são plausíveis para uma coorte de nascimentos?
+
+c) Se você encontrasse um registro com `idade_mae = 2` ou `peso_nasc = 250`, o que faria antes de seguir com a análise? Por que **não** é boa prática simplesmente apagar a linha sem registrar a decisão?
+
+---
+
+## Questão 8 — Proporções dos desfechos
+
+a) Calcule a proporção de `baixo_peso`, `prematuro` e `mortalidade_neonatal` iguais a `"Sim"`, em porcentagem com uma casa decimal.
+
+b) Qual é o desfecho mais raro? Por que o número de eventos importa para as análises que virão nos módulos 7 e 8?
+
+c) O que aconteceria com a precisão das estimativas se você quisesse estudar `mortalidade_neonatal` em uma subamostra de 100 crianças?
+
+---
+
+## Questão 9 — Pastas, script e reprodutibilidade
+
+a) Descreva a estrutura de pastas que você usaria para um projeto de análise como este (dados brutos, dados tratados, scripts, saídas). Por que separar dados brutos de dados tratados?
+
+b) O que significa escrever um script "comentado"? Dê um exemplo de comentário útil e um de comentário inútil.
+
+c) Rode duas vezes o mesmo sorteio de 30 linhas, com `set.seed(2026)` antes de cada um, usando `slice_sample(n = 30)`. Os dois sorteios são iguais? O que isso demonstra?
+
+d) Por que salvar o "environment" (`.RData`) não substitui um script bem escrito?
+
+---
+
+## Questão 10 — A base do seu projeto
+
+Descreva a base de dados do **seu** projeto de dissertação ou tese, respondendo:
+
+a) Qual é o desfecho? Ele é contínuo, binário ou de contagem?
+
+b) Qual é a exposição principal? E as covariáveis que você pretende considerar?
+
+c) Qual é o tamanho da amostra (n)? Quantos eventos (no caso de desfecho binário) existem?
+
+d) Com base no que viu neste módulo, quais são os três primeiros comandos que você rodaria ao receber essa base?

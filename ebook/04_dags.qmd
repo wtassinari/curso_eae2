@@ -1,0 +1,273 @@
+# DAGs: o modelo conceitual dos determinantes do desfecho
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("../dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+## Qual problema queremos investigar?
+
+Imagine que você quer saber se o **pré-natal inadequado** aumenta a chance de **baixo peso ao nascer**. Você tem uma base com renda familiar, escolaridade, tabagismo, prematuridade e idade materna. A pergunta que trava muitos projetos aparece na hora:
+
+> "Quais variáveis eu coloco no modelo?"
+
+A resposta intuitiva — "todas as que eu tenho" — costuma estar errada. Incluir a variável errada pode **criar** uma associação que não existe; deixar de fora a variável certa mantém o **confundimento** no resultado.
+
+<div class="pergunta">
+
+**A pergunta central deste capítulo:** como decidir, de forma transparente e defensável, quais variáveis ajustar em um modelo?
+
+</div>
+
+A resposta não está nos dados. Está no **conhecimento sobre o problema**: na literatura, nos mecanismos biológicos, na experiência clínica e no desenho do estudo. O instrumento que torna esse conhecimento visível e discutível é o **DAG**.
+
+## O que é um DAG
+
+**DAG** é a sigla de *Directed Acyclic Graph* — em português, **gráfico acíclico direcionado**. Três palavras, três propriedades:
+
+- **Gráfico:** é um conjunto de nós (caixas) e arestas (setas).
+- **Direcionado:** cada seta tem uma direção e indica uma influência: `A → B` significa "A influencia B".
+- **Acíclico:** não há caminhos que retornem ao ponto de partida; não existe `A → B → A`.
+
+Cada nó é uma variável do estudo: a exposição (E), o desfecho (D), os confundidores, os mediadores. Cada seta é uma **hipótese de efeito direto**.
+
+![DAG mínimo: exposição, desfecho e um confundidor.](../images/fig_dag_confundidor.png){width="65%"}
+
+::: {.callout-important}
+## O DAG como modelo conceitual do processo saúde-doença
+
+Em Epidemiologia, todo desfecho tem **múltiplos determinantes**, organizados em níveis que vão do mais distante ao mais próximo do evento. O peso ao nascer, por exemplo, não depende de uma causa única: depende de condições socioeconômicas da família, do acesso e da qualidade do pré-natal, do comportamento materno, de fatores biológicos e da idade gestacional ao nascer. Essa é a lógica da **multicausalidade**, que sustenta praticamente todo o raciocínio epidemiológico moderno.
+
+Os modelos clássicos de determinação — a tríade **agente, hospedeiro e ambiente**, a história natural da doença de Leavell e Clark, o modelo de determinação social da saúde e o modelo de **causas suficientes e componentes** de Rothman — têm algo em comum: todos propõem uma estrutura de relações entre fatores. O DAG é a **tradução gráfica dessa estrutura** para um desfecho específico e um estudo específico.
+
+Por isso, neste curso o DAG é sempre tratado como o **modelo conceitual e teórico dos possíveis determinantes de um desfecho** no processo saúde-doença. Ele não nasce dos dados: nasce da literatura, dos mecanismos fisiopatológicos, do conhecimento clínico e da experiência de quem investiga. O DAG apenas torna esse modelo **explícito, discutível e verificável** — o que é muito diferente de deixá-lo implícito na cabeça do pesquisador.
+
+### Um modelo teórico para o baixo peso ao nascer
+
+Considere a pergunta: o pré-natal inadequado aumenta o risco de baixo peso ao nascer? Um modelo conceitual possível organiza os determinantes em três blocos:
+
+| Nível | Determinantes | Papel no modelo |
+|:--|:--|:--|
+| Distal (contexto socioeconômico) | renda familiar, escolaridade materna | afetam o acesso ao pré-natal e o peso; confundidores |
+| Intermediário (cuidado e comportamento) | pré-natal inadequado, tabagismo | exposição de interesse e fator de risco concorrente |
+| Proximal (biológico) | idade gestacional, prematuridade | elo entre os determinantes anteriores e o peso |
+
+Cada seta desse modelo precisa de uma justificativa: por que a renda afeta a escolaridade? Por que o tabagismo afeta a idade gestacional? Por que a prematuridade está entre o pré-natal e o peso? Responder a essas perguntas é fazer epidemiologia — e é justamente o que a banca de uma dissertação vai cobrar.
+
+::: {.callout-tip}
+## Do modelo teórico ao DAG
+Comece escrevendo, em uma folha, os determinantes que a literatura aponta e como eles se relacionam. Depois, desenhe as setas. Um DAG com cinco variáveis bem justificadas comunica mais do que um diagrama com vinte setas que você não consegue defender. O mesmo modelo teórico pode gerar DAGs diferentes para estudos diferentes, porque o desenho do estudo (transversal, coorte, caso-controle) muda o que está disponível e o que pode ser estimado.
+:::
+
+## O DAG não é um modelo estatístico
+O DAG **não é estimado** a partir dos dados e não produz coeficientes. Ele é um diagrama das suas suposições causais, construído **antes** da análise, com base no conhecimento do tema. A estatística entra depois, para estimar os efeitos à luz dessas suposições.
+:::
+
+## Como ler um DAG
+
+Ler um DAG é responder a três perguntas:
+
+1. **O que influencia o quê?** Cada seta representa uma hipótese de efeito direto que você deve conseguir justificar.
+2. **Por quais caminhos a exposição se conecta ao desfecho?** Existe o caminho que queremos medir (o efeito causal) e os caminhos "de trás", que geram associação sem causalidade.
+3. **Quais variáveis estão nos caminhos de trás?** São essas que precisam ser controladas no modelo.
+
+## As três estruturas fundamentais
+
+Praticamente todo DAG é construído a partir de três blocos.
+
+![Confundidor, mediador e colisor.](../images/fig_dag_estruturas.png)
+
+### Confundidor (fork)
+
+```
+        C
+       ↙ ↘
+      E   D
+```
+
+C causa a exposição **e** o desfecho. Isso cria uma associação entre E e D mesmo quando não há efeito causal. **Deve ser ajustado.**
+
+Exemplo: renda familiar influencia tanto o acesso ao pré-natal quanto o peso ao nascer.
+
+### Mediador (cadeia)
+
+```
+      E → M → D
+```
+
+O efeito da exposição sobre o desfecho passa pelo mediador. Ajustar pelo mediador **bloqueia** justamente a parte do efeito que queremos medir.
+
+Exemplo: o pré-natal inadequado aumenta a prematuridade, e a prematuridade reduz o peso ao nascer.
+
+### Colisor (collider)
+
+```
+      E ↘
+          C
+      D ↗
+```
+
+A variável do meio é **causada** pela exposição e pelo desfecho. Sem ajuste, E e D não se associam por esse caminho; ao ajustar (ou ao selecionar a amostra por ela), **surge** uma associação espúria.
+
+Exemplo: idade gestacional e baixo peso são ambas causas de internação em UTI neonatal. Estudar apenas os internados cria uma associação artificial entre as duas.
+
+## Caminhos: frente e trás
+
+![Caminho de trás (porta dos fundos) e caminho causal de interesse.](../images/fig_dag_backdoor.png)
+
+No DAG acima:
+
+- **Caminho causal:** E → D. É o efeito que queremos estimar.
+- **Caminho de trás:** E ← C → D. Gera associação entre E e D sem que exista efeito causal.
+
+Para estimar o efeito, é preciso **fechar todos os caminhos de trás**. Em geral, isso é feito incluindo as variáveis desses caminhos no modelo — mas apenas as que **não** são descendentes da exposição.
+
+## O critério de porta dos fundos
+
+O critério que formaliza essa ideia é o **critério de porta dos fundos** (*backdoor criterion*). Um conjunto de variáveis **Z** é suficiente para estimar o efeito de E sobre D se:
+
+1. Nenhuma variável de Z é **descendente** da exposição (o que exclui mediadores).
+2. Todo caminho de trás entre E e D fica **bloqueado** por pelo menos uma variável de Z.
+
+![Ajuste correto x ajuste por mediador.](../images/fig_dag_ajuste.png)
+
+O conjunto mínimo nem sempre é único: às vezes renda **ou** escolaridade fecham o caminho; às vezes é preciso ajustar pelas duas.
+
+## Construindo um DAG com honestidade
+
+Um DAG útil não é o mais completo possível: é o mais **transparente**. Um roteiro prático:
+
+- **Comece pela pergunta.** Qual é a exposição? Qual é o desfecho?
+- **Liste as variáveis** que a literatura aponta como determinantes de um ou de outro.
+- **Desenhe as setas** que você consegue justificar com uma frase.
+- **Identifique as estruturas:** confundidores, mediadores, colisores.
+- **Simplifique:** cinco a oito variáveis costumam bastar para uma dissertação.
+- **Registre as decisões:** cada seta deve ter uma justificativa na seção de métodos.
+
+::: {.callout-tip}
+## Teste de robustez
+Um bom exercício é desenhar **dois ou três DAGs alternativos** (com ou sem determinada seta) e verificar se o conjunto de ajuste muda. Se mudar, discuta a diferença no texto — isso mostra maturidade metodológica.
+:::
+
+## DAG no R: a biblioteca `dagitty`
+
+No R, o DAG é escrito como texto e interpretado pela biblioteca `dagitty`.
+
+```r
+#| eval: false
+# Instalação (uma única vez)
+install.packages(c("dagitty", "ggdag"))
+
+library(dagitty)
+library(ggdag)
+
+dag <- dagitty('dag {
+  renda        -> prenatal
+  renda        -> baixo_peso
+  escolaridade -> renda
+  escolaridade -> prenatal
+  tabagismo    -> baixo_peso
+  idade_gest   -> baixo_peso
+  prenatal     -> baixo_peso
+}')
+
+# Desenho do DAG
+ggdag(dag, text = FALSE) + theme_dag()
+```
+
+A sintaxe é simples: cada linha é uma seta. Os nomes das variáveis não podem conter espaços nem acentos — use `baixo_peso`, não "baixo peso".
+
+### Perguntando o que ajustar
+
+```r
+#| eval: false
+# Todos os caminhos entre exposição e desfecho
+paths(dag, from = "prenatal", to = "baixo_peso")
+
+# Conjuntos de ajuste que fecham os caminhos de trás
+adjustmentSets(dag, exposure = "prenatal", outcome = "baixo_peso")
+```
+
+**Saída esperada:**
+
+```
+{ renda, escolaridade }
+```
+
+Se a saída mostrar várias linhas, cada uma é um conjunto **suficiente** alternativo. Se mostrar `{ }`, o DAG indica que não há confundimento a controlar.
+
+## Do DAG ao modelo
+
+Com o conjunto de ajuste definido, o modelo é direto:
+
+```{r}
+bruto <- glm(baixo_peso ~ prenatal_inadequado,
+             data = dados, family = binomial)
+
+ajustado <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,
+                data = dados, family = binomial)
+
+tidy(bruto, exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term == "prenatal_inadequadoSim") |>
+  select(term, estimate, conf.low, conf.high)
+
+tidy(ajustado, exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term == "prenatal_inadequadoSim") |>
+  select(term, estimate, conf.low, conf.high)
+```
+
+O OR cai de **3,26** (IC95% 1,66–7,17) para **1,83** (IC95% 0,88–4,23). Parte da associação bruta vinha de renda e escolaridade, que afetam tanto o pré-natal quanto o peso. Depois do ajuste, o intervalo de confiança inclui o valor nulo: a evidência fica **inconclusiva** nesta amostra.
+
+<div class="pergunta">
+
+O resultado não "desapareceu": ele ficou **honesto**. O efeito bruto estava inflado por confundimento, e o DAG foi o instrumento que permitiu perceber isso antes de interpretar o modelo.
+
+</div>
+
+## Limitações: o que o DAG não faz
+
+- **Não estima efeitos.** Organiza suposições; a estimativa vem do modelo.
+- **Não substitui conhecimento do tema.** Um DAG errado leva a um ajuste errado.
+- **Não resolve confundimento não medido.** Variáveis ausentes da base não podem ser ajustadas — no máximo, discutidas.
+- **Não corrige desenho inadequado**, erro de medida ou viés de seleção.
+- **Não é uma prova.** É um registro explícito das suas hipóteses, aberto à crítica.
+
+## Ligação com a dissertação
+
+O DAG deve aparecer na seção de **métodos**, com uma figura e um parágrafo explicando as escolhas. Um modelo de redação:
+
+> As variáveis de ajuste foram definidas a partir de um modelo causal representado por um DAG (Figura X), construído com base na literatura sobre determinantes do baixo peso ao nascer. Renda e escolaridade foram identificadas como confundidores da associação entre pré-natal inadequado e baixo peso, compondo o conjunto mínimo de ajuste. Prematuridade foi tratada como mediador e, portanto, não incluída no modelo principal, de modo a estimar o efeito total.
+
+## Exercícios
+
+1. Classifique como confundidor, mediador ou colisor: (a) renda entre tabagismo e baixo peso; (b) prematuridade entre pré-natal e baixo peso; (c) internação entre idade gestacional e baixo peso.
+2. Desenhe um DAG para "a poluição do ar aumenta a internação por asma?" considerando renda, tabagismo passivo e idade da criança.
+3. Escreva esse DAG no R e rode `adjustmentSets()`.
+4. Ajuste dois modelos (bruto e ajustado) para o tabagismo e compare os coeficientes.
+5. Escreva o parágrafo de métodos do seu estudo com base no DAG que você desenhou.
+
+<div class="resumo-capitulo">
+
+### Resumo do capítulo
+
+- Em Epidemiologia, o DAG é a representação gráfica do modelo conceitual e teórico dos possíveis determinantes de um desfecho no processo saúde-doença.
+- Um DAG é um diagrama das suposições causais: nós são variáveis, setas são influências diretas.
+- Confundidor: ajustar. Mediador: não ajustar (efeito total). Colisor: não ajustar.
+- O critério de porta dos fundos define o conjunto mínimo de ajuste.
+- `dagitty` escreve, desenha e calcula conjuntos de ajuste; `ggdag` produz a figura.
+- O DAG vem antes do modelo: ele decide as variáveis; o modelo estima os efeitos.
+
+</div>
+
+## Para saber mais
+
+- Rothman, K. J. (1976). Causes. *American Journal of Epidemiology*, 104(6), 587–592.
+- Krieger, N. (2011). *Epidemiology and the People's Health*. Oxford University Press. Capítulo 2.
+- Greenland, S.; Pearl, J.; Robins, J. M. (1999). Causal diagrams for epidemiologic research. *Epidemiology*, 10(1), 37–48.
+- Textor, J.; van der Zander, B.; Gilthorpe, M. S.; Liskiewicz, M.; Ellison, G. T. (2016). Robust causal inference using directed acyclic graphs: the R package 'dagitty'. *International Journal of Epidemiology*, 45(6), 1887–1894.
+- Barrett, M. (2021). *ggdag: Analyze and Create Elegant Directed Acyclic Graphs*. Documentação do pacote.
+- Hernán, M. A.; Robins, J. M. (2020). *Causal Inference: What If*. Chapman & Hall/CRC.

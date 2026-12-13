@@ -1,0 +1,140 @@
+---
+title: "Lista de exercícios — Máxima verossimilhança"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 6"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    embed-resources: false
+---
+
+::: {.callout-note}
+## Como entregar
+Resolva as questões em um script `.R` comentado. Nas questões conceituais, responda em texto corrido, com no máximo um parágrafo por item.
+:::
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (n = 900). Carregue com:
+
+```r
+library(tidyverse)
+dados <- read_csv("dados/coorte_nascimentos.csv") |>
+  mutate(across(where(is.character), factor))
+```
+
+---
+
+## Questão 1 — A lógica da verossimilhança
+
+Em 12 lançamentos de uma moeda, saíram 9 caras.
+
+a) Calcule a verossimilhança para $p = 0{,}3$, $p = 0{,}5$, $p = 0{,}7$ e $p = 0{,}9$. Use `dbinom(9, 12, p)`.
+
+b) Qual desses valores é o mais plausível? Ele coincide com a proporção observada?
+
+c) Faça um gráfico da verossimilhança para $p$ de 0,01 a 0,99 e marque o ponto de máximo.
+
+---
+
+## Questão 2 — Probabilidade x verossimilhança
+
+Explique, com suas palavras e em no máximo cinco linhas, a diferença entre:
+
+a) "a probabilidade de observar 9 caras em 12 lançamentos, se $p = 0{,}75$";
+
+b) "a verossimilhança de $p = 0{,}75$, dado que observei 9 caras em 12 lançamentos".
+
+---
+
+## Questão 3 — Log-verossimilhança
+
+Usando o mesmo exemplo da Questão 1:
+
+a) Calcule a log-verossimilhança (`dbinom(9, 12, p, log = TRUE)`) para os mesmos quatro valores de $p$.
+
+b) Mostre que o valor de $p$ que maximiza a verossimilhança é o mesmo que maximiza a log-verossimilhança.
+
+c) Por que os programas usam log-verossimilhança em vez de verossimilhança?
+
+---
+
+## Questão 4 — Log-verossimilhança no R
+
+Ajuste os dois modelos abaixo com a base da coorte:
+
+```r
+m_linear <- lm(peso_nasc ~ idade_gest, data = dados)
+m_logit  <- glm(baixo_peso ~ prenatal_inadequado, data = dados, family = binomial)
+```
+
+a) Obtenha `logLik()` e `deviance()` de cada um.
+
+b) Verifique a relação: `deviance(m_logit)` é igual a $-2 \times \text{logLik}(m_logit)$?
+
+c) É válido comparar a log-verossimilhança dos dois modelos entre si? Justifique.
+
+---
+
+## Questão 5 — Teste da razão de verossimilhanças
+
+Ajuste:
+
+```r
+m1 <- glm(baixo_peso ~ prenatal_inadequado, data = dados, family = binomial)
+m2 <- glm(baixo_peso ~ prenatal_inadequado + renda_sm, data = dados, family = binomial)
+```
+
+a) Rode `anova(m1, m2, test = "LRT")` e interprete o resultado.
+
+b) O que a hipótese nula desse teste afirma?
+
+c) Acrescentar `renda_sm` melhorou o modelo? Como você reportaria isso em um artigo?
+
+---
+
+## Questão 6 — AIC
+
+a) Compare `AIC(m1, m2)` e `AIC(m1, m2, m3)`, incluindo um terceiro modelo com `escolaridade`.
+
+b) Explique o que o AIC penaliza e por que ele não pode ser comparado entre modelos com desfechos diferentes.
+
+---
+
+## Questão 7 — Convergência
+
+Rode o modelo abaixo e observe a saída:
+
+```r
+m_ruim <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade +
+                sexo + tabagismo + idade_mae + consultas_prenatal,
+              data = dados, family = binomial)
+summary(m_ruim)
+```
+
+a) Há algum aviso de convergência ou erros-padrão muito grandes?
+
+b) Quantos casos de `baixo_peso == "Sim"` existem na base? Qual seria o número máximo de variáveis recomendado pela regra de 10 eventos por variável?
+
+c) O que você faria para obter um modelo mais estável?
+
+---
+
+## Questão 8 — Interpretação crítica
+
+Um colega afirma: *"Como o modelo logístico é estimado por máxima verossimilhança, o p-valor do coeficiente é a probabilidade de o coeficiente ser verdadeiro."*
+
+a) A afirmação está correta? Justifique.
+
+b) Escreva uma definição correta do que o p-valor representa nesse contexto.
+
+---
+
+## Questão 9 — Aplicação ao seu projeto
+
+Para o desfecho e a exposição principais do **seu** projeto de dissertação ou tese:
+
+a) Qual modelo você pretende ajustar (linear ou logístico)? Por quê?
+
+b) Quantos eventos (ou quantas observações, no caso linear) você tem? Quantas variáveis isso permite incluir, pela regra de 10 eventos por variável?
+
+c) Que problemas de convergência você antecipa e como pretende lidar com eles?

@@ -1,0 +1,190 @@
+---
+title: "Gabarito — Máxima verossimilhança"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 6 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-tools: true
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+O foco é o **raciocínio**: por que o computador chega àquele número e como interpretar a saída. Se sua resposta numérica diferir levemente, verifique se usou a mesma base e o mesmo filtro.
+:::
+
+## Questão 1 — A lógica da verossimilhança
+
+```{r}
+#| echo: true
+p <- c(0.3, 0.5, 0.7, 0.9)
+verossimilhanca <- dbinom(9, 12, p)
+
+tibble(p, verossimilhanca)
+```
+
+```{r}
+#| echo: true
+#| fig-height: 3.8
+seq(0.01, 0.99, by = 0.01) |>
+  as_tibble() |>
+  mutate(L = dbinom(9, 12, value)) |>
+  ggplot(aes(x = value, y = L)) +
+  geom_line(colour = "#123E5A", linewidth = 1.3) +
+  geom_vline(xintercept = 9 / 12, linetype = "dashed", colour = "#B4553F") +
+  labs(x = "p (proporção de caras)", y = "Verossimilhança") +
+  theme_minimal(base_size = 14)
+```
+
+**Respostas esperadas**
+
+a) $p = 0{,}3 \rightarrow 0{,}0015$; $p = 0{,}5 \rightarrow 0{,}054$; $p = 0{,}7 \rightarrow 0{,}24$; $p = 0{,}9 \rightarrow 0{,}085$.
+
+b) O valor mais plausível é $p = 0{,}7$ — e **coincide** com a proporção observada (9/12 = 0,75 está próximo; o máximo exato é 0,75). Isso não é coincidência: para uma proporção simples, a estimativa de máxima verossimilhança é a própria proporção amostral.
+
+c) A curva tem pico único; o ponto de máximo é a estimativa de MV. A **largura** da curva indica a precisão: com poucos lançamentos, a curva é larga.
+
+## Questão 2 — Probabilidade x verossimilhança
+
+**Resposta esperada**
+
+a) Na probabilidade, o parâmetro está **fixo** ($p = 0{,}75$) e perguntamos sobre um **resultado** possível: qual a chance de 9 caras?
+
+b) Na verossimilhança, o resultado está **fixo** (9 caras) e perguntamos sobre o **parâmetro**: quão plausível é que a moeda tenha $p = 0{,}75$? A verossimilhança não é uma probabilidade do parâmetro: ela não soma 1 sobre os valores de $p$.
+
+## Questão 3 — Log-verossimilhança
+
+```{r}
+#| echo: true
+tibble(p = p,
+       L = dbinom(9, 12, p),
+       logL = dbinom(9, 12, p, log = TRUE))
+```
+
+**Respostas esperadas**
+
+a) $\log L$: $-6{,}51$; $-2{,}92$; $-1{,}43$; $-2{,}46$.
+
+b) O máximo continua em $p = 0{,}75$: o logaritmo é uma função **crescente**, então não muda a posição do máximo — apenas a escala.
+
+c) Porque a verossimilhança de muitas observações é um **produto** de números pequenos, que rapidamente se torna 0 (underflow). A soma dos logaritmos é numericamente estável.
+
+## Questão 4 — Log-verossimilhança no R
+
+```{r}
+#| echo: true
+m_linear <- lm(peso_nasc ~ idade_gest, data = dados)
+m_logit  <- glm(baixo_peso ~ prenatal_inadequado, data = dados,
+                family = binomial)
+
+logLik(m_linear)
+logLik(m_logit)
+
+deviance(m_logit)
+-2 * as.numeric(logLik(m_logit))
+```
+
+**Respostas esperadas**
+
+a) `logLik(m_linear)` ≈ −6.668,5; `logLik(m_logit)` ≈ −211,3.
+
+b) Sim: a deviance do modelo logístico é exatamente $-2 \times \log L$.
+
+c) **Não.** Os desfechos são diferentes (peso em gramas versus baixo peso 0/1) e as densidades envolvidas são diferentes. A comparação de log-verossimilhança só faz sentido entre modelos do **mesmo tipo**, ajustados aos **mesmos dados**.
+
+## Questão 5 — Teste da razão de verossimilhanças
+
+```{r}
+#| echo: true
+m1 <- glm(baixo_peso ~ prenatal_inadequado, data = dados, family = binomial)
+m2 <- glm(baixo_peso ~ prenatal_inadequado + renda_sm, data = dados, family = binomial)
+
+anova(m1, m2, test = "LRT")
+```
+
+**Respostas esperadas**
+
+a) A deviance cai de ~422,7 para ~413,0 (diferença ≈ 9,68, 1 grau de liberdade), com $p \approx 0{,}002$: o modelo com renda explica significativamente mais.
+
+b) $H_0$: o modelo menor é suficiente, ou seja, o coeficiente de `renda_sm` é igual a zero na população.
+
+c) Exemplo: "A inclusão da renda familiar melhorou o ajuste do modelo (teste da razão de verossimilhanças: $\chi^2 = 9{,}68$; gl = 1; $p = 0{,}002$)."
+
+## Questão 6 — AIC
+
+```{r}
+#| echo: true
+m3 <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,
+          data = dados, family = binomial)
+
+AIC(m1, m2, m3)
+```
+
+**Respostas esperadas**
+
+a) AIC ≈ 426,7 (m1), 419,0 (m2) e 422,5 (m3): o **m2** tem o menor AIC.
+
+b) O AIC penaliza o número de parâmetros (2k) para desencorajar modelos desnecessariamente complexos: $\text{AIC} = -2\log L + 2k$. Ele **só** pode ser comparado entre modelos ajustados aos mesmos dados — nunca entre um modelo linear de peso e um logístico de baixo peso.
+
+## Questão 7 — Convergência
+
+```{r}
+#| echo: true
+m_ruim <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade +
+                sexo + tabagismo + idade_mae + consultas_prenatal,
+              data = dados, family = binomial)
+
+tidy(m_ruim, exponentiate = TRUE, conf.int = TRUE) |>
+  select(term, estimate, std.error, p.value) |>
+  mutate(across(where(is.numeric), \(x) round(x, 3)))
+
+# Quantos eventos existem na base?
+sum(dados$baixo_peso == "Sim")
+```
+
+**Respostas esperadas**
+
+a) Os erros-padrão ficam inflados em algumas variáveis e o modelo é instável — sintoma de **excesso de variáveis para poucos eventos** (e, em alguns casos, separação parcial).
+
+b) Existem **59** casos de baixo peso em 900 observações (6,6%). Pela regra de 10 eventos por variável, o modelo admite cerca de **5** variáveis (além do intercepto) — e o modelo acima tem 7.
+
+c) Reduzir o número de variáveis com base no **DAG** e no conhecimento do tema; agrupar categorias; considerar um desfecho mais frequente ou uma amostra maior; e reportar a limitação no texto.
+
+## Questão 8 — Interpretação crítica
+
+**Respostas esperadas**
+
+a) **Incorreta.** O p-valor não é a probabilidade de o coeficiente "ser verdadeiro". Ele é calculado **supondo** $H_0$ verdadeira (coeficiente = 0) e mede a probabilidade de obter uma estimativa tão ou mais extrema do que a observada.
+
+b) Definição correta: "O p-valor é a probabilidade de observar um coeficiente tão ou mais distante de zero quanto o estimado, se na população o coeficiente fosse nulo." Um p-valor pequeno indica **evidência contra** $H_0$, não a probabilidade de o efeito existir.
+
+## Questão 9 — Aplicação ao seu projeto
+
+**Resposta esperada (exemplo)**
+
+a) Desfecho binário (óbito neonatal) → regressão logística.
+
+b) 59 eventos na base simulada → pela regra de 10 eventos por variável, até ~5 variáveis de ajuste. Com um desfecho mais raro (por exemplo, 20 eventos), apenas 2 variáveis.
+
+c) Riscos previstos: separação por categorias com poucos casos, instabilidade com muitas variáveis e dificuldade de estimar interações. Estratégias: DAG enxuto, categorias agrupadas, penalização (Firth) e discussão transparente das limitações.
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+| Critério | Peso |
+|:---|:---:|
+| Código correto e reprodutível | 30% |
+| Compreensão conceitual (verossimilhança, log, deviance) | 30% |
+| Interpretação de LRT e AIC | 20% |
+| Relação com o próprio projeto de pesquisa | 20% |
+:::

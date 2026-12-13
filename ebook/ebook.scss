@@ -1,0 +1,76 @@
+/*-- scss:defaults --*/
+$azul-fiocruz: #123E5A;
+$verde-fiocruz: #2C7A6B;
+$cinza-texto: #1C2B33;
+$cinza-suave: #5A6B75;
+$areia: #F4F1EA;
+
+$primary: $azul-fiocruz;
+$link-color: #0E6B8C;
+$body-color: $cinza-texto;
+$font-size-root: 17px;
+$headings-font-weight: 700;
+$sidebar-bg: #F7F9FA;
+$code-block-bg: #F6F8F9;
+
+/*-- scss:rules --*/
+.sidebar-title {
+  font-weight: 700;
+  color: $azul-fiocruz;
+}
+
+h1, h2, h3 {
+  color: $azul-fiocruz;
+}
+
+h2 {
+  border-bottom: 2px solid rgba(44, 122, 107, 0.25);
+  padding-bottom: 0.25rem;
+  margin-top: 2.2rem;
+}
+
+h3 {
+  color: $verde-fiocruz;
+  margin-top: 1.6rem;
+}
+
+.callout.callout-style-simple {
+  border-left-width: 5px;
+}
+
+pre.sourceCode {
+  border-left: 3px solid rgba(18, 62, 90, 0.35);
+  border-radius: 4px;
+}
+
+// Caixas de "pergunta de pesquisa"
+.pergunta {
+  background: rgba(44, 122, 107, 0.08);
+  border-left: 6px solid $verde-fiocruz;
+  padding: 0.8rem 1.1rem;
+  margin: 1rem 0 1.4rem 0;
+  border-radius: 4px;
+}
+
+.destaque {
+  color: $verde-fiocruz;
+  font-weight: 700;
+}
+
+// Tabelas mais leves
+table.table {
+  font-size: 0.92rem;
+}
+
+// Blocos de resumo no fim do capítulo
+.resumo-capitulo {
+  background: $areia;
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  margin-top: 1.5rem;
+}
+
+.resumo-capitulo h3 {
+  margin-top: 0;
+  color: $azul-fiocruz;
+}

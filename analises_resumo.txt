@@ -1,0 +1,196 @@
+=== CORRELAÇÕES ===
+                   peso_nasc idade_gest renda_sm consultas_prenatal idade_mae
+peso_nasc              1.000      0.600    0.227              0.169     0.035
+idade_gest             0.600      1.000    0.061              0.097     0.030
+renda_sm               0.227      0.061    1.000              0.640    -0.033
+consultas_prenatal     0.169      0.097    0.640              1.000    -0.004
+idade_mae              0.035      0.030   -0.033             -0.004     1.000
+
+Spearman peso x idade_gest:
+[1] 0.501
+
+=== RLS: peso ~ idade_gest ===
+
+Call:
+lm(formula = peso_nasc ~ idade_gest, data = d)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-1170.43  -272.86    -8.76   275.75  1490.36 
+
+Coefficients:
+             Estimate Std. Error t value Pr(>|t|)    
+(Intercept) -3183.080    286.952  -11.09   <2e-16 ***
+idade_gest    165.988      7.377   22.50   <2e-16 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 400.1 on 898 degrees of freedom
+Multiple R-squared:  0.3605,	Adjusted R-squared:  0.3598 
+F-statistic: 506.3 on 1 and 898 DF,  p-value: < 2.2e-16
+
+IC95%:
+              2.5 %  97.5 %
+(Intercept) -3746.3 -2619.9
+idade_gest    151.5   180.5
+
+=== RLS: peso ~ tabagismo ===
+              Estimate Std. Error    t value     Pr(>|t|)
+(Intercept)  3300.3122   18.19428 181.392882 0.000000e+00
+tabagismoSim -190.5497   43.15151  -4.415828 1.128754e-05
+              2.5 % 97.5 %
+(Intercept)  3264.6 3336.0
+tabagismoSim -275.2 -105.9
+Médias por grupo:
+     Nao      Sim 
+3300.312 3109.762 
+
+=== RLM: peso ~ idade_gest + tabagismo + renda ===
+
+Call:
+lm(formula = peso_nasc ~ idade_gest + tabagismo + renda_sm, data = d)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-1131.85  -269.05    -3.73   256.80  1284.11 
+
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  -3175.456    275.304 -11.534  < 2e-16 ***
+idade_gest     163.451      7.092  23.048  < 2e-16 ***
+tabagismoSim  -165.541     33.834  -4.893 1.18e-06 ***
+renda_sm        36.949      5.542   6.666 4.58e-11 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 383.8 on 896 degrees of freedom
+Multiple R-squared:  0.4128,	Adjusted R-squared:  0.4108 
+F-statistic: 209.9 on 3 and 896 DF,  p-value: < 2.2e-16
+
+IC95%:
+               2.5 %  97.5 %
+(Intercept)  -3715.8 -2635.1
+idade_gest     149.5   177.4
+tabagismoSim  -231.9   -99.1
+renda_sm        26.1    47.8
+
+=== Interação: peso ~ idade_gest * sexo ===
+                             Estimate Std. Error    t value     Pr(>|t|)
+(Intercept)              -3461.626159  396.70619 -8.7259193 1.271595e-17
+idade_gest                 171.565192   10.18755 16.8406689 1.694856e-55
+sexoMasculino              506.422643  568.04683  0.8915157 3.728919e-01
+idade_gest:sexoMasculino    -9.902576   14.60395 -0.6780751 4.978991e-01
+anova:
+Analysis of Variance Table
+
+Model 1: peso_nasc ~ idade_gest + tabagismo + renda_sm
+Model 2: peso_nasc ~ idade_gest + tabagismo + renda_sm + sexo
+  Res.Df       RSS Df Sum of Sq      F    Pr(>F)    
+1    896 131979456                                  
+2    895 128802881  1   3176575 22.073 3.037e-06 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+=== VIF (sem pacote) ===
+R2 global: 0.398 
+idade_gest VIF: 1.01 
+renda_sm VIF: 1.7 
+consultas_prenatal VIF: 1.7 
+idade_mae VIF: 1 
+
+=== Tabelas 2x2 ===
+     
+      Nao Sim
+  Nao 694  46
+  Sim 147  13
+       
+        Nao Sim
+  FALSE 530  50
+  TRUE  311   9
+
+Consultas médias por renda (quartis):
+(0.17,1.64] (1.64,2.56] (2.56,4.23] (4.23,14.2] 
+   3.339286    3.672489    5.081081    7.540179 
+
+=== RL simples: baixo_peso ~ prenatal_inadequado ===
+                        Estimate Std. Error    z value     Pr(>|z|)
+(Intercept)            -3.542568  0.3381209 -10.477225 1.099220e-25
+prenatal_inadequadoSim  1.181714  0.3690698   3.201872 1.365375e-03
+OR:
+           (Intercept) prenatal_inadequadoSim 
+                  0.03                   3.26 
+                       2.5 % 97.5 %
+(Intercept)             0.01   0.05
+prenatal_inadequadoSim  1.66   7.17
+     
+      Nao Sim
+  Nao 311   9
+  Sim 530  50
+
+=== RL simples: baixo_peso ~ renda_sm ===
+              Estimate Std. Error   z value     Pr(>|z|)
+(Intercept) -1.6777768  0.2589475 -6.479216 9.220071e-11
+renda_sm    -0.3729597  0.1008223 -3.699178 2.162987e-04
+OR:
+(Intercept)    renda_sm 
+       0.19        0.69 
+            2.5 % 97.5 %
+(Intercept)  0.11   0.31
+renda_sm     0.56   0.83
+
+=== RL múltipla: baixo_peso ~ prenatal + renda + escolaridade ===
+                         Estimate Std. Error    z value     Pr(>|z|)
+(Intercept)            -2.3328077  0.4990267 -4.6747149 2.943623e-06
+prenatal_inadequadoSim  0.6023281  0.3980877  1.5130539 1.302660e-01
+renda_sm               -0.3473542  0.1293403 -2.6855832 7.240334e-03
+escolaridadeMedio       0.2234905  0.3159709  0.7073135 4.793717e-01
+escolaridadeSuperior    0.2329530  0.5057898  0.4605727 6.451052e-01
+OR:
+           (Intercept) prenatal_inadequadoSim               renda_sm 
+                  0.10                   1.83                   0.71 
+     escolaridadeMedio   escolaridadeSuperior 
+                  1.25                   1.26 
+                       2.5 % 97.5 %
+(Intercept)             0.03   0.25
+prenatal_inadequadoSim  0.88   4.23
+renda_sm                0.54   0.90
+escolaridadeMedio       0.67   2.32
+escolaridadeSuperior    0.44   3.25
+AIC: 422.474 
+
+=== OR bruto x ajustado (prenatal_inadequado) ===
+Bruto: 3.26 | Ajustado: 1.83 
+
+=== RL múltipla: mortalidade ~ baixo_peso + prenatal ===
+           (Intercept)          baixo_pesoSim prenatal_inadequadoSim 
+                  0.01                   4.91                   3.02 
+                       2.5 % 97.5 %
+(Intercept)             0.00   0.02
+baixo_pesoSim           1.69  12.65
+prenatal_inadequadoSim  1.00  13.06
+
+=== Mortalidade neonatal ~ baixo_peso ===
+  (Intercept) baixo_pesoSim 
+         0.02          5.84 
+              2.5 % 97.5 %
+(Intercept)    0.01   0.03
+baixo_pesoSim  2.03  14.85
+     
+      Nao Sim
+  Nao 825  16
+  Sim  53   6
+
+=== Descritivas ===
+   peso_nasc      idade_gest       renda_sm      consultas_prenatal
+ Min.   :1493   Min.   :30.80   Min.   : 0.170   Min.   : 0.000    
+ 1st Qu.:2949   1st Qu.:38.30   1st Qu.: 1.637   1st Qu.: 3.000    
+ Median :3282   Median :39.10   Median : 2.560   Median : 4.000    
+ Mean   :3266   Mean   :38.86   Mean   : 3.258   Mean   : 4.898    
+ 3rd Qu.:3606   3rd Qu.:39.92   3rd Qu.: 4.230   3rd Qu.: 7.000    
+ Max.   :4980   Max.   :42.00   Max.   :14.150   Max.   :12.000    
+
+Fundamental       Medio    Superior 
+        334         361         205 
+
+ Feminino Masculino 
+      444       456 

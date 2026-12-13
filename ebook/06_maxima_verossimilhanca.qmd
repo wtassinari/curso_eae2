@@ -1,0 +1,218 @@
+# Como o R estima os modelos: máxima verossimilhança
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("../dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+## Qual problema queremos resolver?
+
+Até aqui, você aprendeu a **interpretar** o que o R devolve: coeficientes, intervalos de confiança, p-valores, $R^2$. Mas há uma pergunta que costuma ficar sem resposta: **de onde vêm esses números?**
+
+Quando você escreve `lm()` ou `glm()` e aperta "Run", o computador não "adivinha" os coeficientes. Ele resolve um problema de otimização: entre todas as retas (ou curvas) possíveis, escolhe uma segundo um critério. Na regressão linear, esse critério é **minimizar a soma dos resíduos ao quadrado** — como vimos no Capítulo 3. Na regressão logística, esse critério não funciona, e o R usa outro: a **máxima verossimilhança**.
+
+<div class="pergunta">
+
+**Pergunta central do capítulo:** qual é a lógica que o R usa para escolher os coeficientes de um modelo — e por que ela explica saídas que parecem misteriosas, como `deviance`, `AIC` e "converged"?
+
+</div>
+
+Entender essa lógica não é preciosismo teórico. Ela é a base para comparar modelos, interpretar testes de hipótese e perceber quando o modelo não é confiável.
+
+## A ideia central: qual modelo torna os dados mais plausíveis?
+
+**Verossimilhança** (*likelihood*) é a plausibilidade dos dados observados sob um determinado valor de parâmetro.
+
+A lógica inverte a pergunta usual:
+
+- Na **probabilidade**, o parâmetro é conhecido e perguntamos sobre o resultado: "se a moeda tem 50% de chance de dar cara, qual a probabilidade de sair 7 caras em 10 lançamentos?"
+- Na **verossimilhança**, o resultado é conhecido (os dados que você coletou) e perguntamos sobre o parâmetro: "dado que saíram 7 caras em 10, qual valor de $p$ é mais plausível?"
+
+A **estimativa de máxima verossimilhança** é o valor do parâmetro que torna os dados observados mais prováveis. É esse valor que o R reporta como coeficiente.
+
+## Um exemplo concreto: a moeda
+
+Suponha que você lance uma moeda 10 vezes e observe 7 caras. Qual é a "força" mais plausível da moeda?
+
+```{r}
+#| fig-cap: "Curva de verossimilhança para 7 caras em 10 lançamentos."
+#| fig-height: 4
+caras <- 7
+lancamentos <- 10
+
+p <- seq(0.01, 0.99, by = 0.01)
+
+tibble(p = p, L = dbinom(caras, size = lancamentos, prob = p)) |>
+  ggplot(aes(x = p, y = L)) +
+  geom_line(colour = "#123E5A", linewidth = 1.4) +
+  geom_vline(xintercept = caras / lancamentos, linetype = "dashed",
+             colour = "#B4553F") +
+  labs(x = "Proporção de caras (p)", y = "Verossimilhança") +
+  theme_minimal(base_size = 14)
+```
+
+A curva mostra, para cada valor possível de $p$, quão plausível seria observar 7 caras em 10 lançamentos. O ponto mais alto está em $p = 0{,}7$ — exatamente a proporção observada.
+
+Dois detalhes importantes:
+
+- A **altura** da curva não tem interpretação direta (verossimilhanças não são probabilidades de parâmetros).
+- A **largura** da curva indica **precisão**: uma curva estreita significa estimativa precisa; uma curva larga, estimativa incerta. Com 10 lançamentos, a curva é larga; com 1.000 lançamentos, seria bem mais estreita.
+
+::: {.callout-note}
+## A mesma lógica na regressão
+Na regressão, o computador testa combinações de coeficientes ($\beta_0$, $\beta_1$, $\beta_2$...) e procura aquela que torna os 900 pesos observados mais prováveis. A diferença é que agora há vários parâmetros ao mesmo tempo — e nenhuma fórmula fechada para o ponto de máximo.
+:::
+
+## Verossimilhança não é probabilidade
+
+| | Probabilidade | Verossimilhança |
+|:---|:---|:---|
+| O que varia | O resultado (dados) | O parâmetro |
+| O que é fixo | O parâmetro | Os dados observados |
+| Pergunta | "Se $p = 0{,}7$, qual a chance de 7 caras?" | "Com 7 caras, qual $p$ é mais plausível?" |
+| Soma/integral | Soma 1 sobre todos os resultados possíveis | Não precisa somar 1 |
+
+É por isso que se diz "plausibilidade" e não "probabilidade do parâmetro". Uma verossimilhança de 0,24 não significa "24% de chance de $p$ ser 0,7".
+
+## Por que usar o logaritmo?
+
+A verossimilhança de observações independentes é um **produto** de probabilidades. Com 900 observações, esse produto se torna um número minúsculo (facilmente abaixo de $10^{-100}$), o que causa problemas numéricos no computador.
+
+A solução é trabalhar com o **logaritmo**, que transforma produtos em somas:
+
+$$
+\log L = \sum_{i=1}^{n} \log f(y_i \mid \theta)
+$$
+
+Como o logaritmo é uma função **crescente**, o valor do parâmetro que maximiza $L$ também maximiza $\log L$. Nada muda conceitualmente; ganha-se estabilidade computacional.
+
+Daí vêm duas quantidades que aparecem em toda saída do R:
+
+- **log-verossimilhança** (`logLik`): quanto maior, melhor.
+- **deviance**: $-2 \times \log L$. Quanto menor, melhor.
+
+## Como o computador encontra o máximo
+
+Na maioria dos modelos não existe fórmula fechada para o ponto de máximo. O R usa **algoritmos iterativos**:
+
+1. Escolhe valores iniciais para os coeficientes.
+2. Calcula a log-verossimilhança e a direção em que ela cresce.
+3. Dá um passo nessa direção e recalcula.
+4. Repete até que o ganho seja desprezível — nesse momento, a saída informa que o modelo **convergiu**.
+
+Na regressão logística, o método usado é o IRLS (*iteratively reweighted least squares*), equivalente ao método de Newton-Raphson nesse contexto. É também por isso que, ao pedir intervalos de confiança, o R imprime "Waiting for profiling to be done...": ele refaz o ajuste dezenas de vezes, variando um coeficiente de cada vez, para traçar o perfil da verossimilhança.
+
+## Mínimos quadrados é um caso de máxima verossimilhança
+
+Na regressão linear, se assumirmos que os resíduos seguem distribuição normal com variância constante:
+
+$$
+\text{maximizar } \log L \;\equiv\; \text{minimizar} \sum_{i=1}^{n}(y_i - \hat{y}_i)^2
+$$
+
+Ou seja, a reta de **mínimos quadrados** do Capítulo 3 é também a reta de **máxima verossimilhança**, sob a hipótese de normalidade dos resíduos. Isso explica por que a normalidade aparece como pressuposto: é ela que garante a equivalência entre os dois critérios.
+
+No modelo logístico, o desfecho é binário e a hipótese passa a ser **binomial** — e aí não existe fórmula fechada.
+
+## O que a log-verossimilhança permite comparar
+
+```{r}
+m_linear <- lm(peso_nasc ~ idade_gest, data = dados)
+m_logit  <- glm(baixo_peso ~ prenatal_inadequado, data = dados,
+                family = binomial)
+
+logLik(m_linear)
+logLik(m_logit)
+deviance(m_logit)
+```
+
+A log-verossimilhança do modelo linear é muito maior (menos negativa) que a do logístico — mas **não** se deve concluir que ele é "melhor": os desfechos são diferentes (gramas versus 0/1) e as densidades envolvidas também. Comparações de verossimilhança só fazem sentido entre modelos do **mesmo tipo**, ajustados aos **mesmos dados**.
+
+### Teste da razão de verossimilhanças (LRT)
+
+Para comparar modelos **aninhados** (um contém o outro), a diferença de deviances segue uma distribuição qui-quadrado:
+
+```{r}
+m1 <- glm(baixo_peso ~ prenatal_inadequado, data = dados, family = binomial)
+m2 <- glm(baixo_peso ~ prenatal_inadequado + renda_sm, data = dados,
+          family = binomial)
+
+anova(m1, m2, test = "LRT")
+```
+
+A deviance cai de aproximadamente 422,7 para 413,0 (diferença ≈ 9,68, com 1 grau de liberdade), com $p \approx 0{,}002$: a inclusão da renda melhora significativamente o ajuste.
+
+### Critério de informação de Akaike (AIC)
+
+$$
+\text{AIC} = -2\log L + 2k
+$$
+
+onde $k$ é o número de parâmetros estimados. O AIC penaliza modelos mais complexos, equilibrando ajuste e simplicidade.
+
+```{r}
+m3 <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,
+          data = dados, family = binomial)
+
+AIC(m1, m2, m3)
+```
+
+O menor AIC (≈ 419,0) é o do modelo `m2`: acrescentar escolaridade não compensou a perda de parcimônia. O AIC só pode ser comparado entre modelos ajustados aos mesmos dados.
+
+## Quando a verossimilhança "não encontra o máximo"
+
+Três situações comuns explicam saídas estranhas:
+
+**Não convergência.** O algoritmo não encontrou o máximo (dados escassos, modelo complexo, escala ruim das variáveis). A saída traz avisos ou erros-padrão absurdos.
+
+**Separação.** Uma variável (ou combinação) prediz o desfecho perfeitamente. O coeficiente "explode" para o infinito e o erro-padrão fica enorme. O R avisa: `fitted probabilities numerically 0 or 1 occurred`.
+
+**Excesso de variáveis para poucos eventos.** A verossimilhança fica otimista e o modelo instável. A regra prática é ter pelo menos **10 eventos por variável** — com 59 casos de baixo peso, no máximo cerca de 5 variáveis.
+
+```{r}
+# Quantos eventos existem na base?
+sum(dados$baixo_peso == "Sim")
+```
+
+## O que fazer na prática
+
+- **Compare modelos com LRT** quando um é aninhado do outro e o desfecho é o mesmo.
+- **Use AIC** para comparar modelos alternativos com os mesmos dados; menor é melhor.
+- **Reporte o número de eventos e de variáveis** ao descrever um modelo logístico.
+- **Desconfie de erros-padrão gigantes** ou de coeficientes com magnitude absurda.
+- **Prefira modelos mais simples** quando o ganho de ajuste é pequeno — parcimônia é uma virtude estatística e epidemiológica.
+
+## Ligação com a dissertação
+
+Você não precisa reportar log-verossimilhança e AIC em todos os artigos, mas precisa saber o que eles significam. Na seção de métodos, basta indicar o modelo e o software; nos resultados, informe os testes de comparação de modelos quando eles fundamentarem uma escolha. E, se o seu modelo não convergiu, isso precisa ser dito — e não escondido.
+
+## Exercícios
+
+1. Em 12 lançamentos, saíram 9 caras. Calcule a verossimilhança para $p = 0{,}3$, $0{,}5$, $0{,}7$ e $0{,}9$.
+2. Explique a diferença entre probabilidade e verossimilhança em no máximo cinco linhas.
+3. Mostre que maximizar $L$ e maximizar $\log L$ levam ao mesmo resultado.
+4. Obtenha `logLik()` e `deviance()` de um modelo logístico e verifique a relação entre eles.
+5. Rode `anova(m1, m2, test = "LRT")` e interprete o resultado em uma frase.
+6. Quantos eventos de baixo peso existem na base? Quantas variáveis você poderia incluir?
+
+<div class="resumo-capitulo">
+
+### Resumo do capítulo
+
+- O R escolhe os coeficientes que tornam os dados observados mais plausíveis: máxima verossimilhança.
+- A verossimilhança vira log-verossimilhança (estabilidade numérica) e deviance ($-2 \log L$).
+- Na regressão linear, máxima verossimilhança e mínimos quadrados coincidem sob normalidade.
+- Na regressão logística, o R usa máxima verossimilhança com algoritmo iterativo.
+- LRT e AIC são as ferramentas de comparação que derivam da verossimilhança.
+
+</div>
+
+## Para saber mais
+
+- Harrell, F. E. (2015). *Regression Modeling Strategies* (2ª ed.). Springer. Capítulo 9.
+- Agresti, A. (2019). *An Introduction to Categorical Data Analysis* (3ª ed.). Wiley.
+- Hosmer, D. W.; Lemeshow, S.; Sturdivant, R. X. (2013). *Applied Logistic Regression* (3ª ed.). Wiley.

@@ -1,0 +1,225 @@
+---
+title: "Gabarito — DAGs"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 4 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-tools: true
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+Não existe **um** DAG correto: existe o DAG que você consegue **justificar** com a literatura e com o conhecimento do problema. Compare o seu desenho com o daqui e verifique se as justificativas das setas estão explícitas.
+
+Os blocos com `#| eval: false` mostram o código das bibliotecas `dagitty`/`ggdag` e a saída esperada — execute-os no seu computador depois de instalar os pacotes.
+:::
+
+## Questão 1 — Reconhecendo estruturas
+
+**Respostas esperadas**
+
+a) **Confundidor**: a renda influencia o tabagismo **e** o baixo peso. → **Ajustar** por renda.
+
+b) **Mediador**: o pré-natal inadequado atua sobre o baixo peso, ao menos em parte, via prematuridade. → **Não ajustar** por prematuridade se a pergunta é o efeito total do pré-natal.
+
+c) **Colisor**: idade gestacional e baixo peso são **causas** da internação em UTI. → **Não ajustar** por internação (e cuidado com estudos que recrutam apenas quem foi internado).
+
+## Questão 2 — Primeiro DAG
+
+**Resposta esperada (um DAG possível)**
+
+```
+renda -> poluicao
+renda -> asma_internacao
+idade_crianca -> asma_internacao
+tabagismo_passivo -> asma_internacao
+poluicao -> asma_internacao
+```
+
+Justificativas:
+
+- **Renda → poluição:** famílias de menor renda tendem a morar mais perto de vias de tráfego e áreas industriais.
+- **Renda → internação:** acesso ao serviço, qualidade da moradia, nutrição.
+- **Idade → internação:** crianças menores têm maior chance de internação por asma.
+- **Tabagismo passivo → internação:** irritante das vias aéreas, agrava crises.
+- **Poluição → internação:** é a associação de interesse.
+
+Neste DAG simplificado não há mediador nem colisor; **renda** é confundidor.
+
+## Questão 3 — Escrevendo o DAG no R
+
+```r
+#| eval: false
+#| code-line-numbers: true
+library(dagitty)
+library(ggdag)
+
+dag_asma <- dagitty('dag {
+  renda -> poluicao
+  renda -> asma_internacao
+  idade_crianca -> asma_internacao
+  tabagismo_passivo -> asma_internacao
+  poluicao -> asma_internacao
+}')
+
+# Desenho
+ggdag(dag_asma, text = FALSE) + theme_dag()
+
+# Caminhos e conjuntos de ajuste
+paths(dag_asma, from = "poluicao", to = "asma_internacao")
+adjustmentSets(dag_asma, exposure = "poluicao", outcome = "asma_internacao")
+```
+
+**Saída esperada do `adjustmentSets()`**
+
+```
+{ renda }
+```
+
+**Interpretação:** basta ajustar pela renda familiar para fechar o único caminho de trás. Idade e tabagismo passivo não estão em caminhos de trás (não causam a poluição), mas podem ser incluídos para **aumentar a precisão** ou por serem fatores de risco relevantes — o DAG mostra que eles não são necessários para controlar confundimento.
+
+## Questão 4 — O DAG do tabagismo
+
+```r
+#| eval: false
+#| code-line-numbers: true
+dag_tabaco <- dagitty('dag {
+  escolaridade -> renda_sm
+  escolaridade -> tabagismo
+  renda_sm -> tabagismo
+  renda_sm -> consultas_prenatal
+  consultas_prenatal -> prematuro
+  prematuro -> peso_nasc
+  tabagismo -> peso_nasc
+  idade_mae -> peso_nasc
+}')
+
+adjustmentSets(dag_tabaco, exposure = "tabagismo", outcome = "peso_nasc")
+```
+
+**Classificação esperada**
+
+| Variável | Papel no DAG | Ajustar? |
+|:---|:---|:---:|
+| escolaridade | Confundidor (raiz) | Sim |
+| renda_sm | Confundidor | Sim |
+| consultas_prenatal | No caminho renda → pré-natal → prematuro | Depende da pergunta |
+| prematuro | Mediador (se o tabagismo atua via prematuridade) | Não (efeito total) |
+| idade_mae | Fator de risco, fora dos caminhos de trás | Opcional |
+
+**Conjunto mínimo esperado:** `{ escolaridade, renda_sm }` — e, dependendo do DAG adotado, também `consultas_prenatal`.
+
+## Questão 5 — Mediador na prática
+
+```{r}
+#| echo: true
+modelo_a <- glm(baixo_peso ~ prenatal_inadequado + renda_sm,
+                data = dados, family = binomial)
+modelo_b <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + prematuro,
+                data = dados, family = binomial)
+
+tidy(modelo_a, exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term == "prenatal_inadequadoSim") |>
+  select(term, estimate, conf.low, conf.high)
+
+tidy(modelo_b, exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term == "prenatal_inadequadoSim") |>
+  select(term, estimate, conf.low, conf.high)
+```
+
+**Respostas esperadas**
+
+a) Modelo A: OR ≈ 1,86 (IC95% 0,90–4,31). Modelo B: OR ≈ 1,03 (IC95% 0,43–2,66).
+
+b) Porque `prematuro` está no **caminho causal** entre pré-natal e baixo peso: ao ajustar, retiramos justamente a parte do efeito que passa por ele. Além disso, a prematuridade é um preditor muito forte do baixo peso (OR ≈ 44), o que "absorve" a variação.
+
+c) O **Modelo A** responde à pergunta sobre o efeito **total** do pré-natal inadequado. O Modelo B responde a uma pergunta diferente: o efeito do pré-natal **que não passa pela prematuridade** (efeito direto). As duas perguntas são legítimas — mas precisam ser declaradas.
+
+## Questão 6 — Colisor
+
+**Respostas esperadas**
+
+a) DAG:
+
+```
+asma -> internacao
+desnutricao -> internacao
+```
+
+(Eventualmente, renda → asma, renda → desnutrição, renda → internação.)
+
+b) A internação é **causada** pelas duas condições. Ao selecionar apenas internados, condicionamos ao colisor: entre as crianças internadas, ter asma "explica" parte da internação e, portanto, torna a desnutrição **menos** provável dentro desse grupo — gerando associação negativa espúria.
+
+c) Estudos que recrutam apenas pacientes internados (ou apenas sobreviventes, ou apenas voluntários) podem introduzir **viés de seleção por colisor**. A associação encontrada pode não existir na população.
+
+## Questão 7 — Do DAG ao modelo
+
+```{r}
+#| echo: true
+bruto <- lm(peso_nasc ~ tabagismo, data = dados)
+ajustado <- lm(peso_nasc ~ tabagismo + renda_sm + escolaridade + idade_mae +
+                 consultas_prenatal, data = dados)
+
+tidy(bruto, conf.int = TRUE) |>
+  filter(term == "tabagismoSim") |>
+  select(term, estimate, conf.low, conf.high)
+
+tidy(ajustado, conf.int = TRUE) |>
+  filter(term == "tabagismoSim") |>
+  select(term, estimate, conf.low, conf.high)
+```
+
+**Respostas esperadas**
+
+a) Bruto: −190,5 g (IC95% −275,2 a −105,9). Ajustado: −153,8 g (IC95% −239,0 a −68,6).
+
+b) O coeficiente ficou **menos negativo** depois do ajuste: parte da diferença bruta vinha de características socioeconômicas associadas ao tabagismo (mulheres com menor renda e escolaridade fumam mais e têm bebês mais leves por outros motivos).
+
+c) O efeito permanece relevante e significativo — cerca de 154 g a menos —, o que sugere que o tabagismo tem efeito próprio, além do confundimento socioeconômico.
+
+## Questão 8 — Comunicação
+
+**Parágrafo-modelo**
+
+> As variáveis de ajuste foram definidas a partir de um modelo causal acíclico (DAG), construído com base na literatura sobre determinantes do baixo peso ao nascer e nas variáveis disponíveis na coorte (Figura X). Escolaridade materna e renda familiar foram identificadas como confundidores da associação entre tabagismo materno e peso ao nascer e, portanto, incluídas no modelo. Prematuridade foi tratada como mediador e não foi incluída, de modo a estimar o efeito total do tabagismo. Idade materna foi incluída como fator de risco, sem papel de confundimento no DAG adotado. O conjunto de ajuste foi verificado com a função `adjustmentSets()` do pacote `dagitty`.
+
+## Questão 9 — O DAG como modelo conceitual do processo saúde-doença
+
+**Respostas esperadas**
+
+a) O DAG representa as **hipóteses causais** que o pesquisador sustenta sobre como os determinantes se organizam no processo saúde-doença: quais fatores influenciam o desfecho e como influenciam uns aos outros. Ele não é estimado a partir dos dados e não produz coeficientes; é construído com base na literatura, nos mecanismos fisiopatológicos e na experiência clínica, e serve de **ponto de partida** para decidir quais variáveis ajustar. O modelo estatístico vem depois, para estimar os efeitos à luz dessas suposições.
+
+b) Uma organização possível:
+
+| Nível | Determinantes |
+|:--|:--|
+| Distal | renda familiar, escolaridade materna, condições de moradia |
+| Intermediário | pré-natal inadequado, tabagismo, número de consultas |
+| Proximal | idade gestacional, prematuridade, sexo do recém-nascido |
+
+c) Esses modelos fornecem a **estrutura teórica** que justifica as setas: a determinação social explica por que renda e escolaridade vêm antes do cuidado pré-natal; o modelo de Rothman explica por que vários fatores precisam se combinar para produzir o desfecho, o que fundamenta a inclusão de determinantes de níveis diferentes em um mesmo diagrama.
+
+d) Resposta aberta. Deve apresentar: o desfecho; os determinantes distais, intermediários e proximais; a direção das influências; e uma frase justificando cada relação com literatura ou mecanismo conhecido. O importante é que o modelo teórico apareça **antes** do DAG desenhado.
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+| Critério | Peso |
+|:---|:---:|
+| DAG coerente com a pergunta e com justificativa das setas | 30% |
+| Identificação correta de confundidor, mediador e colisor | 20% |
+| Uso correto de `dagitty`/`ggdag` | 15% |
+| Ligação entre o DAG e o modelo efetivamente ajustado | 20% |
+| Enquadramento do DAG como modelo conceitual dos determinantes (Questão 9) | 15% |
+:::

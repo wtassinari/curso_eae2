@@ -1,0 +1,195 @@
+# Apresentação da disciplina
+
+```{r setup}
+#| include: false
+library(tidyverse)
+
+dados <- read_csv("../dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+## Por que modelos estatísticos em Epidemiologia
+
+Em Epidemiologia, quase nunca a pergunta é "qual é a média do peso ao nascer?". A pergunta é comparativa e explicativa: **bebês de mães que fumaram durante a gestação nascem mais leves? Quanto mais leves? Essa diferença pode ser explicada pela renda da família?** Responder a esse tipo de pergunta exige mais do que uma tabela de médias; exige um **modelo** — uma representação simplificada da forma como as variáveis se relacionam.
+
+Esta disciplina é a continuação de Estatística Aplicada à Epidemiologia I. Lá, você aprendeu a descrever uma variável, a estimar médias e proporções e a comparar dois grupos. Agora o objetivo é outro: **modelar a relação entre um desfecho e um ou mais fatores, controlando o efeito de outras variáveis**.
+
+<div class="pergunta">
+
+**Pergunta que orienta a disciplina:** como usar dados para descrever, ajustar e interpretar a relação entre exposições e desfechos em saúde — de modo que a resposta seja útil para uma decisão em saúde pública ou para uma tese?
+
+</div>
+
+## O que você vai aprender
+
+O percurso tem nove módulos. Os cinco primeiros tratam de desfechos **contínuos** (como o peso ao nascer, em gramas) e os três seguintes, de desfechos **binários** (como baixo peso, sim/não).
+
+| Módulo | Tema | Desfecho típico |
+|:--|:--|:--|
+| 1 | Apresentação da disciplina | — |
+| 2 | Correlação entre variáveis | contínuo × contínuo |
+| 3 | Regressão linear simples | contínuo |
+| 4 | DAGs: pensar a causalidade antes do modelo | qualquer |
+| 5 | Regressão linear múltipla | contínuo |
+| 6 | Máxima verossimilhança | qualquer |
+| 7 | Regressão logística simples | binário |
+| 8 | Regressão logística múltipla | binário |
+| 9 | Da análise à dissertação | qualquer |
+
+A ordem não é arbitrária. A correlação mostra a associação bruta e seus limites. A regressão linear simples transforma essa associação em uma equação com interpretação em unidades de saúde (gramas por semana de gestação, por exemplo). Os DAGs entram antes da regressão múltipla porque é preciso decidir **quais** variáveis ajustar — e essa decisão é conceitual, não estatística. A máxima verossimilhança vem antes da regressão logística porque é ela que explica como o R encontra os coeficientes de um modelo para desfechos binários. E o último módulo organiza tudo em um plano de análise.
+
+## As quatro perguntas de todo conteúdo
+
+Cada capítulo é construído em torno de quatro perguntas. Se, ao final de um módulo, você conseguir respondê-las com suas palavras, o objetivo foi cumprido:
+
+1. **Qual é o problema epidemiológico?** Que pergunta de saúde pública ou de pesquisa o método ajuda a responder.
+2. **Como o método funciona?** A ideia central, a fórmula com cada símbolo explicado e as condições em que ele é válido.
+3. **Como fazer no R?** O código comentado passo a passo, com a base desta disciplina.
+4. **Como interpretar?** O que os números significam em linguagem de saúde, o que não se pode concluir e como relatar o resultado.
+
+## A base de dados da disciplina
+
+Para que todos os exemplos sejam reproduzíveis, usamos uma única base ao longo do curso: uma **coorte simulada de 900 nascimentos**, com o perfil de uma maternidade pública brasileira. Os dados são fictícios, mas construídos para reproduzir magnitudes plausíveis — e para permitir que você veja, na prática, situações como confundimento, interação e modificação de efeito.
+
+```{r}
+# Leitura da base
+dados <- read_csv("../dados/coorte_nascimentos.csv", show_col_types = FALSE)
+glimpse(dados)
+```
+
+O arquivo fica em `dados/coorte_nascimentos.csv`. As variáveis são:
+
+| Variável | Tipo | O que representa |
+|:--|:--|:--|
+| `idade_mae` | numérica | idade materna, em anos |
+| `escolaridade` | categórica ordinal | Fundamental, Médio, Superior |
+| `renda_sm` | numérica | renda familiar, em salários mínimos |
+| `tabagismo` | categórica binária | fumo na gestação (Sim/Não) |
+| `consultas_prenatal` | contagem | número de consultas de pré-natal |
+| `prenatal_inadequado` | categórica binária | menos de 6 consultas (Sim/Não) |
+| `sexo` | categórica binária | sexo do recém-nascido |
+| `prematuro` | categórica binária | nascimento antes de 37 semanas |
+| `idade_gest` | numérica | idade gestacional, em semanas |
+| `peso_nasc` | numérica | peso ao nascer, em gramas |
+| `baixo_peso` | categórica binária | peso < 2.500 g (Sim/Não) |
+| `mortalidade_neonatal` | categórica binária | óbito nos primeiros 28 dias |
+
+## O tipo de variável decide o método
+
+A primeira coisa a fazer com qualquer base é identificar o tipo de cada variável, porque **é o tipo do desfecho que escolhe o modelo**:
+
+- **Desfecho contínuo** (peso em gramas, pressão arterial, glicemia): regressão linear.
+- **Desfecho binário** (óbito, sim/não; baixo peso, sim/não): regressão logística.
+- **Desfecho de contagem** (número de internações): modelos de Poisson ou binomial negativo, fora do escopo desta disciplina.
+- **Desfecho de tempo até o evento** (tempo até o óbito): análise de sobrevida, também fora do escopo.
+
+Variáveis explicativas podem ser de qualquer tipo; categóricas entram no modelo como variáveis *dummy* — o R faz isso automaticamente quando a variável é um `factor`.
+
+```{r}
+# Quantas observações em cada categoria?
+dados |> count(escolaridade)
+dados |> count(baixo_peso)
+```
+
+## Um primeiro resumo da base
+
+```{r}
+summary(dados |> select(idade_mae, renda_sm, consultas_prenatal,
+                        idade_gest, peso_nasc))
+```
+
+Em 900 nascimentos, o peso médio foi de aproximadamente 3.266 g, com ampla variação (de cerca de 1.500 g a quase 5.000 g). Cerca de 6,6% dos recém-nascidos tiveram baixo peso e 2,4% foram a óbito no período neonatal. Esses são os desfechos que vamos modelar.
+
+## O que é, afinal, um modelo
+
+Um modelo estatístico é uma **equação que representa a relação entre variáveis, mais um termo de erro** que reconhece que o mundo não é determinístico:
+
+$$
+y_i = \beta_0 + \beta_1 x_i + \varepsilon_i
+$$
+
+Lendo símbolo por símbolo:
+
+- $y_i$ é o valor do desfecho para a observação $i$ (o peso do bebê $i$, por exemplo).
+- $x_i$ é o valor da variável explicativa para essa mesma observação (a idade gestacional).
+- $\beta_0$ é o **intercepto**: o valor esperado de $y$ quando $x = 0$.
+- $\beta_1$ é o **coeficiente angular**: quanto $y$ muda, em média, quando $x$ aumenta uma unidade.
+- $\varepsilon_i$ é o **erro**: tudo o que afeta $y$ e não está no modelo.
+
+O modelo é uma simplificação deliberada. Ele não descreve cada bebê individualmente; descreve o **padrão médio** e quantifica a incerteza em torno dele. É justamente essa simplificação que permite generalizar de 900 nascimentos para uma população.
+
+## Ferramentas: o que instalar
+
+| Ferramenta | Para quê |
+|:--|:--|
+| R (versão 4.2 ou superior) | linguagem e ambiente de cálculo |
+| Positron, RStudio ou VS Code | editor para escrever e rodar o código |
+| Pacote `tidyverse` | leitura, manipulação e gráficos |
+| Pacote `broom` | transformar resultados de modelos em tabelas |
+| Pacote `car` | diagnóstico de modelos (VIF, testes) |
+| Pacote `corrplot` | matrizes de correlação |
+
+```{r}
+#| eval: false
+# Instalação (executar uma única vez)
+install.packages(c("tidyverse", "broom", "car", "corrplot"))
+```
+
+## Reprodutibilidade: a regra de ouro
+
+Todo o material da disciplina é reprodutível: os números que você lê no texto são gerados pelo código mostrado. Para que isso funcione no seu próprio trabalho, siga cinco hábitos:
+
+**Um projeto por análise.** Uma pasta com o script, a base e os resultados. Nada de "Análise_final_v3_agora_vai.R".
+
+**Código comentado.** Cada bloco diz o que faz e por quê.
+
+**Semente fixa.** `set.seed()` garante que simulações e amostragens se repitam.
+
+**Nunca editar a base original.** Leia o arquivo bruto e registre todas as transformações no script.
+
+**Relatório em texto.** Quarto ou R Markdown: o texto e os números vêm do mesmo documento, sem copiar e colar.
+
+```{r}
+# Estrutura de pastas sugerida para a dissertação
+# projeto/
+#   dados/      base bruta e base tratada
+#   scripts/    01_limpeza.R, 02_analise.R, 03_modelos.R
+#   figuras/    gráficos exportados
+#   relatorio/  manuscrito.qmd
+```
+
+## O que fazer quando a análise não dá o resultado esperado
+
+Uma expectativa comum é que o modelo "prove" a hipótese. Não é o que acontece na maior parte das vezes. Um coeficiente próximo de zero, um intervalo de confiança largo ou uma associação que desaparece após o ajuste são **resultados**, não fracassos: indicam que o efeito, se existe, é pequeno, ou que a amostra não permite distingui-lo do acaso, ou que parte do efeito bruto era confundimento. Saber relatar isso com honestidade é uma competência tão importante quanto ajustar o modelo.
+
+## Como usar este material
+
+O livro está organizado na mesma ordem das aulas. Cada capítulo tem a exposição detalhada; os **slides** resumem o essencial para a aula; as **listas de exercícios** permitem praticar; e os **gabaritos** trazem o código R comentado e os critérios de correção.
+
+Uma sugestão de rotina de estudo: leia o capítulo antes da aula, rode todos os códigos (mesmo que só para ver a saída), faça a lista sem consultar o gabarito e só depois compare. Ao final de cada módulo, volte às quatro perguntas e tente respondê-las em voz alta.
+
+## Exercícios
+
+1. Instale o R e um editor (Positron ou RStudio) e confirme que `library(tidyverse)` funciona.
+2. Leia a base com `read_csv()` e responda: quantas linhas e quantas colunas ela tem?
+3. Classifique cada variável da base em numérica contínua, contagem, categórica binária ou categórica ordinal.
+4. Calcule a proporção de baixo peso e de óbito neonatal.
+5. Escreva, em um parágrafo, qual pergunta do seu projeto de dissertação ou tese poderia ser respondida com um modelo de regressão.
+
+<div class="resumo-capitulo">
+
+### Resumo do capítulo
+
+- Modelos estatísticos descrevem a relação entre desfechos e exposições, com um termo de erro que reconhece a variabilidade individual.
+- O tipo do desfecho define o modelo: contínuo pede regressão linear; binário, regressão logística.
+- A disciplina segue nove módulos, do mais simples ao mais complexo, com a mesma base de dados.
+- Todo conteúdo responde a quatro perguntas: problema, método, como fazer no R e como interpretar.
+- Reprodutibilidade é parte do método: projeto organizado, código comentado e relatório que gera seus próprios números.
+
+</div>
+
+## Para saber mais
+
+- Rothman, K. J.; Greenland, S.; Lash, T. L. *Modern Epidemiology* (3ª ed.). Lippincott, 2008. Capítulos iniciais.
+- Hidalgo, B.; Goodman, M. (2013). Multivariate or multivariable regression? *American Journal of Public Health*, 103(1), 39–40.
+- Wickham, H.; Çetinkaya-Rundel, M.; Grolemund, G. *R for Data Science* (2ª ed.). https://r4ds.hadley.nz

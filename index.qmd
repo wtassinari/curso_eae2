@@ -1,0 +1,230 @@
+---
+title: "Estatística Aplicada à Epidemiologia II"
+subtitle: "Slides, listas e gabaritos · ENSP/Fiocruz"
+format: html
+---
+
+```{=html}
+<style>
+.hero {
+  background: linear-gradient(135deg, #123E5A 0%, #1C5A78 55%, #2C7A6B 100%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 2.4rem 2.2rem;
+  margin: 1rem 0 2rem 0;
+}
+.hero h2 { color: #fff; margin: 0 0 .4rem 0; font-size: 1.6rem; }
+.hero p { margin: 0; opacity: .93; font-size: 1.02rem; max-width: 46rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 1.2rem 0 2rem 0; }
+.card-mod {
+  border: 1px solid #D7DEE3;
+  border-radius: 10px;
+  padding: 1.1rem 1.2rem 1rem 1.2rem;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.card-mod:hover { box-shadow: 0 6px 18px rgba(18,62,90,.12); transform: translateY(-2px); }
+.card-mod .num { font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: #2C7A6B; font-weight: 700; }
+.card-mod h3 { margin: 0 0 .35rem 0; font-size: 1.06rem; line-height: 1.25; }
+.card-mod h3 a { color: #123E5A; text-decoration: none; }
+.card-mod p { font-size: .89rem; color: #5A6B75; margin: 0 0 .7rem 0; flex-grow: 1; }
+.card-mod .links { font-size: .8rem; }
+.card-mod .links a { margin-right: .9rem; color: #1C5A78; text-decoration: none; border-bottom: 1px solid #C9D6DE; }
+.card-mod .links a:hover { border-bottom-color: #2C7A6B; color: #2C7A6B; }
+</style>
+```
+
+<div class="hero">
+
+## Aprender estatística a partir de problemas de saúde pública
+
+Material de apoio às aulas da disciplina: conceitos explicados em linguagem acessível, exemplos com uma coorte de nascimentos simulada, código em R comentado passo a passo, lista de exercícios e gabarito com os comandos para cada módulo.
+
+</div>
+
+## Ebook: o texto completo da disciplina
+
+Os slides resumem o essencial de cada aula; o **ebook** é o material de leitura detalhada, com a exposição completa dos conceitos, a matemática explicada símbolo por símbolo, o código R comentado e a interpretação dos resultados. Cada capítulo do ebook corresponde a um módulo.
+
+<div class="cards">
+
+<div class="card-mod">
+
+<span class="num">Leitura</span>
+
+### [Abrir o ebook completo](ebook/index.html)
+
+Nove capítulos, do primeiro modelo à redação do capítulo de resultados da dissertação.
+
+<div class="links">
+[Abrir](ebook/index.html) · [Fonte do ebook](https://github.com/wtassinari)
+</div>
+
+</div>
+
+</div>
+
+## Módulos
+
+<div class="cards">
+
+<div class="card-mod">
+
+<span class="num">Módulo 1</span>
+
+### [Apresentação da disciplina](01_apresentacao.qmd)
+
+Como o curso funciona, a base de dados que vamos usar e o que é um modelo estatístico.
+
+<div class="links">
+[Slides](01_apresentacao.qmd) · [Lista](listas/01_apresentacao_lista.qmd) · [Gabarito](gabaritos/01_apresentacao_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 2</span>
+
+### [Correlação entre variáveis](02_correlacao.qmd)
+
+Direção, força e limites do coeficiente de correlação — e por que ele não prova causalidade.
+
+<div class="links">
+[Slides](02_correlacao.qmd) · [Lista](listas/02_correlacao_lista.qmd) · [Gabarito](gabaritos/02_correlacao_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 3</span>
+
+### [Regressão linear simples](03_regressao_linear_simples.qmd)
+
+Da reta de mínimos quadrados à interpretação de coeficientes, intervalos de confiança e resíduos.
+
+<div class="links">
+[Slides](03_regressao_linear_simples.qmd) · [Lista](listas/03_regressao_linear_simples_lista.qmd) · [Gabarito](gabaritos/03_regressao_linear_simples_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 4</span>
+
+### [DAGs: o modelo conceitual dos determinantes](04_dags.qmd)
+
+Como representar as suposições causais do estudo e decidir, com `dagitty`, quais variáveis ajustar.
+
+<div class="links">
+[Slides](04_dags.qmd) · [Lista](listas/04_dags_lista.qmd) · [Gabarito](gabaritos/04_dags_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 5</span>
+
+### [Regressão linear múltipla](05_regressao_linear_multipla.qmd)
+
+O que muda quando controlamos confundidores: coeficientes ajustados, colinearidade e interação.
+
+<div class="links">
+[Slides](05_regressao_linear_multipla.qmd) · [Lista](listas/05_regressao_linear_multipla_lista.qmd) · [Gabarito](gabaritos/05_regressao_linear_multipla_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 6</span>
+
+### [Como o R estima os modelos](06_maxima_verossimilhanca.qmd)
+
+Máxima verossimilhança em linguagem intuitiva: como o software escolhe os coeficientes que você vê na saída.
+
+<div class="links">
+[Slides](06_maxima_verossimilhanca.qmd) · [Lista](listas/06_maxima_verossimilhanca_lista.qmd) · [Gabarito](gabaritos/06_maxima_verossimilhanca_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 7</span>
+
+### [Regressão logística simples](07_regressao_logistica_simples.qmd)
+
+Por que o desfecho binário pede outro modelo, e como interpretar razões de chances (OR).
+
+<div class="links">
+[Slides](07_regressao_logistica_simples.qmd) · [Lista](listas/07_regressao_logistica_simples_lista.qmd) · [Gabarito](gabaritos/07_regressao_logistica_simples_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 8</span>
+
+### [Regressão logística múltipla](08_regressao_logistica_multipla.qmd)
+
+OR ajustados, avaliação do modelo (AUC, calibração) e apresentação dos resultados.
+
+<div class="links">
+[Slides](08_regressao_logistica_multipla.qmd) · [Lista](listas/08_regressao_logistica_multipla_lista.qmd) · [Gabarito](gabaritos/08_regressao_logistica_multipla_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 9</span>
+
+### [Da análise à dissertação](09_sintese.qmd)
+
+O roteiro completo de uma análise, como reportar os resultados e os erros mais comuns.
+
+<div class="links">
+[Slides](09_sintese.qmd) · [Lista](listas/09_sintese_lista.qmd) · [Gabarito](gabaritos/09_sintese_gabarito.qmd)
+</div>
+
+</div>
+
+</div>
+
+## Como usar este material
+
+::: {.columns}
+::: {.column width="50%"}
+
+**Durante a aula**
+
+- Abra os slides do módulo do dia e acompanhe.
+- Use as setas do teclado para navegar; `F` abre a tela cheia.
+- O menu (canto inferior esquerdo) permite saltar para qualquer slide.
+
+:::
+::: {.column width="50%"}
+
+**No estudo autônomo**
+
+- Refaça cada análise no Positron ou no RStudio, no seu ritmo.
+- Resolva a lista do módulo **antes** de abrir o gabarito.
+- Use o gabarito para conferir o código e comparar a interpretação.
+
+:::
+:::
+
+## Referências de apoio
+
+- Harrell, F. E. *Regression Modeling Strategies*. Springer.
+- Rothman, K. J.; Greenland, S.; Lash, T. L. *Modern Epidemiology*. Wolters Kluwer.
+- Hernán, M. A.; Robins, J. M. *Causal Inference: What If*. Chapman & Hall/CRC.
+- Lash, T. L. et al. *Applying Quantitative Bias Analysis to Epidemiologic Data*. Springer.
+- Healy, K. *Data Visualization: A Practical Introduction*. Princeton University Press.
