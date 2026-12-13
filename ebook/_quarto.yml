@@ -43,6 +43,7 @@ format:
     code-overflow: wrap
     fig-align: center
     embed-resources: false
+    include-after-body: voltar-inicio.html
 execute:
   echo: true
   warning: false
