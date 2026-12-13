@@ -6,7 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Wagner Tassinari · ENSP/Fiocruz">
+<meta name="author" content="Wagner Tassinari">
+<meta name="author" content="Marcel Quintana">
 <meta name="dcterms.date" content="2025-01-01">
 
 <title>Estatística Aplicada à Epidemiologia II</title>
@@ -213,16 +214,31 @@ ul.task-list li input[type="checkbox"] {
 </div>
 
 
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Autores</div>
+  <div class="quarto-title-meta-heading">Afiliação</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Wagner Tassinari </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            INI/Fiocruz
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Marcel Quintana </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            INI/Fiocruz
+          </p>
+      </div>
+  </div>
 
 <div class="quarto-title-meta">
 
-    <div>
-    <div class="quarto-title-meta-heading">Autor</div>
-    <div class="quarto-title-meta-contents">
-             <p>Wagner Tassinari · ENSP/Fiocruz </p>
-          </div>
-  </div>
-    
+      
     <div>
     <div class="quarto-title-meta-heading">Data de Publicação</div>
     <div class="quarto-title-meta-contents">
@@ -328,18 +344,14 @@ ul.task-list li input[type="checkbox"] {
 </section>
 
 </main> <!-- /main -->
-<style>
-.btn-inicio {
-  position: fixed; top: 12px; left: 14px; z-index: 1000;
-  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #fff !important; background: rgba(18,62,90,.88);
-  padding: 8px 14px; border-radius: 999px; text-decoration: none !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: background .15s ease;
-}
-.btn-inicio:hover { background: #2C7A6B; }
-@media print { .btn-inicio { display: none; } }
-</style>
-<a class="btn-inicio" href="../index.html" title="Voltar à página inicial do curso">← Início</a>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".sidebar-title > a, a.sidebar-logo-link").forEach(function (a) {
+    a.setAttribute("href", "../index.html");
+    a.setAttribute("title", "Voltar à página inicial do curso");
+  });
+});
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

@@ -596,19 +596,14 @@ sample estimates:
 </ul>
 
 
-</section></main><!-- /main --><style>
-.btn-inicio {
-  position: fixed; top: 12px; left: 14px; z-index: 1000;
-  font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #fff !important; background: rgba(18,62,90,.88);
-  padding: 8px 14px; border-radius: 999px; text-decoration: none !important;
-  box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: background .15s ease;
-}
-.btn-inicio:hover { background: #2C7A6B; }
-@media print { .btn-inicio { display: none; } }
-</style>
-<a class="btn-inicio" href="../index.html" title="Voltar à página inicial do curso">← Início</a>
-<script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".sidebar-title > a, a.sidebar-logo-link").forEach(function (a) {
+    a.setAttribute("href", "../index.html");
+    a.setAttribute("title", "Voltar à página inicial do curso");
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();
