@@ -20,8 +20,6 @@ book:
     - 07_regressao_logistica_simples.qmd
     - 08_regressao_logistica_multipla.qmd
     - 09_sintese.qmd
-    - text: "← Página inicial do curso"
-      href: https://wtassinari.github.io/curso_eae2/
   sidebar:
     logo: ../images/logo_fiocruz.png
     logo-alt: "Fiocruz"
@@ -33,7 +31,7 @@ book:
         text: "Página inicial do curso"
         href: https://wtassinari.github.io/curso_eae2/
   page-footer:
-    left: "ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II"
+    left: "ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II · [Página inicial do curso](https://wtassinari.github.io/curso_eae2/)"
     right: "Material didático — uso interno"
   repo-url: https://github.com/wtassinari
   repo-actions: [edit]
