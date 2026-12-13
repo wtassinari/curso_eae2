@@ -1,8 +1,9 @@
 .quarto/
 _site/
 *_files/
+old/
 ebook/_book/
 .Rproj.user/
 .Rhistory
 .RData
-old/
+.DS_Store
