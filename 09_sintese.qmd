@@ -6,6 +6,11 @@ author:
     affiliation: "Escola Nacional de Saúde Pública Sergio Arouca · Fiocruz"
 date: "2026"
 date-format: "YYYY"
+format:
+  revealjs:
+    chalkboard:
+      theme: whiteboard
+      buttons: true
 include-after-body:
   text: |
     <style>
