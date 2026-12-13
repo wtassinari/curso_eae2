@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>4&nbsp; DAGs: o modelo conceitual dos determinantes do desfecho – Estatística Aplicada à Epidemiologia II</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./05_regressao_linear_multipla.html" rel="next">
+<link href="./03_regressao_linear_simples.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a8a6ca4c8ce1454daca6d4a47298b5b0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+</head>
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./04_dags.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">DAGs: o modelo conceitual dos determinantes do desfecho</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Estatística Aplicada à Epidemiologia II</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/wtassinari" title="Código fonte" class="quarto-navigation-tool px-1" aria-label="Código fonte"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_apresentacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Apresentação da disciplina</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_correlacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_regressao_linear_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regressão linear simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_dags.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">DAGs: o modelo conceitual dos determinantes do desfecho</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_regressao_linear_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regressão linear múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_maxima_verossimilhanca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Como o R estima os modelos: máxima verossimilhança</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_regressao_logistica_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_regressao_logistica_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_sintese.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span></span></a>
+  </div>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Índice</h2>
+   
+  <ul>
+<li><a href="#qual-problema-queremos-investigar" id="toc-qual-problema-queremos-investigar" class="nav-link active" data-scroll-target="#qual-problema-queremos-investigar"><span class="header-section-number">4.1</span> Qual problema queremos investigar?</a></li>
+  <li><a href="#o-que-%C3%A9-um-dag" id="toc-o-que-é-um-dag" class="nav-link" data-scroll-target="#o-que-%C3%A9-um-dag"><span class="header-section-number">4.2</span> O que é um DAG</a></li>
+  <li><a href="#como-ler-um-dag" id="toc-como-ler-um-dag" class="nav-link" data-scroll-target="#como-ler-um-dag"><span class="header-section-number">4.4</span> Como ler um DAG</a></li>
+  <li>
+<a href="#as-tr%C3%AAs-estruturas-fundamentais" id="toc-as-três-estruturas-fundamentais" class="nav-link" data-scroll-target="#as-tr%C3%AAs-estruturas-fundamentais"><span class="header-section-number">4.5</span> As três estruturas fundamentais</a>
+  <ul class="collapse">
+<li><a href="#confundidor-fork" id="toc-confundidor-fork" class="nav-link" data-scroll-target="#confundidor-fork"><span class="header-section-number">4.5.1</span> Confundidor (fork)</a></li>
+  <li><a href="#mediador-cadeia" id="toc-mediador-cadeia" class="nav-link" data-scroll-target="#mediador-cadeia"><span class="header-section-number">4.5.2</span> Mediador (cadeia)</a></li>
+  <li><a href="#colisor-collider" id="toc-colisor-collider" class="nav-link" data-scroll-target="#colisor-collider"><span class="header-section-number">4.5.3</span> Colisor (collider)</a></li>
+  </ul>
+</li>
+  <li><a href="#caminhos-frente-e-tr%C3%A1s" id="toc-caminhos-frente-e-trás" class="nav-link" data-scroll-target="#caminhos-frente-e-tr%C3%A1s"><span class="header-section-number">4.6</span> Caminhos: frente e trás</a></li>
+  <li><a href="#o-crit%C3%A9rio-de-porta-dos-fundos" id="toc-o-critério-de-porta-dos-fundos" class="nav-link" data-scroll-target="#o-crit%C3%A9rio-de-porta-dos-fundos"><span class="header-section-number">4.7</span> O critério de porta dos fundos</a></li>
+  <li><a href="#construindo-um-dag-com-honestidade" id="toc-construindo-um-dag-com-honestidade" class="nav-link" data-scroll-target="#construindo-um-dag-com-honestidade"><span class="header-section-number">4.8</span> Construindo um DAG com honestidade</a></li>
+  <li>
+<a href="#dag-no-r-a-biblioteca-dagitty" id="toc-dag-no-r-a-biblioteca-dagitty" class="nav-link" data-scroll-target="#dag-no-r-a-biblioteca-dagitty"><span class="header-section-number">4.9</span> DAG no R: a biblioteca <code>dagitty</code></a>
+  <ul class="collapse">
+<li><a href="#perguntando-o-que-ajustar" id="toc-perguntando-o-que-ajustar" class="nav-link" data-scroll-target="#perguntando-o-que-ajustar"><span class="header-section-number">4.9.1</span> Perguntando o que ajustar</a></li>
+  </ul>
+</li>
+  <li><a href="#do-dag-ao-modelo" id="toc-do-dag-ao-modelo" class="nav-link" data-scroll-target="#do-dag-ao-modelo"><span class="header-section-number">4.10</span> Do DAG ao modelo</a></li>
+  <li><a href="#limita%C3%A7%C3%B5es-o-que-o-dag-n%C3%A3o-faz" id="toc-limitações-o-que-o-dag-não-faz" class="nav-link" data-scroll-target="#limita%C3%A7%C3%B5es-o-que-o-dag-n%C3%A3o-faz"><span class="header-section-number">4.11</span> Limitações: o que o DAG não faz</a></li>
+  <li><a href="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o" id="toc-ligação-com-a-dissertação" class="nav-link" data-scroll-target="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o"><span class="header-section-number">4.12</span> Ligação com a dissertação</a></li>
+  <li>
+<a href="#exerc%C3%ADcios" id="toc-exercícios" class="nav-link" data-scroll-target="#exerc%C3%ADcios"><span class="header-section-number">4.13</span> Exercícios</a>
+  <ul class="collapse">
+<li><a href="#resumo-do-cap%C3%ADtulo" id="toc-resumo-do-capítulo" class="nav-link" data-scroll-target="#resumo-do-cap%C3%ADtulo"><span class="header-section-number">4.13.1</span> Resumo do capítulo</a></li>
+  </ul>
+</li>
+  <li><a href="#para-saber-mais" id="toc-para-saber-mais" class="nav-link" data-scroll-target="#para-saber-mais"><span class="header-section-number">4.14</span> Para saber mais</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/wtassinari/edit/main/04_dags.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title">
+<span class="chapter-number">4</span>&nbsp; <span class="chapter-title">DAGs: o modelo conceitual dos determinantes do desfecho</span>
+</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="qual-problema-queremos-investigar" class="level2" data-number="4.1"><h2 data-number="4.1" class="anchored" data-anchor-id="qual-problema-queremos-investigar">
+<span class="header-section-number">4.1</span> Qual problema queremos investigar?</h2>
+<p>Imagine que você quer saber se o <strong>pré-natal inadequado</strong> aumenta a chance de <strong>baixo peso ao nascer</strong>. Você tem uma base com renda familiar, escolaridade, tabagismo, prematuridade e idade materna. A pergunta que trava muitos projetos aparece na hora:</p>
+<blockquote class="blockquote">
+<p>“Quais variáveis eu coloco no modelo?”</p>
+</blockquote>
+<p>A resposta intuitiva — “todas as que eu tenho” — costuma estar errada. Incluir a variável errada pode <strong>criar</strong> uma associação que não existe; deixar de fora a variável certa mantém o <strong>confundimento</strong> no resultado.</p>
+<div class="pergunta">
+<p><strong>A pergunta central deste capítulo:</strong> como decidir, de forma transparente e defensável, quais variáveis ajustar em um modelo?</p>
+</div>
+<p>A resposta não está nos dados. Está no <strong>conhecimento sobre o problema</strong>: na literatura, nos mecanismos biológicos, na experiência clínica e no desenho do estudo. O instrumento que torna esse conhecimento visível e discutível é o <strong>DAG</strong>.</p>
+</section><section id="o-que-é-um-dag" class="level2" data-number="4.2"><h2 data-number="4.2" class="anchored" data-anchor-id="o-que-é-um-dag">
+<span class="header-section-number">4.2</span> O que é um DAG</h2>
+<p><strong>DAG</strong> é a sigla de <em>Directed Acyclic Graph</em> — em português, <strong>gráfico acíclico direcionado</strong>. Três palavras, três propriedades:</p>
+<ul>
+<li>
+<strong>Gráfico:</strong> é um conjunto de nós (caixas) e arestas (setas).</li>
+<li>
+<strong>Direcionado:</strong> cada seta tem uma direção e indica uma influência: <code>A → B</code> significa “A influencia B”.</li>
+<li>
+<strong>Acíclico:</strong> não há caminhos que retornem ao ponto de partida; não existe <code>A → B → A</code>.</li>
+</ul>
+<p>Cada nó é uma variável do estudo: a exposição (E), o desfecho (D), os confundidores, os mediadores. Cada seta é uma <strong>hipótese de efeito direto</strong>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="../images/fig_dag_confundidor.png" class="img-fluid figure-img" style="width:65.0%"></p>
+<figcaption>DAG mínimo: exposição, desfecho e um confundidor.</figcaption></figure>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>O DAG como modelo conceitual do processo saúde-doença
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Em Epidemiologia, todo desfecho tem <strong>múltiplos determinantes</strong>, organizados em níveis que vão do mais distante ao mais próximo do evento. O peso ao nascer, por exemplo, não depende de uma causa única: depende de condições socioeconômicas da família, do acesso e da qualidade do pré-natal, do comportamento materno, de fatores biológicos e da idade gestacional ao nascer. Essa é a lógica da <strong>multicausalidade</strong>, que sustenta praticamente todo o raciocínio epidemiológico moderno.</p>
+<p>Os modelos clássicos de determinação — a tríade <strong>agente, hospedeiro e ambiente</strong>, a história natural da doença de Leavell e Clark, o modelo de determinação social da saúde e o modelo de <strong>causas suficientes e componentes</strong> de Rothman — têm algo em comum: todos propõem uma estrutura de relações entre fatores. O DAG é a <strong>tradução gráfica dessa estrutura</strong> para um desfecho específico e um estudo específico.</p>
+<p>Por isso, neste curso o DAG é sempre tratado como o <strong>modelo conceitual e teórico dos possíveis determinantes de um desfecho</strong> no processo saúde-doença. Ele não nasce dos dados: nasce da literatura, dos mecanismos fisiopatológicos, do conhecimento clínico e da experiência de quem investiga. O DAG apenas torna esse modelo <strong>explícito, discutível e verificável</strong> — o que é muito diferente de deixá-lo implícito na cabeça do pesquisador.</p>
+<section id="um-modelo-teórico-para-o-baixo-peso-ao-nascer" class="level3" data-number="4.2.1"><h3 data-number="4.2.1" class="anchored" data-anchor-id="um-modelo-teórico-para-o-baixo-peso-ao-nascer">
+<span class="header-section-number">4.2.1</span> Um modelo teórico para o baixo peso ao nascer</h3>
+<p>Considere a pergunta: o pré-natal inadequado aumenta o risco de baixo peso ao nascer? Um modelo conceitual possível organiza os determinantes em três blocos:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Nível</th>
+<th style="text-align: left;">Determinantes</th>
+<th style="text-align: left;">Papel no modelo</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Distal (contexto socioeconômico)</td>
+<td style="text-align: left;">renda familiar, escolaridade materna</td>
+<td style="text-align: left;">afetam o acesso ao pré-natal e o peso; confundidores</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Intermediário (cuidado e comportamento)</td>
+<td style="text-align: left;">pré-natal inadequado, tabagismo</td>
+<td style="text-align: left;">exposição de interesse e fator de risco concorrente</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Proximal (biológico)</td>
+<td style="text-align: left;">idade gestacional, prematuridade</td>
+<td style="text-align: left;">elo entre os determinantes anteriores e o peso</td>
+</tr>
+</tbody>
+</table>
+<p>Cada seta desse modelo precisa de uma justificativa: por que a renda afeta a escolaridade? Por que o tabagismo afeta a idade gestacional? Por que a prematuridade está entre o pré-natal e o peso? Responder a essas perguntas é fazer epidemiologia — e é justamente o que a banca de uma dissertação vai cobrar.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Dica</span>Do modelo teórico ao DAG
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Comece escrevendo, em uma folha, os determinantes que a literatura aponta e como eles se relacionam. Depois, desenhe as setas. Um DAG com cinco variáveis bem justificadas comunica mais do que um diagrama com vinte setas que você não consegue defender. O mesmo modelo teórico pode gerar DAGs diferentes para estudos diferentes, porque o desenho do estudo (transversal, coorte, caso-controle) muda o que está disponível e o que pode ser estimado.</p>
+</div>
+</div>
+</section><section id="o-dag-não-é-um-modelo-estatístico" class="level2" data-number="4.3"><h2 data-number="4.3" class="anchored" data-anchor-id="o-dag-não-é-um-modelo-estatístico">
+<span class="header-section-number">4.3</span> O DAG não é um modelo estatístico</h2>
+<p>O DAG <strong>não é estimado</strong> a partir dos dados e não produz coeficientes. Ele é um diagrama das suas suposições causais, construído <strong>antes</strong> da análise, com base no conhecimento do tema. A estatística entra depois, para estimar os efeitos à luz dessas suposições.</p>
+</section>
+</div>
+</div>
+</section><section id="como-ler-um-dag" class="level2" data-number="4.4"><h2 data-number="4.4" class="anchored" data-anchor-id="como-ler-um-dag">
+<span class="header-section-number">4.4</span> Como ler um DAG</h2>
+<p>Ler um DAG é responder a três perguntas:</p>
+<ol type="1">
+<li>
+<strong>O que influencia o quê?</strong> Cada seta representa uma hipótese de efeito direto que você deve conseguir justificar.</li>
+<li>
+<strong>Por quais caminhos a exposição se conecta ao desfecho?</strong> Existe o caminho que queremos medir (o efeito causal) e os caminhos “de trás”, que geram associação sem causalidade.</li>
+<li>
+<strong>Quais variáveis estão nos caminhos de trás?</strong> São essas que precisam ser controladas no modelo.</li>
+</ol></section><section id="as-três-estruturas-fundamentais" class="level2" data-number="4.5"><h2 data-number="4.5" class="anchored" data-anchor-id="as-três-estruturas-fundamentais">
+<span class="header-section-number">4.5</span> As três estruturas fundamentais</h2>
+<p>Praticamente todo DAG é construído a partir de três blocos.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="../images/fig_dag_estruturas.png" class="img-fluid figure-img"></p>
+<figcaption>Confundidor, mediador e colisor.</figcaption></figure>
+</div>
+<section id="confundidor-fork" class="level3" data-number="4.5.1"><h3 data-number="4.5.1" class="anchored" data-anchor-id="confundidor-fork">
+<span class="header-section-number">4.5.1</span> Confundidor (fork)</h3>
+<pre><code>        C
+       ↙ ↘
+      E   D</code></pre>
+<p>C causa a exposição <strong>e</strong> o desfecho. Isso cria uma associação entre E e D mesmo quando não há efeito causal. <strong>Deve ser ajustado.</strong></p>
+<p>Exemplo: renda familiar influencia tanto o acesso ao pré-natal quanto o peso ao nascer.</p>
+</section><section id="mediador-cadeia" class="level3" data-number="4.5.2"><h3 data-number="4.5.2" class="anchored" data-anchor-id="mediador-cadeia">
+<span class="header-section-number">4.5.2</span> Mediador (cadeia)</h3>
+<pre><code>      E → M → D</code></pre>
+<p>O efeito da exposição sobre o desfecho passa pelo mediador. Ajustar pelo mediador <strong>bloqueia</strong> justamente a parte do efeito que queremos medir.</p>
+<p>Exemplo: o pré-natal inadequado aumenta a prematuridade, e a prematuridade reduz o peso ao nascer.</p>
+</section><section id="colisor-collider" class="level3" data-number="4.5.3"><h3 data-number="4.5.3" class="anchored" data-anchor-id="colisor-collider">
+<span class="header-section-number">4.5.3</span> Colisor (collider)</h3>
+<pre><code>      E ↘
+          C
+      D ↗</code></pre>
+<p>A variável do meio é <strong>causada</strong> pela exposição e pelo desfecho. Sem ajuste, E e D não se associam por esse caminho; ao ajustar (ou ao selecionar a amostra por ela), <strong>surge</strong> uma associação espúria.</p>
+<p>Exemplo: idade gestacional e baixo peso são ambas causas de internação em UTI neonatal. Estudar apenas os internados cria uma associação artificial entre as duas.</p>
+</section></section><section id="caminhos-frente-e-trás" class="level2" data-number="4.6"><h2 data-number="4.6" class="anchored" data-anchor-id="caminhos-frente-e-trás">
+<span class="header-section-number">4.6</span> Caminhos: frente e trás</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="../images/fig_dag_backdoor.png" class="img-fluid figure-img"></p>
+<figcaption>Caminho de trás (porta dos fundos) e caminho causal de interesse.</figcaption></figure>
+</div>
+<p>No DAG acima:</p>
+<ul>
+<li>
+<strong>Caminho causal:</strong> E → D. É o efeito que queremos estimar.</li>
+<li>
+<strong>Caminho de trás:</strong> E ← C → D. Gera associação entre E e D sem que exista efeito causal.</li>
+</ul>
+<p>Para estimar o efeito, é preciso <strong>fechar todos os caminhos de trás</strong>. Em geral, isso é feito incluindo as variáveis desses caminhos no modelo — mas apenas as que <strong>não</strong> são descendentes da exposição.</p>
+</section><section id="o-critério-de-porta-dos-fundos" class="level2" data-number="4.7"><h2 data-number="4.7" class="anchored" data-anchor-id="o-critério-de-porta-dos-fundos">
+<span class="header-section-number">4.7</span> O critério de porta dos fundos</h2>
+<p>O critério que formaliza essa ideia é o <strong>critério de porta dos fundos</strong> (<em>backdoor criterion</em>). Um conjunto de variáveis <strong>Z</strong> é suficiente para estimar o efeito de E sobre D se:</p>
+<ol type="1">
+<li>Nenhuma variável de Z é <strong>descendente</strong> da exposição (o que exclui mediadores).</li>
+<li>Todo caminho de trás entre E e D fica <strong>bloqueado</strong> por pelo menos uma variável de Z.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="../images/fig_dag_ajuste.png" class="img-fluid figure-img"></p>
+<figcaption>Ajuste correto x ajuste por mediador.</figcaption></figure>
+</div>
+<p>O conjunto mínimo nem sempre é único: às vezes renda <strong>ou</strong> escolaridade fecham o caminho; às vezes é preciso ajustar pelas duas.</p>
+</section><section id="construindo-um-dag-com-honestidade" class="level2" data-number="4.8"><h2 data-number="4.8" class="anchored" data-anchor-id="construindo-um-dag-com-honestidade">
+<span class="header-section-number">4.8</span> Construindo um DAG com honestidade</h2>
+<p>Um DAG útil não é o mais completo possível: é o mais <strong>transparente</strong>. Um roteiro prático:</p>
+<ul>
+<li>
+<strong>Comece pela pergunta.</strong> Qual é a exposição? Qual é o desfecho?</li>
+<li>
+<strong>Liste as variáveis</strong> que a literatura aponta como determinantes de um ou de outro.</li>
+<li>
+<strong>Desenhe as setas</strong> que você consegue justificar com uma frase.</li>
+<li>
+<strong>Identifique as estruturas:</strong> confundidores, mediadores, colisores.</li>
+<li>
+<strong>Simplifique:</strong> cinco a oito variáveis costumam bastar para uma dissertação.</li>
+<li>
+<strong>Registre as decisões:</strong> cada seta deve ter uma justificativa na seção de métodos.</li>
+</ul>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Dica</span>Teste de robustez
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Um bom exercício é desenhar <strong>dois ou três DAGs alternativos</strong> (com ou sem determinada seta) e verificar se o conjunto de ajuste muda. Se mudar, discuta a diferença no texto — isso mostra maturidade metodológica.</p>
+</div>
+</div>
+</section><section id="dag-no-r-a-biblioteca-dagitty" class="level2" data-number="4.9"><h2 data-number="4.9" class="anchored" data-anchor-id="dag-no-r-a-biblioteca-dagitty">
+<span class="header-section-number">4.9</span> DAG no R: a biblioteca <code>dagitty</code>
+</h2>
+<p>No R, o DAG é escrito como texto e interpretado pela biblioteca <code>dagitty</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">#| eval: false</span></span>
+<span><span class="co"># Instalação (uma única vez)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"dagitty"</span>, <span class="st">"ggdag"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://www.dagitty.net">dagitty</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-causal/ggdag">ggdag</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">dag</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/dagitty.html">dagitty</a></span><span class="op">(</span><span class="st">'dag {</span></span>
+<span><span class="st">  renda        -&gt; prenatal</span></span>
+<span><span class="st">  renda        -&gt; baixo_peso</span></span>
+<span><span class="st">  escolaridade -&gt; renda</span></span>
+<span><span class="st">  escolaridade -&gt; prenatal</span></span>
+<span><span class="st">  tabagismo    -&gt; baixo_peso</span></span>
+<span><span class="st">  idade_gest   -&gt; baixo_peso</span></span>
+<span><span class="st">  prenatal     -&gt; baixo_peso</span></span>
+<span><span class="st">}'</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Desenho do DAG</span></span>
+<span><span class="fu"><a href="https://r-causal.github.io/ggdag/reference/ggdag.html">ggdag</a></span><span class="op">(</span><span class="va">dag</span>, text <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://r-causal.github.io/ggdag/reference/theme_dag_blank.html">theme_dag</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A sintaxe é simples: cada linha é uma seta. Os nomes das variáveis não podem conter espaços nem acentos — use <code>baixo_peso</code>, não “baixo peso”.</p>
+<section id="perguntando-o-que-ajustar" class="level3" data-number="4.9.1"><h3 data-number="4.9.1" class="anchored" data-anchor-id="perguntando-o-que-ajustar">
+<span class="header-section-number">4.9.1</span> Perguntando o que ajustar</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co">#| eval: false</span></span>
+<span><span class="co"># Todos os caminhos entre exposição e desfecho</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/paths.html">paths</a></span><span class="op">(</span><span class="va">dag</span>, from <span class="op">=</span> <span class="st">"prenatal"</span>, to <span class="op">=</span> <span class="st">"baixo_peso"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Conjuntos de ajuste que fecham os caminhos de trás</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/dagitty/man/adjustmentSets.html">adjustmentSets</a></span><span class="op">(</span><span class="va">dag</span>, exposure <span class="op">=</span> <span class="st">"prenatal"</span>, outcome <span class="op">=</span> <span class="st">"baixo_peso"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Saída esperada:</strong></p>
+<pre><code>{ renda, escolaridade }</code></pre>
+<p>Se a saída mostrar várias linhas, cada uma é um conjunto <strong>suficiente</strong> alternativo. Se mostrar <code><a href="https://rdrr.io/r/base/Paren.html">{ }</a></code>, o DAG indica que não há confundimento a controlar.</p>
+</section></section><section id="do-dag-ao-modelo" class="level2" data-number="4.10"><h2 data-number="4.10" class="anchored" data-anchor-id="do-dag-ao-modelo">
+<span class="header-section-number">4.10</span> Do DAG ao modelo</h2>
+<p>Com o conjunto de ajuste definido, o modelo é direto:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">bruto</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span>,</span>
+<span>             data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ajustado</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span> <span class="op">+</span> <span class="va">renda_sm</span> <span class="op">+</span> <span class="va">escolaridade</span>,</span>
+<span>                data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">tidy</span><span class="op">(</span><span class="va">bruto</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">==</span> <span class="st">"prenatal_inadequadoSim"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">term</span>, <span class="va">estimate</span>, <span class="va">conf.low</span>, <span class="va">conf.high</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  term                   estimate conf.low conf.high
+  &lt;chr&gt;                     &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1 prenatal_inadequadoSim     3.26     1.66      7.17</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">tidy</span><span class="op">(</span><span class="va">ajustado</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">==</span> <span class="st">"prenatal_inadequadoSim"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">term</span>, <span class="va">estimate</span>, <span class="va">conf.low</span>, <span class="va">conf.high</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  term                   estimate conf.low conf.high
+  &lt;chr&gt;                     &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1 prenatal_inadequadoSim     1.83    0.875      4.23</code></pre>
+</div>
+</div>
+<p>O OR cai de <strong>3,26</strong> (IC95% 1,66–7,17) para <strong>1,83</strong> (IC95% 0,88–4,23). Parte da associação bruta vinha de renda e escolaridade, que afetam tanto o pré-natal quanto o peso. Depois do ajuste, o intervalo de confiança inclui o valor nulo: a evidência fica <strong>inconclusiva</strong> nesta amostra.</p>
+<div class="pergunta">
+<p>O resultado não “desapareceu”: ele ficou <strong>honesto</strong>. O efeito bruto estava inflado por confundimento, e o DAG foi o instrumento que permitiu perceber isso antes de interpretar o modelo.</p>
+</div>
+</section><section id="limitações-o-que-o-dag-não-faz" class="level2" data-number="4.11"><h2 data-number="4.11" class="anchored" data-anchor-id="limitações-o-que-o-dag-não-faz">
+<span class="header-section-number">4.11</span> Limitações: o que o DAG não faz</h2>
+<ul>
+<li>
+<strong>Não estima efeitos.</strong> Organiza suposições; a estimativa vem do modelo.</li>
+<li>
+<strong>Não substitui conhecimento do tema.</strong> Um DAG errado leva a um ajuste errado.</li>
+<li>
+<strong>Não resolve confundimento não medido.</strong> Variáveis ausentes da base não podem ser ajustadas — no máximo, discutidas.</li>
+<li>
+<strong>Não corrige desenho inadequado</strong>, erro de medida ou viés de seleção.</li>
+<li>
+<strong>Não é uma prova.</strong> É um registro explícito das suas hipóteses, aberto à crítica.</li>
+</ul></section><section id="ligação-com-a-dissertação" class="level2" data-number="4.12"><h2 data-number="4.12" class="anchored" data-anchor-id="ligação-com-a-dissertação">
+<span class="header-section-number">4.12</span> Ligação com a dissertação</h2>
+<p>O DAG deve aparecer na seção de <strong>métodos</strong>, com uma figura e um parágrafo explicando as escolhas. Um modelo de redação:</p>
+<blockquote class="blockquote">
+<p>As variáveis de ajuste foram definidas a partir de um modelo causal representado por um DAG (Figura X), construído com base na literatura sobre determinantes do baixo peso ao nascer. Renda e escolaridade foram identificadas como confundidores da associação entre pré-natal inadequado e baixo peso, compondo o conjunto mínimo de ajuste. Prematuridade foi tratada como mediador e, portanto, não incluída no modelo principal, de modo a estimar o efeito total.</p>
+</blockquote>
+</section><section id="exercícios" class="level2" data-number="4.13"><h2 data-number="4.13" class="anchored" data-anchor-id="exercícios">
+<span class="header-section-number">4.13</span> Exercícios</h2>
+<ol type="1">
+<li>Classifique como confundidor, mediador ou colisor: (a) renda entre tabagismo e baixo peso; (b) prematuridade entre pré-natal e baixo peso; (c) internação entre idade gestacional e baixo peso.</li>
+<li>Desenhe um DAG para “a poluição do ar aumenta a internação por asma?” considerando renda, tabagismo passivo e idade da criança.</li>
+<li>Escreva esse DAG no R e rode <code><a href="https://rdrr.io/pkg/dagitty/man/adjustmentSets.html">adjustmentSets()</a></code>.</li>
+<li>Ajuste dois modelos (bruto e ajustado) para o tabagismo e compare os coeficientes.</li>
+<li>Escreva o parágrafo de métodos do seu estudo com base no DAG que você desenhou.</li>
+</ol>
+<section id="resumo-do-capítulo" class="level3 resumo-capitulo" data-number="4.13.1"><h3 data-number="4.13.1" class="anchored" data-anchor-id="resumo-do-capítulo">
+<span class="header-section-number">4.13.1</span> Resumo do capítulo</h3>
+<ul>
+<li>Em Epidemiologia, o DAG é a representação gráfica do modelo conceitual e teórico dos possíveis determinantes de um desfecho no processo saúde-doença.</li>
+<li>Um DAG é um diagrama das suposições causais: nós são variáveis, setas são influências diretas.</li>
+<li>Confundidor: ajustar. Mediador: não ajustar (efeito total). Colisor: não ajustar.</li>
+<li>O critério de porta dos fundos define o conjunto mínimo de ajuste.</li>
+<li>
+<code>dagitty</code> escreve, desenha e calcula conjuntos de ajuste; <code>ggdag</code> produz a figura.</li>
+<li>O DAG vem antes do modelo: ele decide as variáveis; o modelo estima os efeitos.</li>
+</ul></section></section><section id="para-saber-mais" class="level2" data-number="4.14"><h2 data-number="4.14" class="anchored" data-anchor-id="para-saber-mais">
+<span class="header-section-number">4.14</span> Para saber mais</h2>
+<ul>
+<li>Rothman, K. J. (1976). Causes. <em>American Journal of Epidemiology</em>, 104(6), 587–592.</li>
+<li>Krieger, N. (2011). <em>Epidemiology and the People’s Health</em>. Oxford University Press. Capítulo 2.</li>
+<li>Greenland, S.; Pearl, J.; Robins, J. M. (1999). Causal diagrams for epidemiologic research. <em>Epidemiology</em>, 10(1), 37–48.</li>
+<li>Textor, J.; van der Zander, B.; Gilthorpe, M. S.; Liskiewicz, M.; Ellison, G. T. (2016). Robust causal inference using directed acyclic graphs: the R package ‘dagitty’. <em>International Journal of Epidemiology</em>, 45(6), 1887–1894.</li>
+<li>Barrett, M. (2021). <em>ggdag: Analyze and Create Elegant Directed Acyclic Graphs</em>. Documentação do pacote.</li>
+<li>Hernán, M. A.; Robins, J. M. (2020). <em>Causal Inference: What If</em>. Chapman &amp; Hall/CRC.</li>
+</ul>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./03_regressao_linear_simples.html" class="pagination-link" aria-label="Regressão linear simples">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regressão linear simples</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./05_regressao_linear_multipla.html" class="pagination-link" aria-label="Regressão linear múltipla">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regressão linear múltipla</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/wtassinari/edit/main/04_dags.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Material didático — uso interno</p>
+</div>
+  </div>
+</footer>
+
+
+</body></html>

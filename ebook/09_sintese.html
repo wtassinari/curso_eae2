@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>9&nbsp; Da análise à dissertação – Estatística Aplicada à Epidemiologia II</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./08_regressao_logistica_multipla.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a8a6ca4c8ce1454daca6d4a47298b5b0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+</head>
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./09_sintese.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Estatística Aplicada à Epidemiologia II</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/wtassinari" title="Código fonte" class="quarto-navigation-tool px-1" aria-label="Código fonte"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_apresentacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Apresentação da disciplina</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_correlacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_regressao_linear_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regressão linear simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">DAGs: o modelo conceitual dos determinantes do desfecho</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_regressao_linear_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regressão linear múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_maxima_verossimilhanca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Como o R estima os modelos: máxima verossimilhança</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_regressao_logistica_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_regressao_logistica_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_sintese.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span></span></a>
+  </div>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Índice</h2>
+   
+  <ul>
+<li><a href="#qual-problema-queremos-resolver" id="toc-qual-problema-queremos-resolver" class="nav-link active" data-scroll-target="#qual-problema-queremos-resolver"><span class="header-section-number">9.1</span> Qual problema queremos resolver?</a></li>
+  <li><a href="#roteiro-em-sete-passos" id="toc-roteiro-em-sete-passos" class="nav-link" data-scroll-target="#roteiro-em-sete-passos"><span class="header-section-number">9.2</span> Roteiro em sete passos</a></li>
+  <li><a href="#escolhendo-o-m%C3%A9todo-a-tabela-de-decis%C3%A3o" id="toc-escolhendo-o-método-a-tabela-de-decisão" class="nav-link" data-scroll-target="#escolhendo-o-m%C3%A9todo-a-tabela-de-decis%C3%A3o"><span class="header-section-number">9.3</span> Escolhendo o método: a tabela de decisão</a></li>
+  <li><a href="#a-tabela-de-resultados" id="toc-a-tabela-de-resultados" class="nav-link" data-scroll-target="#a-tabela-de-resultados"><span class="header-section-number">9.4</span> A tabela de resultados</a></li>
+  <li><a href="#signific%C3%A2ncia-estat%C3%ADstica-n%C3%A3o-%C3%A9-relev%C3%A2ncia-epidemiol%C3%B3gica" id="toc-significância-estatística-não-é-relevância-epidemiológica" class="nav-link" data-scroll-target="#signific%C3%A2ncia-estat%C3%ADstica-n%C3%A3o-%C3%A9-relev%C3%A2ncia-epidemiol%C3%B3gica"><span class="header-section-number">9.5</span> Significância estatística não é relevância epidemiológica</a></li>
+  <li><a href="#o-par%C3%A1grafo-modelo-de-resultados" id="toc-o-parágrafo-modelo-de-resultados" class="nav-link" data-scroll-target="#o-par%C3%A1grafo-modelo-de-resultados"><span class="header-section-number">9.6</span> O parágrafo-modelo de resultados</a></li>
+  <li><a href="#a-se%C3%A7%C3%A3o-de-m%C3%A9todos" id="toc-a-seção-de-métodos" class="nav-link" data-scroll-target="#a-se%C3%A7%C3%A3o-de-m%C3%A9todos"><span class="header-section-number">9.7</span> A seção de métodos</a></li>
+  <li><a href="#cinco-erros-que-aparecem-em-quase-toda-banca" id="toc-cinco-erros-que-aparecem-em-quase-toda-banca" class="nav-link" data-scroll-target="#cinco-erros-que-aparecem-em-quase-toda-banca"><span class="header-section-number">9.8</span> Cinco erros que aparecem em quase toda banca</a></li>
+  <li><a href="#reprodutibilidade" id="toc-reprodutibilidade" class="nav-link" data-scroll-target="#reprodutibilidade"><span class="header-section-number">9.9</span> Reprodutibilidade</a></li>
+  <li><a href="#checklist-antes-de-fechar-o-cap%C3%ADtulo" id="toc-checklist-antes-de-fechar-o-capítulo" class="nav-link" data-scroll-target="#checklist-antes-de-fechar-o-cap%C3%ADtulo"><span class="header-section-number">9.10</span> Checklist antes de fechar o capítulo</a></li>
+  <li><a href="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o" id="toc-ligação-com-a-dissertação" class="nav-link" data-scroll-target="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o"><span class="header-section-number">9.11</span> Ligação com a dissertação</a></li>
+  <li>
+<a href="#exerc%C3%ADcios" id="toc-exercícios" class="nav-link" data-scroll-target="#exerc%C3%ADcios"><span class="header-section-number">9.12</span> Exercícios</a>
+  <ul class="collapse">
+<li><a href="#resumo-do-cap%C3%ADtulo" id="toc-resumo-do-capítulo" class="nav-link" data-scroll-target="#resumo-do-cap%C3%ADtulo"><span class="header-section-number">9.12.1</span> Resumo do capítulo</a></li>
+  </ul>
+</li>
+  <li><a href="#para-saber-mais" id="toc-para-saber-mais" class="nav-link" data-scroll-target="#para-saber-mais"><span class="header-section-number">9.13</span> Para saber mais</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/wtassinari/edit/main/09_sintese.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title">
+<span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span>
+</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="qual-problema-queremos-resolver" class="level2" data-number="9.1"><h2 data-number="9.1" class="anchored" data-anchor-id="qual-problema-queremos-resolver">
+<span class="header-section-number">9.1</span> Qual problema queremos resolver?</h2>
+<p>Até aqui, cada capítulo tratou de uma técnica. Mas uma dissertação não é uma sequência de técnicas: é um <strong>argumento</strong> que vai da pergunta à resposta, com decisões justificadas em cada passo. O problema mais frequente na banca não é estatístico — é de <strong>coerência</strong>: o desfecho do modelo não é o do objetivo, o conjunto de ajuste não tem justificativa, o resultado é apresentado sem interpretação ou a tabela não permite ao leitor julgar a evidência.</p>
+<div class="pergunta">
+<p><strong>Pergunta central deste capítulo:</strong> como transformar a saída do R em um capítulo de resultados que outra pessoa consiga auditar, replicar e avaliar criticamente?</p>
+</div>
+<p>A boa notícia é que existe um roteiro. Ele não elimina o julgamento do pesquisador, mas garante que nenhuma etapa essencial seja esquecida.</p>
+</section><section id="roteiro-em-sete-passos" class="level2" data-number="9.2"><h2 data-number="9.2" class="anchored" data-anchor-id="roteiro-em-sete-passos">
+<span class="header-section-number">9.2</span> Roteiro em sete passos</h2>
+<p><strong>Passo 1 — Fixar a pergunta.</strong> Uma frase, com desfecho, exposição, população e tempo. Se a frase não couber em duas linhas, a pergunta ainda não está pronta.</p>
+<p><strong>Passo 2 — Identificar o tipo do desfecho.</strong> É ele que escolhe o modelo: contínuo pede regressão linear; binário pede regressão logística.</p>
+<p><strong>Passo 3 — Desenhar o modelo conceitual.</strong> O DAG dos determinantes (Capítulo 4), com cada seta justificada pela literatura.</p>
+<p><strong>Passo 4 — Definir o conjunto de ajuste.</strong> O critério de porta dos fundos decide quais variáveis entram; confundidores ajustam-se, mediadores não, colisores jamais.</p>
+<p><strong>Passo 5 — Ajustar bruto e ajustado.</strong> Sempre os dois. O contraste entre eles é o que mostra o efeito do confundimento.</p>
+<p><strong>Passo 6 — Verificar o modelo.</strong> Pressupostos, colinearidade, influência de observações extremas, eventos por variável (nos modelos logísticos).</p>
+<p><strong>Passo 7 — Relatar.</strong> Tabela, texto e figura que permitam ao leitor reconstruir o raciocínio.</p>
+</section><section id="escolhendo-o-método-a-tabela-de-decisão" class="level2" data-number="9.3"><h2 data-number="9.3" class="anchored" data-anchor-id="escolhendo-o-método-a-tabela-de-decisão">
+<span class="header-section-number">9.3</span> Escolhendo o método: a tabela de decisão</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Desfecho</th>
+<th style="text-align: left;">Pergunta típica</th>
+<th style="text-align: left;">Modelo</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Contínuo</td>
+<td style="text-align: left;">quanto o peso varia com a idade gestacional?</td>
+<td style="text-align: left;">regressão linear</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Binário</td>
+<td style="text-align: left;">o pré-natal inadequado aumenta a chance de baixo peso?</td>
+<td style="text-align: left;">regressão logística</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Contínuo, com confundidores</td>
+<td style="text-align: left;">o tabagismo reduz o peso, controlando renda?</td>
+<td style="text-align: left;">regressão linear múltipla</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Binário, com confundidores</td>
+<td style="text-align: left;">o efeito persiste após ajuste?</td>
+<td style="text-align: left;">regressão logística múltipla</td>
+</tr>
+</tbody>
+</table>
+<p>A regra é simples e vale a pena memorizar: <strong>o tipo do desfecho escolhe a família do modelo; o número de exposições e confundidores decide se ele é simples ou múltiplo.</strong></p>
+</section><section id="a-tabela-de-resultados" class="level2" data-number="9.4"><h2 data-number="9.4" class="anchored" data-anchor-id="a-tabela-de-resultados">
+<span class="header-section-number">9.4</span> A tabela de resultados</h2>
+<p>Uma tabela de resultados bem construída é a peça central do capítulo. Ela deve conter, para cada modelo: o número de observações, os coeficientes (ou OR), os intervalos de confiança e as medidas de ajuste. Nunca apenas o p-valor.</p>
+<div class="cell" data-tbl-cap="Associação entre pré-natal inadequado e baixo peso ao nascer.">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Associação entre pré-natal inadequado e baixo peso ao nascer.</caption>
+<thead><tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: center;">OR</th>
+<th style="text-align: center;">IC95%</th>
+<th style="text-align: center;">p</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bruto</td>
+<td style="text-align: center;">3.26</td>
+<td style="text-align: center;">1.66 – 7.17</td>
+<td style="text-align: center;">0,001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ajustado por renda e escolaridade</td>
+<td style="text-align: center;">1.83</td>
+<td style="text-align: center;">0.88 – 4.23</td>
+<td style="text-align: center;">0,13</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>A leitura da tabela, em ordem: o OR bruto é 3,26 (IC95% 1,66–7,17), indicando que o pré-natal inadequado se associa a mais que o triplo da chance de baixo peso. Após o ajuste por renda e escolaridade, o OR cai para 1,83 (IC95% 0,88–4,23) e o intervalo passa a incluir o valor nulo. A conclusão honesta é que <strong>parte substancial da associação bruta era confundimento socioeconômico</strong>, e que a amostra não permite afirmar um efeito independente.</p>
+</section><section id="significância-estatística-não-é-relevância-epidemiológica" class="level2" data-number="9.5"><h2 data-number="9.5" class="anchored" data-anchor-id="significância-estatística-não-é-relevância-epidemiológica">
+<span class="header-section-number">9.5</span> Significância estatística não é relevância epidemiológica</h2>
+<p>Um erro recorrente é confundir “p &lt; 0,05” com “importante para a saúde pública”. As duas coisas medem dimensões diferentes:</p>
+<ul>
+<li>O <strong>p-valor</strong> informa quão compatível o resultado é com a hipótese de ausência de efeito; depende do tamanho da amostra.</li>
+<li>A <strong>magnitude</strong> (o coeficiente ou o OR) informa o quanto o efeito pesa na prática.</li>
+<li>O <strong>intervalo de confiança</strong> combina as duas informações e é, por isso, mais útil que o p-valor isolado.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Exemplo de magnitude pequena com p-valor muito pequeno</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">renda_sm</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidy</span><span class="op">(</span>conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">==</span> <span class="st">"renda_sm"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">estimate</span>, <span class="va">conf.low</span>, <span class="va">conf.high</span>, <span class="va">p.value</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  estimate conf.low conf.high  p.value
+     &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1     48.6     35.0      62.2 5.09e-12</code></pre>
+</div>
+</div>
+<p>Cada salário mínimo adicional de renda familiar está associado a cerca de 51 g a mais de peso ao nascer. Com 900 observações, o p-valor é muito pequeno — mas o efeito é clinicamente modesto: são precisos quase 20 salários mínimos de diferença para alterar 1 kg. O contrário também acontece: em amostras pequenas, efeitos importantes podem não alcançar significância, e isso não é prova de ausência de efeito.</p>
+</section><section id="o-parágrafo-modelo-de-resultados" class="level2" data-number="9.6"><h2 data-number="9.6" class="anchored" data-anchor-id="o-parágrafo-modelo-de-resultados">
+<span class="header-section-number">9.6</span> O parágrafo-modelo de resultados</h2>
+<p>Um bom parágrafo responde, nesta ordem: o que foi estimado, em quem, com qual magnitude, com qual precisão e o que isso significa.</p>
+<blockquote class="blockquote">
+<p>Foram analisados 900 nascimentos, dos quais 59 (6,6%) evoluíram com baixo peso. O pré-natal inadequado esteve presente em 64,4% da coorte. Na análise bruta, o pré-natal inadequado associou-se a maior chance de baixo peso (OR 3,26; IC95% 1,66–7,17). Após ajuste por renda familiar e escolaridade materna, a associação perdeu precisão (OR 1,83; IC95% 0,88–4,23), sugerindo que parte do efeito bruto se deve a condições socioeconômicas compartilhadas. O modelo ajustado apresentou AIC de 419,0, inferior ao do modelo bruto (426,7).</p>
+</blockquote>
+</section><section id="a-seção-de-métodos" class="level2" data-number="9.7"><h2 data-number="9.7" class="anchored" data-anchor-id="a-seção-de-métodos">
+<span class="header-section-number">9.7</span> A seção de métodos</h2>
+<p>A seção de métodos precisa permitir que outro pesquisador repita a análise. Ela contém, no mínimo:</p>
+<ul>
+<li>o desenho do estudo e a população;</li>
+<li>a definição operacional de cada variável (pontos de corte incluídos);</li>
+<li>o modelo conceitual (DAG) e o conjunto de ajuste, com justificativa;</li>
+<li>o modelo estatístico utilizado e o nível de significância adotado;</li>
+<li>o software e a versão, com os pacotes principais;</li>
+<li>como foram tratados dados ausentes e valores extremos.</li>
+</ul></section><section id="cinco-erros-que-aparecem-em-quase-toda-banca" class="level2" data-number="9.8"><h2 data-number="9.8" class="anchored" data-anchor-id="cinco-erros-que-aparecem-em-quase-toda-banca">
+<span class="header-section-number">9.8</span> Cinco erros que aparecem em quase toda banca</h2>
+<p><strong>1. O modelo não responde à pergunta do objetivo.</strong> O objetivo fala de óbito neonatal, o modelo analisa peso ao nascer. Coerência entre objetivo, desfecho e modelo é o primeiro item que a banca confere.</p>
+<p><strong>2. Ajustar por tudo.</strong> Incluir todas as variáveis disponíveis pode bloquear o efeito de interesse (ao ajustar por mediadores) ou criar associação espúria (ao ajustar por colisores).</p>
+<p><strong>3. Confundir OR com risco relativo.</strong> O OR superestima o risco relativo quando o desfecho é frequente. Com 6,6% de baixo peso, a diferença é pequena, mas precisa ser discutida.</p>
+<p><strong>4. Reportar só o p-valor.</strong> Sem a magnitude e o intervalo de confiança, o leitor não consegue avaliar relevância.</p>
+<p><strong>5. Ignorar o número de eventos.</strong> Com 59 casos de baixo peso, o modelo comporta no máximo cerca de cinco variáveis explicativas. Modelos com dez variáveis produzem estimativas instáveis, ainda que o software não reclame.</p>
+</section><section id="reprodutibilidade" class="level2" data-number="9.9"><h2 data-number="9.9" class="anchored" data-anchor-id="reprodutibilidade">
+<span class="header-section-number">9.9</span> Reprodutibilidade</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Estrutura mínima de um projeto de análise reprodutível</span></span>
+<span><span class="co"># projeto/</span></span>
+<span><span class="co">#   01_dados_brutos.csv        nunca editado à mão</span></span>
+<span><span class="co">#   02_limpeza.R               gera a base analítica</span></span>
+<span><span class="co">#   03_analise.R               gera tabelas e figuras</span></span>
+<span><span class="co">#   04_relatorio.qmd           texto + resultados, um único documento</span></span>
+<span><span class="co">#   renv.lock                  versões dos pacotes</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Três práticas resolvem a maior parte dos problemas: <strong>um único documento</strong> que gera texto e números (Quarto ou R Markdown), <strong>controle de versão</strong> dos scripts (Git) e <strong>registro das versões</strong> dos pacotes (<code>renv</code> ou <code><a href="https://rdrr.io/r/utils/sessionInfo.html">sessionInfo()</a></code>).</p>
+</section><section id="checklist-antes-de-fechar-o-capítulo" class="level2" data-number="9.10"><h2 data-number="9.10" class="anchored" data-anchor-id="checklist-antes-de-fechar-o-capítulo">
+<span class="header-section-number">9.10</span> Checklist antes de fechar o capítulo</h2>
+<ul>
+<li>A pergunta de pesquisa está explícita e é a mesma do objetivo?</li>
+<li>O desfecho do modelo é o desfecho do objetivo?</li>
+<li>O conjunto de ajuste tem justificativa conceitual, não apenas estatística?</li>
+<li>Os resultados brutos e ajustados são apresentados lado a lado?</li>
+<li>Cada estimativa vem com intervalo de confiança?</li>
+<li>O número de eventos e de variáveis foi informado?</li>
+<li>Os pressupostos foram verificados e discutidos?</li>
+<li>O texto interpreta os resultados em linguagem de saúde, não apenas em linguagem estatística?</li>
+<li>Outra pessoa conseguiria reproduzir a análise com o que está escrito?</li>
+</ul></section><section id="ligação-com-a-dissertação" class="level2" data-number="9.11"><h2 data-number="9.11" class="anchored" data-anchor-id="ligação-com-a-dissertação">
+<span class="header-section-number">9.11</span> Ligação com a dissertação</h2>
+<p>O capítulo de resultados de uma dissertação costuma ter entre oito e vinte páginas e três ou quatro tabelas. O que a banca avalia não é o volume, mas a <strong>transparência das decisões</strong>. Um modelo simples, bem justificado e bem relatado vale mais do que uma sequência de modelos sofisticados sem argumento. E lembre-se: um resultado nulo, bem conduzido e bem discutido, é uma contribuição científica legítima.</p>
+</section><section id="exercícios" class="level2" data-number="9.12"><h2 data-number="9.12" class="anchored" data-anchor-id="exercícios">
+<span class="header-section-number">9.12</span> Exercícios</h2>
+<ol type="1">
+<li>Para cada cenário, escolha o modelo e justifique em uma frase: (a) pressão arterial sistólica e idade; (b) óbito neonatal e pré-natal inadequado; (c) peso ao nascer e tabagismo, controlando renda; (d) baixo peso e escolaridade, controlando renda e idade materna.</li>
+<li>Interprete o OR ajustado de 1,83 (IC95% 0,88–4,23) para um leitor não estatístico.</li>
+<li>Quantos eventos de baixo peso existem na base? Quantas variáveis você incluiria no modelo final e por quê?</li>
+<li>Monte a tabela final do modelo logístico com <code><a href="https://generics.r-lib.org/reference/tidy.html">broom::tidy()</a></code> e <code><a href="https://rdrr.io/pkg/knitr/man/kable.html">knitr::kable()</a></code>.</li>
+<li>Escreva a seção de métodos (um parágrafo) para a análise do pré-natal inadequado.</li>
+<li>Faça o checklist desta página para o seu projeto e anote os itens que ainda faltam.</li>
+</ol>
+<section id="resumo-do-capítulo" class="level3 resumo-capitulo" data-number="9.12.1"><h3 data-number="9.12.1" class="anchored" data-anchor-id="resumo-do-capítulo">
+<span class="header-section-number">9.12.1</span> Resumo do capítulo</h3>
+<ul>
+<li>A análise vira capítulo de resultados por um roteiro de sete passos: pergunta, tipo de desfecho, DAG, conjunto de ajuste, bruto e ajustado, verificação e relato.</li>
+<li>O tipo do desfecho escolhe a família do modelo; o número de exposições e confundidores decide se ele é simples ou múltiplo.</li>
+<li>A tabela de resultados combina estimativa, intervalo de confiança e medidas de ajuste — nunca apenas o p-valor.</li>
+<li>Significância estatística e relevância epidemiológica são dimensões diferentes e precisam ser discutidas separadamente.</li>
+<li>Reprodutibilidade (documento único, controle de versão, registro de pacotes) é parte do método, não um detalhe técnico.</li>
+</ul></section></section><section id="para-saber-mais" class="level2" data-number="9.13"><h2 data-number="9.13" class="anchored" data-anchor-id="para-saber-mais">
+<span class="header-section-number">9.13</span> Para saber mais</h2>
+<ul>
+<li>Harrell, F. E. (2015). <em>Regression Modeling Strategies</em> (2ª ed.). Springer.</li>
+<li>Hosmer, D. W.; Lemeshow, S.; Sturdivant, R. X. (2013). <em>Applied Logistic Regression</em> (3ª ed.). Wiley.</li>
+<li>STROBE Initiative. Strengthening the Reporting of Observational Studies in Epidemiology. https://www.strobe-statement.org</li>
+<li>Hidalgo, B.; Goodman, M. (2013). Multivariate or multivariable regression? <em>American Journal of Public Health</em>, 103(1), 39–40.</li>
+</ul>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./08_regressao_logistica_multipla.html" class="pagination-link" aria-label="Regressão logística múltipla">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/wtassinari/edit/main/09_sintese.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Material didático — uso interno</p>
+</div>
+  </div>
+</footer>
+
+
+</body></html>

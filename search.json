@@ -1,5 +1,495 @@
 [
   {
+    "objectID": "old/index.html",
+    "href": "old/index.html",
+    "title": "Estatística Aplicada à Epidemiologia II",
+    "section": "",
+    "text": "Material de apoio às aulas da disciplina: conceitos explicados em linguagem acessível, exemplos com uma coorte de nascimentos simulada, código em R comentado passo a passo, lista de exercícios e gabarito com os comandos para cada módulo."
+  },
+  {
+    "objectID": "old/index.html#aprender-estatística-a-partir-de-problemas-de-saúde-pública",
+    "href": "old/index.html#aprender-estatística-a-partir-de-problemas-de-saúde-pública",
+    "title": "Estatística Aplicada à Epidemiologia II",
+    "section": "",
+    "text": "Material de apoio às aulas da disciplina: conceitos explicados em linguagem acessível, exemplos com uma coorte de nascimentos simulada, código em R comentado passo a passo, lista de exercícios e gabarito com os comandos para cada módulo."
+  },
+  {
+    "objectID": "old/index.html#módulos",
+    "href": "old/index.html#módulos",
+    "title": "Estatística Aplicada à Epidemiologia II",
+    "section": "Módulos",
+    "text": "Módulos\n\n\nMódulo 1\n\nApresentação da disciplina\nComo o curso funciona, a base de dados que vamos usar e o que é um modelo estatístico.\n\nSlides · Lista · Gabarito\n\n\n\n\nMódulo 2\n\nCorrelação entre variáveis\nDireção, força e limites do coeficiente de correlação — e por que ele não prova causalidade.\n\nSlides · Lista · Gabarito\n\n\n\n\nMódulo 3\n\nRegressão linear simples\nDa reta de mínimos quadrados à interpretação de coeficientes, intervalos de confiança e resíduos.\n\nSlides · Lista · Gabarito\n\n\n\n\nMódulo 4\n\nDAGs: o modelo conceitual dos determinantes\nComo representar as suposições causais do estudo e decidir, com dagitty, quais variáveis ajustar.\n\nSlides · Lista · Gabarito\n\n\n\n\nMódulo 5\n\nRegressão linear múltipla\nO que muda quando controlamos confundidores: coeficientes ajustados, colinearidade e interação.\n\nSlides · Lista · Gabarito\n\n\n\n\nMódulo 6\n\nComo o R estima os modelos\nMáxima verossimilhança em linguagem intuitiva: como o software escolhe os coeficientes que você vê na saída.\n\nSlides · Lista · Gabarito\n\n\n\n\nMódulo 7\n\nRegressão logística simples\nPor que o desfecho binário pede outro modelo, e como interpretar razões de chances (OR).\n\nSlides · Lista · Gabarito\n\n\n\n\nMódulo 8\n\nRegressão logística múltipla\nOR ajustados, avaliação do modelo (AUC, calibração) e apresentação dos resultados.\n\nSlides · Lista · Gabarito\n\n\n\n\nMódulo 9\n\nDa análise à dissertação\nO roteiro completo de uma análise, como reportar os resultados e os erros mais comuns.\n\nSlides · Lista · Gabarito"
+  },
+  {
+    "objectID": "old/index.html#como-usar-este-material",
+    "href": "old/index.html#como-usar-este-material",
+    "title": "Estatística Aplicada à Epidemiologia II",
+    "section": "Como usar este material",
+    "text": "Como usar este material\n\n\nDurante a aula\n\nAbra os slides do módulo do dia e acompanhe.\nUse as setas do teclado para navegar; F abre a tela cheia.\nO menu (canto inferior esquerdo) permite saltar para qualquer slide.\n\n\nNo estudo autônomo\n\nRefaça cada análise no Positron ou no RStudio, no seu ritmo.\nResolva a lista do módulo antes de abrir o gabarito.\nUse o gabarito para conferir o código e comparar a interpretação."
+  },
+  {
+    "objectID": "old/index.html#ebook-o-texto-completo-da-disciplina",
+    "href": "old/index.html#ebook-o-texto-completo-da-disciplina",
+    "title": "Estatística Aplicada à Epidemiologia II",
+    "section": "Ebook: o texto completo da disciplina",
+    "text": "Ebook: o texto completo da disciplina\nOs slides resumem o essencial de cada aula; o ebook é o material de leitura detalhada, com a exposição completa dos conceitos, a matemática explicada símbolo por símbolo, o código R comentado e a interpretação dos resultados. Cada capítulo do ebook corresponde a um módulo.\n\n\nLeitura\n\nAbrir o ebook completo\nNove capítulos, do primeiro modelo à redação do capítulo de resultados da dissertação.\n\nAbrir · Fonte do ebook"
+  },
+  {
+    "objectID": "old/index.html#estrutura-do-projeto",
+    "href": "old/index.html#estrutura-do-projeto",
+    "title": "Estatística Aplicada à Epidemiologia II",
+    "section": "Estrutura do projeto",
+    "text": "Estrutura do projeto\n\n\n\n\n\n\n\nPasta / arquivo\nConteúdo\n\n\n\n\n*.qmd\nSlides de cada módulo (Quarto / reveal.js)\n\n\nlistas/\nListas de exercícios de cada módulo (formato HTML/PDF)\n\n\ngabaritos/\nGabaritos comentados, com o código R executado e a interpretação\n\n\nR/00_simula_dados.R\nScript que gera a base de dados usada em todos os módulos\n\n\ndados/coorte_nascimentos.csv\nBase simulada (n = 900) da coorte de nascimentos\n\n\nR/\nScripts auxiliares e resumo dos resultados-chave\n\n\nimages/\nFiguras didáticas e marca institucional\n\n\nslides.scss\nTema visual dos slides\n\n\nebook/\nProjeto Quarto book com o texto completo (pasta ebook/_book guarda o HTML renderizado)"
+  },
+  {
+    "objectID": "old/index.html#como-reproduzir",
+    "href": "old/index.html#como-reproduzir",
+    "title": "Estatística Aplicada à Epidemiologia II",
+    "section": "Como reproduzir",
+    "text": "Como reproduzir\n# 1. Abrir a pasta do projeto no Positron ou no RStudio\n# 2. Gerar a base de dados (uma única vez)\nRscript R/00_simula_dados.R\n\n# 3. Renderizar todos os slides, listas e gabaritos\nquarto render\n\nPacotes utilizados: tidyverse, broom, corrplot, car, performance, dagitty e ggdag (estes dois últimos apenas no Módulo 4)."
+  },
+  {
+    "objectID": "old/index.html#referências-de-apoio",
+    "href": "old/index.html#referências-de-apoio",
+    "title": "Estatística Aplicada à Epidemiologia II",
+    "section": "Referências de apoio",
+    "text": "Referências de apoio\n\nHarrell, F. E. Regression Modeling Strategies. Springer.\nRothman, K. J.; Greenland, S.; Lash, T. L. Modern Epidemiology. Wolters Kluwer.\nHernán, M. A.; Robins, J. M. Causal Inference: What If. Chapman & Hall/CRC.\nLash, T. L. et al. Applying Quantitative Bias Analysis to Epidemiologic Data. Springer.\nHealy, K. Data Visualization: A Practical Introduction. Princeton University Press."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#qual-problema-queremos-investigar",
+    "href": "old/08_regressao_logistica_multipla.html#qual-problema-queremos-investigar",
+    "title": "Regressão logística múltipla",
+    "section": "Qual problema queremos investigar?",
+    "text": "Qual problema queremos investigar?\n\nO efeito do pré-natal inadequado sobre o baixo peso ao nascer permanece depois de considerar renda e escolaridade maternas?\n\n\nNo modelo simples, o pré-natal inadequado teve OR = 3,26 (IC95% 1,66–7,17).\nMas renda baixa se associa ao pré-natal inadequado e ao baixo peso.\nO modelo simples mistura o efeito do pré-natal com o da renda.\nQueremos a OR do pré-natal entre mulheres com mesma renda e escolaridade."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#o-que-acontece-ao-ajustar",
+    "href": "old/08_regressao_logistica_multipla.html#o-que-acontece-ao-ajustar",
+    "title": "Regressão logística múltipla",
+    "section": "O que acontece ao ajustar",
+    "text": "O que acontece ao ajustar\n\n\n\n\n\nModelo\nOR\nIC95% inf.\nIC95% sup.\n\n\n\n\nBruto\n3,26\n1,66\n7,17\n\n\nAjustado por renda\n1,86\n0,89\n4,31\n\n\nAjustado por renda e escolaridade\n1,83\n0,88\n4,23\n\n\n\n\n\n\nA OR cai de 3,26 para 1,83: cerca de 44% da associação bruta era confundimento.\nAjustando só pela renda já se chega a 1,86.\nNo modelo completo, o IC95% (0,88–4,23) passa a incluir o 1.\nConfundimento parcial: parte da associação bruta vinha da renda."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#ajustando-o-modelo-múltiplo-no-r",
+    "href": "old/08_regressao_logistica_multipla.html#ajustando-o-modelo-múltiplo-no-r",
+    "title": "Regressão logística múltipla",
+    "section": "Ajustando o modelo múltiplo no R",
+    "text": "Ajustando o modelo múltiplo no R\n\nmodelo_mult &lt;- glm(baixo_peso ~ prenatal_inadequado + renda_sm +\n                     escolaridade,\n                   data = dados, family = binomial)\n\nsummary(modelo_mult)$coefficients\n\n                         Estimate Std. Error    z value     Pr(&gt;|z|)\n(Intercept)            -2.3328077  0.4990267 -4.6747149 2.943623e-06\nprenatal_inadequadoSim  0.6023281  0.3980877  1.5130539 1.302660e-01\nrenda_sm               -0.3473542  0.1293403 -2.6855832 7.240334e-03\nescolaridadeMedio       0.2234905  0.3159709  0.7073135 4.793717e-01\nescolaridadeSuperior    0.2329530  0.5057898  0.4605727 6.451052e-01\n\n\n\nCada + acrescenta uma variável ao modelo.\nO primeiro termo continua sendo a exposição de interesse.\nescolaridade entra como duas dummies, com Fundamental como referência.\nO modelo é estimado por máxima verossimilhança, como no Módulo 6."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#lendo-os-or-ajustados",
+    "href": "old/08_regressao_logistica_multipla.html#lendo-os-or-ajustados",
+    "title": "Regressão logística múltipla",
+    "section": "Lendo os OR ajustados",
+    "text": "Lendo os OR ajustados\n\n\n\n\n\nVariável\nOR\nIC95%\nValor de p\n\n\n\n\nPré-natal inadequado\n1,83\n0,88–4,23\n0,130\n\n\nRenda (por salário mínimo)\n0,71\n0,54–0,90\n0,007\n\n\nEscolaridade média\n1,25\n0,67–2,32\n0,479\n\n\nEscolaridade superior\n1,26\n0,44–3,25\n0,645\n\n\n\n\n\n\nPré-natal inadequado: OR = 1,83 (0,88–4,23), p = 0,13.\nRenda: OR = 0,71 por salário mínimo (0,54–0,90), p = 0,007.\nEscolaridade média: 1,25 (0,67–2,32); superior: 1,26 (0,44–3,25).\nEscolaridade não se associa ao baixo peso depois de ajustar pela renda."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#comparando-bruto-e-ajustado",
+    "href": "old/08_regressao_logistica_multipla.html#comparando-bruto-e-ajustado",
+    "title": "Regressão logística múltipla",
+    "section": "Comparando bruto e ajustado",
+    "text": "Comparando bruto e ajustado\n\n\n\nggplot(floresta, aes(OR, variavel, colour = modelo)) +\n  geom_vline(xintercept = 1, linetype = \"dashed\",\n             colour = \"grey50\") +\n  geom_pointrange(aes(xmin = li, xmax = ls),\n                  position = position_dodge(0.5),\n                  size = 0.4) +\n  scale_x_log10() +\n  labs(x = \"OR (escala logarítmica)\", y = NULL,\n       colour = NULL) +\n  tema + theme(legend.position = \"top\")"
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#interação-o-efeito-muda-com-a-renda",
+    "href": "old/08_regressao_logistica_multipla.html#interação-o-efeito-muda-com-a-renda",
+    "title": "Regressão logística múltipla",
+    "section": "Interação: o efeito muda com a renda?",
+    "text": "Interação: o efeito muda com a renda?\n\nmodelo_int &lt;- glm(baixo_peso ~ prenatal_inadequado * renda_sm,\n                  data = dados, family = binomial)\n\ntidy(modelo_int, exponentiate = TRUE, conf.int = TRUE) |&gt;\n  filter(term != \"(Intercept)\") |&gt;\n  transmute(termo = term,\n            OR = round(estimate, 2),\n            LI = round(conf.low, 2),\n            LS = round(conf.high, 2),\n            p = round(p.value, 3)) |&gt;\n  knitr::kable(align = \"lrrrr\")\n\n\n\n\ntermo\nOR\nLI\nLS\np\n\n\n\n\nprenatal_inadequadoSim\n1.77\n0.43\n8.03\n0.443\n\n\nrenda_sm\n0.73\n0.49\n0.99\n0.079\n\n\nprenatal_inadequadoSim:renda_sm\n1.02\n0.67\n1.63\n0.938\n\n\n\n\n\n\n* inclui os dois efeitos principais e o produto entre eles.\nO termo de interação mede se a OR do pré-natal muda com a renda.\nResultado: OR = 1,02 (0,67–1,63), p = 0,94: nenhuma evidência de interação.\nSem interação, o modelo com efeitos principais é suficiente."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#quais-variáveis-colocar-no-modelo",
+    "href": "old/08_regressao_logistica_multipla.html#quais-variáveis-colocar-no-modelo",
+    "title": "Regressão logística múltipla",
+    "section": "Quais variáveis colocar no modelo?",
+    "text": "Quais variáveis colocar no modelo?\n\nn_eventos &lt;- sum(dados$baixo_peso == \"Sim\")\nc(eventos = n_eventos, maximo_10epv = n_eventos / 10,\n  epv_modelo = n_eventos / 4) |&gt;\n  round(1)\n\n     eventos maximo_10epv   epv_modelo \n        59.0          5.9         14.8 \n\n\n\nQuem decide o que entra é o DAG e o conhecimento do tema, não o p-valor.\nSeleção passo a passo (stepwise) distorce OR, IC e p-valor: evite.\nRegra prática: pelo menos 10 eventos por parâmetro (EPV).\nTemos 59 casos de baixo peso: cabem até 5 parâmetros.\nO modelo usa 4 (pré-natal, renda e duas dummies): EPV = 14,8."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#avaliando-o-ajuste-deviance-e-aic",
+    "href": "old/08_regressao_logistica_multipla.html#avaliando-o-ajuste-deviance-e-aic",
+    "title": "Regressão logística múltipla",
+    "section": "Avaliando o ajuste: deviance e AIC",
+    "text": "Avaliando o ajuste: deviance e AIC\n\nAIC(modelo_bruto, modelo_mult)\n\n             df      AIC\nmodelo_bruto  2 426.6849\nmodelo_mult   5 422.4740\n\nanova(modelo_bruto, modelo_mult, test = \"Chisq\")\n\nAnalysis of Deviance Table\n\nModel 1: baixo_peso ~ prenatal_inadequado\nModel 2: baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade\n  Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)  \n1       898     422.68                       \n2       895     412.47  3   10.211  0.01686 *\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\n\nA deviance mede o quanto falta para o modelo reproduzir os dados: menor é melhor.\nO AIC soma deviance e penalidade pelo número de parâmetros: menor é melhor.\nanova() compara modelos aninhados: aqui, 10,2 com 3 graus de liberdade.\np = 0,017: o modelo com renda e escolaridade ajusta melhor que o bruto."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#discriminação-a-auc",
+    "href": "old/08_regressao_logistica_multipla.html#discriminação-a-auc",
+    "title": "Regressão logística múltipla",
+    "section": "Discriminação: a AUC",
+    "text": "Discriminação: a AUC\n\nauc &lt;- function(prob, y) {\n  y &lt;- as.integer(y) - 1\n  r &lt;- rank(prob)\n  (sum(r[y == 1]) - sum(seq_len(sum(y)))) / (sum(y) * (length(y) - sum(y)))\n}\n\nc(simples = auc(predict(modelo_bruto, type = \"response\"), dados$baixo_peso),\n  multiplo = auc(predict(modelo_mult, type = \"response\"), dados$baixo_peso)) |&gt;\n  round(3)\n\n simples multiplo \n   0.609    0.666 \n\n\n\nA AUC é a chance de o modelo dar probabilidade maior a um caso do que a um não caso.\n0,5 é o acaso (moeda); 1,0 seria separação perfeita.\nPassamos de 0,61 para 0,67: ganho real, mas discriminação ainda modesta.\nDesfechos raros e multifatoriais costumam ter AUC baixa."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#a-curva-roc",
+    "href": "old/08_regressao_logistica_multipla.html#a-curva-roc",
+    "title": "Regressão logística múltipla",
+    "section": "A curva ROC",
+    "text": "A curva ROC\n\n\n\nCada ponto da curva é um ponto de corte diferente.\nA área sob a curva é a AUC.\nA figura é ilustrativa (AUC 0,76 de um exemplo): a nossa é 0,67.\nQuanto mais a curva sobe para o canto superior esquerdo, melhor.\nAUC mede discriminação, não calibração.\n\n\n\n\n\nCurva ROC ilustrativa: exemplo didático, não é o resultado da coorte."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#calibração-previsto-x-observado",
+    "href": "old/08_regressao_logistica_multipla.html#calibração-previsto-x-observado",
+    "title": "Regressão logística múltipla",
+    "section": "Calibração: previsto x observado",
+    "text": "Calibração: previsto x observado\n\n\n\nggplot(calib, aes(previsto, observado)) +\n  geom_abline(slope = 1, intercept = 0, linetype = \"dashed\",\n              colour = \"grey50\") +\n  geom_point(colour = \"#123E5A\", size = 3) +\n  geom_line(colour = \"#2C7A6B\") +\n  scale_x_continuous(labels = scales::percent) +\n  scale_y_continuous(labels = scales::percent) +\n  labs(x = \"Probabilidade prevista (decil)\",\n       y = \"Proporção observada\") +\n  tema\n\n\nCada ponto é um décimo da amostra, ordenado pela probabilidade prevista.\nPerto da linha tracejada: o modelo acerta o nível de risco.\nAqui os pontos acompanham a diagonal: calibração razoável."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#diagnóstico-e-problemas-comuns",
+    "href": "old/08_regressao_logistica_multipla.html#diagnóstico-e-problemas-comuns",
+    "title": "Regressão logística múltipla",
+    "section": "Diagnóstico e problemas comuns",
+    "text": "Diagnóstico e problemas comuns\n\nSeparação: um preditor separa casos e não casos; a OR tende ao infinito.\nCélulas vazias: nenhum evento em uma categoria; IC enorme e instável.\nInfluência: poucos pontos podem puxar a OR; olhe resíduos de Pearson e deviance.\nColinearidade: renda e consultas de pré-natal têm r = 0,64; efeitos ficam instáveis.\nOverfitting: muitos parâmetros para poucos eventos; o modelo decora a amostra.\n\n\n\n\n\n\n\nRotina de conferência\n\n\n\nConte os eventos. 2. Cheque células vazias. 3. Olhe AIC e AUC. 4. Verifique calibração. 5. Só então interprete."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#apresentando-os-resultados",
+    "href": "old/08_regressao_logistica_multipla.html#apresentando-os-resultados",
+    "title": "Regressão logística múltipla",
+    "section": "Apresentando os resultados",
+    "text": "Apresentando os resultados\n\n\n\nBaixo peso ao nascer: modelo logístico múltiplo (n = 900; 59 eventos).\n\n\nVariável\nOR\nIC95%\nValor de p\n\n\n\n\nPré-natal inadequado\n1,83\n0,88–4,23\n0,130\n\n\nRenda (por salário mínimo)\n0,71\n0,54–0,90\n0,007\n\n\nEscolaridade média\n1,25\n0,67–2,32\n0,479\n\n\nEscolaridade superior\n1,26\n0,44–3,25\n0,645\n\n\n\n\n\n\nUma tabela assim basta para o artigo: OR, IC95% e p.\nDiga sempre qual é a referência de cada variável categórica.\nInforme o n e o número de eventos.\nAjuste por variáveis definidas antes da análise (pelo DAG)."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#como-escrever-o-resultado",
+    "href": "old/08_regressao_logistica_multipla.html#como-escrever-o-resultado",
+    "title": "Regressão logística múltipla",
+    "section": "Como escrever o resultado",
+    "text": "Como escrever o resultado\n\nApós ajuste por renda e escolaridade, a associação entre pré-natal inadequado e baixo peso ao nascer perdeu magnitude: a OR caiu de 3,26 (IC95% 1,66–7,17) para 1,83 (IC95% 0,88–4,23; p = 0,13). Cada salário mínimo adicional associou-se a menor chance de baixo peso (OR = 0,71; IC95% 0,54–0,90; p = 0,007), enquanto a escolaridade não manteve associação (p = 0,48 e p = 0,65). Os achados sugerem que parte da associação bruta é explicada pela renda; com 59 casos, a precisão é limitada.\n\n\nComece pelo modelo, diga o que foi ajustado.\nCompare bruto e ajustado: a queda é a mensagem.\nReporte OR, IC95% e p de cada termo relevante."
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#exercícios",
+    "href": "old/08_regressao_logistica_multipla.html#exercícios",
+    "title": "Regressão logística múltipla",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nAjuste baixo_peso ~ prenatal_inadequado + tabagismo. A OR do pré-natal muda muito?\nTroque escolaridade por consultas_prenatal no modelo. O que acontece com a OR da renda?\nCompare o AIC do modelo sem escolaridade com o do modelo completo (422,5). Vale manter escolaridade?\nCalcule a AUC de um modelo só com renda_sm e compare com 0,67.\nRepita a análise para mortalidade_neonatal (22 eventos): quantos parâmetros a regra EPV permite?"
+  },
+  {
+    "objectID": "old/08_regressao_logistica_multipla.html#resumo-do-módulo",
+    "href": "old/08_regressao_logistica_multipla.html#resumo-do-módulo",
+    "title": "Regressão logística múltipla",
+    "section": "Resumo do módulo",
+    "text": "Resumo do módulo\n\nA regressão logística múltipla estima a OR de cada variável ajustada pelas demais.\nComparar bruto e ajustado mostra quanto da associação é confundimento.\nInteração se testa com *; sem evidência, ficam os efeitos principais.\nAIC, AUC e calibração avaliam o modelo; EPV evita o overfitting.\nVariáveis entram pelo DAG e pelo conhecimento do tema, não por p-valor.\n\n\nPróximo módulo (9): como levar essa análise da tela do R até a dissertação — tabelas, figuras e a redação dos resultados."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#qual-problema-queremos-resolver",
+    "href": "old/06_maxima_verossimilhanca.html#qual-problema-queremos-resolver",
+    "title": "Como o R estima os modelos",
+    "section": "Qual problema queremos resolver?",
+    "text": "Qual problema queremos resolver?\n\nQuando você escreve lm() ou glm() no R e aperta “Run”, o computador devolve números. De onde vêm esses números? Como o software decide que aquela reta (ou aquela curva) é a melhor?\n\nAté aqui vimos como interpretar as estimativas. Falta entender como elas são obtidas:\n\nNa regressão linear, o R minimiza a soma dos resíduos ao quadrado (vimos no Módulo 3).\nNa regressão logística, essa conta não funciona — e o R usa outra lógica: a máxima verossimilhança.\nEntender essa lógica explica saídas que parecem misteriosas: deviance, AIC, “converged”, “Waiting for profiling to be done…”."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#a-ideia-central-qual-modelo-torna-os-dados-mais-plausíveis",
+    "href": "old/06_maxima_verossimilhanca.html#a-ideia-central-qual-modelo-torna-os-dados-mais-plausíveis",
+    "title": "Como o R estima os modelos",
+    "section": "A ideia central: qual modelo torna os dados mais plausíveis?",
+    "text": "A ideia central: qual modelo torna os dados mais plausíveis?\nVerossimilhança (likelihood) é a plausibilidade dos dados observados sob um determinado valor de parâmetro.\n\nOs dados são fixos: são os que você coletou.\nO parâmetro é que varia: testamos vários valores e perguntamos “qual deles tornaria o que observei mais provável?”.\nA estimativa de máxima verossimilhança é o valor do parâmetro que torna os dados observados mais plausíveis.\n\n\nAnalogia: você ouve 7 caras em 10 lançamentos de uma moeda. Qual é a “força” mais plausível da moeda: 50%, 70%, 90%? A verossimilhança responde isso com uma conta — não com intuição."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#um-exemplo-concreto-a-moeda",
+    "href": "old/06_maxima_verossimilhanca.html#um-exemplo-concreto-a-moeda",
+    "title": "Como o R estima os modelos",
+    "section": "Um exemplo concreto: a moeda",
+    "text": "Um exemplo concreto: a moeda\n\n# 10 lançamentos, 7 caras: qual proporção p é mais plausível?\ncaras &lt;- 7\nlancamentos &lt;- 10\n\np &lt;- seq(0.01, 0.99, by = 0.01)\nverossimilhanca &lt;- dbinom(caras, size = lancamentos, prob = p)\n\ntibble(p, verossimilhanca) |&gt;\n  ggplot(aes(x = p, y = verossimilhanca)) +\n  geom_line(colour = \"#123E5A\", linewidth = 1.4) +\n  geom_vline(xintercept = caras / lancamentos, linetype = \"dashed\",\n             colour = \"#B4553F\") +\n  labs(x = \"Proporção de caras (p)\", y = \"Verossimilhança\") +\n  tema"
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#lendo-a-curva-de-verossimilhança",
+    "href": "old/06_maxima_verossimilhanca.html#lendo-a-curva-de-verossimilhança",
+    "title": "Como o R estima os modelos",
+    "section": "Lendo a curva de verossimilhança",
+    "text": "Lendo a curva de verossimilhança\n\nCada ponto da curva responde: “se a moeda tivesse esta proporção p, quão provável seria observar 7 caras em 10 lançamentos?”.\nO ponto mais alto é a estimativa de máxima verossimilhança: aqui, p = 0,7 — exatamente 7/10.\nA largura da curva indica precisão: curva estreita = estimativa precisa; curva larga = estimativa incerta.\n\n\nEsse é o mesmo raciocínio que o R aplica na regressão: em vez de testar uma proporção, ele testa combinações de coeficientes (β₀, β₁, β₂…) e procura a combinação que torna os dados observados mais prováveis."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#verossimilhança-não-é-probabilidade",
+    "href": "old/06_maxima_verossimilhanca.html#verossimilhança-não-é-probabilidade",
+    "title": "Como o R estima os modelos",
+    "section": "Verossimilhança não é probabilidade",
+    "text": "Verossimilhança não é probabilidade\n\n\n\n\n\n\n\n\n\nProbabilidade\nVerossimilhança\n\n\n\n\nO que varia\nO resultado (dados)\nO parâmetro\n\n\nPergunta\n“Se p = 0,7, qual a chance de 7 caras?”\n“Com 7 caras, qual p é mais plausível?”\n\n\nSoma/integral\nSoma 1 sobre todos os resultados\nNão precisa somar 1\n\n\n\n\nÉ por isso que dizemos “plausibilidade” e não “probabilidade do parâmetro”. A verossimilhança não é uma distribuição de probabilidade dos coeficientes."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#por-que-usar-o-logaritmo",
+    "href": "old/06_maxima_verossimilhanca.html#por-que-usar-o-logaritmo",
+    "title": "Como o R estima os modelos",
+    "section": "Por que usar o logaritmo?",
+    "text": "Por que usar o logaritmo?\nA verossimilhança de várias observações independentes é um produto de probabilidades — números pequenos que se tornam minúsculos (0,7 × 0,3 × … chega rápido a 10⁻²⁰).\n\nO logaritmo transforma produtos em somas: mais estável para o computador.\nO valor que maximiza a verossimilhança também maximiza a log-verossimilhança (o log é uma função crescente).\nPor isso o R reporta logLik — e por isso existe a deviance (−2 × log-verossimilhança).\n\n\n\n\n\n\n\nRegra de bolso\n\n\nQuanto maior a log-verossimilhança, melhor o modelo. Quanto menor a deviance, melhor o modelo. As duas medem a mesma coisa com sinais trocados. :::\n\nComo o computador encontra o máximo\nNa maioria dos modelos não existe fórmula fechada para o ponto mais alto da curva. O R usa algoritmos iterativos:\n\nChuta um valor inicial para os coeficientes.\nCalcula a verossimilhança e a direção em que ela cresce.\nDá um passo nessa direção e repete.\nPara quando o ganho é desprezível → “convergiu”.\n\n\nNa regressão logística, o método usado é o IRLS (iteratively reweighted least squares) ou Newton-Raphson. É por isso que, ao pedir intervalo de confiança, o R escreve “Waiting for profiling to be done…” — ele refaz o ajuste muitas vezes, variando um coeficiente de cada vez.\n\n\n\nMínimos quadrados é um caso de máxima verossimilhança\nNa regressão linear, se assumirmos que os resíduos seguem distribuição normal:\n\\[\n\\text{maximizar a verossimilhança} \\;\\equiv\\; \\text{minimizar} \\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2\n\\]\n\nOu seja: a reta de mínimos quadrados do Módulo 3 é a reta de máxima verossimilhança sob normalidade.\nIsso explica por que a normalidade dos resíduos aparece como pressuposto: ela é a hipótese que torna os dois critérios equivalentes.\nNo modelo logístico, o desfecho é 0/1 e a hipótese passa a ser binomial — e aí não há fórmula fechada.\n\n\n\nPor que a logística precisa de MV\n\n# Comparando as duas famílias de modelos com a nossa base\nmodelo_linear &lt;- lm(peso_nasc ~ idade_gest, data = dados)\nmodelo_logit  &lt;- glm(baixo_peso ~ prenatal_inadequado, data = dados,\n                     family = binomial)\n\n# A log-verossimilhança de cada um\nlogLik(modelo_linear)\n\n'log Lik.' -6668.506 (df=3)\n\nlogLik(modelo_logit)\n\n'log Lik.' -211.3424 (df=2)\n\n# A deviance do modelo logístico\ndeviance(modelo_logit)\n\n[1] 422.6849\n\n\n\nA log-verossimilhança não é comparável entre um modelo linear e um logístico (desfechos diferentes). Ela é comparável entre modelos aninhados do mesmo tipo — é isso que veremos a seguir.\n\n\n\nO que a verossimilhança permite comparar\nCom a log-verossimilhança, comparamos modelos que diferem por poucas variáveis:\n\n# Modelo 1: só a exposição\nm1 &lt;- glm(baixo_peso ~ prenatal_inadequado, data = dados, family = binomial)\n\n# Modelo 2: exposição + confundidores\nm2 &lt;- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,\n          data = dados, family = binomial)\n\n# Teste da razão de verossimilhanças (LRT)\nanova(m1, m2, test = \"LRT\")\n\nAnalysis of Deviance Table\n\nModel 1: baixo_peso ~ prenatal_inadequado\nModel 2: baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade\n  Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)  \n1       898     422.68                       \n2       895     412.47  3   10.211  0.01686 *\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n# Critério de informação de Akaike\nAIC(m1, m2)\n\n   df      AIC\nm1  2 426.6849\nm2  5 422.4740\n\n\n\nO LRT testa se o modelo maior explica significativamente mais que o menor. O AIC penaliza modelos com muitas variáveis: menor é melhor, mas só se compara AIC entre modelos ajustados aos mesmos dados.\n\n\n\nO que dá errado: convergência e separação\n\nNão convergiu: o algoritmo não achou o máximo (dados escassos, modelo complexo demais). A saída traz avisos.\nSeparação: quando uma variável prediz o desfecho perfeitamente, o coeficiente “explode” para ± infinito e o erro padrão fica enorme.\nCélulas vazias: combinações de categorias sem nenhum caso.\nMuitas variáveis, poucos eventos: verossimilhança otimista, modelo instável (a regra de 10 eventos por variável ajuda a evitar).\n\n\nNa prática: se o R mostrar fitted probabilities numerically 0 or 1 occurred ou erros-padrão gigantes, o problema não é o R — é o tamanho da amostra ou o modelo grande demais para os dados.\n\n\n\nResumindo o que você precisa saber\n\nO R escolhe os coeficientes que tornam os dados observados mais plausíveis — isso é máxima verossimilhança.\nA verossimilhança vira log-verossimilhança (mais estável) e deviance (−2 × log-verossimilhança).\nNa regressão linear, MV e mínimos quadrados dão o mesmo resultado sob normalidade.\nNa regressão logística, o R usa MV com algoritmo iterativo — não há fórmula fechada.\nA log-verossimilhança fundamenta o LRT, o AIC e a avaliação de modelos.\n\n\nPróximo módulo: com essa base, vamos ao modelo que você vai usar com desfechos binários — a regressão logística simples."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#como-o-computador-encontra-o-máximo",
+    "href": "old/06_maxima_verossimilhanca.html#como-o-computador-encontra-o-máximo",
+    "title": "Como o R estima os modelos",
+    "section": "Como o computador encontra o máximo",
+    "text": "Como o computador encontra o máximo\nNa maioria dos modelos não existe fórmula fechada para o ponto mais alto da curva. O R usa algoritmos iterativos:\n\nChuta um valor inicial para os coeficientes.\nCalcula a verossimilhança e a direção em que ela cresce.\nDá um passo nessa direção e repete.\nPara quando o ganho é desprezível → “convergiu”.\n\n\nNa regressão logística, o método usado é o IRLS (iteratively reweighted least squares) ou Newton-Raphson. É por isso que, ao pedir intervalo de confiança, o R escreve “Waiting for profiling to be done…” — ele refaz o ajuste muitas vezes, variando um coeficiente de cada vez."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#mínimos-quadrados-é-um-caso-de-máxima-verossimilhança",
+    "href": "old/06_maxima_verossimilhanca.html#mínimos-quadrados-é-um-caso-de-máxima-verossimilhança",
+    "title": "Como o R estima os modelos",
+    "section": "Mínimos quadrados é um caso de máxima verossimilhança",
+    "text": "Mínimos quadrados é um caso de máxima verossimilhança\nNa regressão linear, se assumirmos que os resíduos seguem distribuição normal:\n\\[\n\\text{maximizar a verossimilhança} \\;\\equiv\\; \\text{minimizar} \\sum_{i=1}^{n}(y_i - \\hat{y}_i)^2\n\\]\n\nOu seja: a reta de mínimos quadrados do Módulo 3 é a reta de máxima verossimilhança sob normalidade.\nIsso explica por que a normalidade dos resíduos aparece como pressuposto: ela é a hipótese que torna os dois critérios equivalentes.\nNo modelo logístico, o desfecho é 0/1 e a hipótese passa a ser binomial — e aí não há fórmula fechada."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#por-que-a-logística-precisa-de-mv",
+    "href": "old/06_maxima_verossimilhanca.html#por-que-a-logística-precisa-de-mv",
+    "title": "Como o R estima os modelos",
+    "section": "Por que a logística precisa de MV",
+    "text": "Por que a logística precisa de MV\n\n# Comparando as duas famílias de modelos com a nossa base\nmodelo_linear &lt;- lm(peso_nasc ~ idade_gest, data = dados)\nmodelo_logit  &lt;- glm(baixo_peso ~ prenatal_inadequado, data = dados,\n                     family = binomial)\n\n# A log-verossimilhança de cada um\nlogLik(modelo_linear)\n\n'log Lik.' -6668.506 (df=3)\n\nlogLik(modelo_logit)\n\n'log Lik.' -211.3424 (df=2)\n\n# A deviance do modelo logístico\ndeviance(modelo_logit)\n\n[1] 422.6849\n\n\n\nA log-verossimilhança não é comparável entre um modelo linear e um logístico (desfechos diferentes). Ela é comparável entre modelos aninhados do mesmo tipo — é isso que veremos a seguir."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#o-que-a-verossimilhança-permite-comparar",
+    "href": "old/06_maxima_verossimilhanca.html#o-que-a-verossimilhança-permite-comparar",
+    "title": "Como o R estima os modelos",
+    "section": "O que a verossimilhança permite comparar",
+    "text": "O que a verossimilhança permite comparar\nCom a log-verossimilhança, comparamos modelos que diferem por poucas variáveis:\n\n# Modelo 1: só a exposição\nm1 &lt;- glm(baixo_peso ~ prenatal_inadequado, data = dados, family = binomial)\n\n# Modelo 2: exposição + confundidores\nm2 &lt;- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,\n          data = dados, family = binomial)\n\n# Teste da razão de verossimilhanças (LRT)\nanova(m1, m2, test = \"LRT\")\n\nAnalysis of Deviance Table\n\nModel 1: baixo_peso ~ prenatal_inadequado\nModel 2: baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade\n  Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)  \n1       898     422.68                       \n2       895     412.47  3   10.211  0.01686 *\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n# Critério de informação de Akaike\nAIC(m1, m2)\n\n   df      AIC\nm1  2 426.6849\nm2  5 422.4740\n\n\n\nO LRT testa se o modelo maior explica significativamente mais que o menor. O AIC penaliza modelos com muitas variáveis: menor é melhor, mas só se compara AIC entre modelos ajustados aos mesmos dados."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#o-que-dá-errado-convergência-e-separação",
+    "href": "old/06_maxima_verossimilhanca.html#o-que-dá-errado-convergência-e-separação",
+    "title": "Como o R estima os modelos",
+    "section": "O que dá errado: convergência e separação",
+    "text": "O que dá errado: convergência e separação\n\nNão convergiu: o algoritmo não achou o máximo (dados escassos, modelo complexo demais). A saída traz avisos.\nSeparação: quando uma variável prediz o desfecho perfeitamente, o coeficiente “explode” para ± infinito e o erro padrão fica enorme.\nCélulas vazias: combinações de categorias sem nenhum caso.\nMuitas variáveis, poucos eventos: verossimilhança otimista, modelo instável (a regra de 10 eventos por variável ajuda a evitar).\n\n\nNa prática: se o R mostrar fitted probabilities numerically 0 or 1 occurred ou erros-padrão gigantes, o problema não é o R — é o tamanho da amostra ou o modelo grande demais para os dados."
+  },
+  {
+    "objectID": "old/06_maxima_verossimilhanca.html#resumindo-o-que-você-precisa-saber",
+    "href": "old/06_maxima_verossimilhanca.html#resumindo-o-que-você-precisa-saber",
+    "title": "Como o R estima os modelos",
+    "section": "Resumindo o que você precisa saber",
+    "text": "Resumindo o que você precisa saber\n\nO R escolhe os coeficientes que tornam os dados observados mais plausíveis — isso é máxima verossimilhança.\nA verossimilhança vira log-verossimilhança (mais estável) e deviance (−2 × log-verossimilhança).\nNa regressão linear, MV e mínimos quadrados dão o mesmo resultado sob normalidade.\nNa regressão logística, o R usa MV com algoritmo iterativo — não há fórmula fechada.\nA log-verossimilhança fundamenta o LRT, o AIC e a avaliação de modelos.\n\n\nPróximo módulo: com essa base, vamos ao modelo que você vai usar com desfechos binários — a regressão logística simples."
+  },
+  {
+    "objectID": "old/04_dags.html#qual-problema-queremos-investigar",
+    "href": "old/04_dags.html#qual-problema-queremos-investigar",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Qual problema queremos investigar?",
+    "text": "Qual problema queremos investigar?\n\nO pré-natal inadequado aumenta o risco de baixo peso ao nascer? Ao ajustar o modelo, quais variáveis devemos incluir — e quais não devemos?\n\nA pergunta “quais variáveis ajustar?” parece estatística, mas é teórica:\n\nIncluir a variável errada pode criar uma associação que não existe.\nExcluir a variável certa deixa confundimento no resultado.\nA decisão não sai dos dados: sai do conhecimento sobre o problema — literatura, mecanismos biológicos, experiência clínica.\n\n\nÉ exatamente aqui que entra o DAG: uma ferramenta simples para tornar explícitas as nossas suposições antes de ajustar qualquer modelo."
+  },
+  {
+    "objectID": "old/04_dags.html#o-que-é-um-dag",
+    "href": "old/04_dags.html#o-que-é-um-dag",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "O que é um DAG",
+    "text": "O que é um DAG\nEm Epidemiologia, o DAG é sempre a representação gráfica do modelo conceitual e teórico dos possíveis determinantes de um desfecho no processo saúde-doença. Ele organiza, antes de qualquer dado entrar em cena, aquilo que a literatura, os mecanismos biológicos e a experiência clínica apontam como causas — e mostra como essas causas se conectam entre si.\n\nDAG = modelo conceitual do processo saúde-doença, desenhado. Não é um resultado da análise: é o ponto de partida dela.\n\nDAG é a sigla de Directed Acyclic Graph — em português, gráfico acíclico direcionado.\n\nNós (caixas): as variáveis do estudo — exposição, desfecho, confundidores.\nSetas (arestas): “influencia diretamente”. A ponta indica a direção: A → B significa que A influencia B.\nAcíclico: nenhum caminho volta ao ponto de partida (não há A → B → A).\n\n\nO DAG não é um modelo estatístico e não é estimado a partir dos dados. É um diagrama das nossas hipóteses causais, desenhado com base no conhecimento do tema."
+  },
+  {
+    "objectID": "old/04_dags.html#um-dag-mínimo",
+    "href": "old/04_dags.html#um-dag-mínimo",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Um DAG mínimo",
+    "text": "Um DAG mínimo\n\n\n\nUm DAG mínimo: exposição, desfecho e um confundidor.\n\n\n\nA renda familiar influencia o tabagismo materno e também o peso ao nascer: por isso é um confundidor — e não um efeito do tabagismo."
+  },
+  {
+    "objectID": "old/04_dags.html#como-ler-um-dag",
+    "href": "old/04_dags.html#como-ler-um-dag",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Como ler um DAG",
+    "text": "Como ler um DAG\nUm DAG resume as suposições causais do pesquisador. Ler um DAG é responder a três perguntas:\n\nO que influencia o quê? Cada seta é uma hipótese de efeito direto.\nPor quais caminhos a exposição se conecta ao desfecho? Existe o caminho que queremos medir e os caminhos “de trás”.\nQuais variáveis estão nos caminhos de trás? São elas que precisam ser controladas.\n\n\nRegra prática: o DAG serve para decidir o conjunto de ajuste — quais variáveis entram no modelo — antes de olhar para qualquer p-valor.\n\n\nUm DAG simples com 5 variáveis é suficiente para a maioria das dissertações. O objetivo não é desenhar o mundo inteiro, mas explicitar as principais fontes de confundimento."
+  },
+  {
+    "objectID": "old/04_dags.html#três-estruturas-que-você-precisa-reconhecer",
+    "href": "old/04_dags.html#três-estruturas-que-você-precisa-reconhecer",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Três estruturas que você precisa reconhecer",
+    "text": "Três estruturas que você precisa reconhecer\n\n\n\nConfundidor, mediador e colisor: as três estruturas básicas de um DAG.\n\n\n\n\n\nEstrutura\nForma\nO que fazer\n\n\n\n\nConfundidor\nC → E e C → D\nAjustar por C\n\n\nMediador\nE → M → D\nNão ajustar (bloqueia o efeito)\n\n\nColisor\nE → C e D → C\nNão ajustar (cria associação falsa)"
+  },
+  {
+    "objectID": "old/04_dags.html#confundidor-o-caminho-de-trás",
+    "href": "old/04_dags.html#confundidor-o-caminho-de-trás",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Confundidor: o caminho de trás",
+    "text": "Confundidor: o caminho de trás\n\n\n\nCaminho de trás (porta dos fundos) e caminho causal de interesse.\n\n\n\nO caminho causal é E → D: é o efeito que queremos estimar.\nO caminho de trás é E ← C → D: cria associação entre E e D mesmo sem efeito causal.\nPara estimar o efeito, é preciso fechar o caminho de trás — em geral, incluindo C no modelo.\n\n\nNo nosso exemplo, renda e escolaridade afetam tanto o pré-natal quanto o peso ao nascer: são candidatos naturais a confundidores."
+  },
+  {
+    "objectID": "old/04_dags.html#mediador-o-efeito-que-passa-pelo-meio",
+    "href": "old/04_dags.html#mediador-o-efeito-que-passa-pelo-meio",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Mediador: o efeito que passa pelo meio",
+    "text": "Mediador: o efeito que passa pelo meio\nUm mediador está no caminho entre exposição e desfecho: E → M → D.\n\nA exposição muda o mediador, e o mediador muda o desfecho.\nAjustar pelo mediador bloqueia justamente a parte do efeito que passa por ele.\nO resultado deixa de ser o efeito total e passa a ser apenas o efeito direto, que muitas vezes não é o que interessa.\n\n\nExemplo: se o pré-natal inadequado leva à prematuridade, e a prematuridade leva ao baixo peso, ajustar por “prematuro” esconde parte do efeito do pré-natal. A pergunta “o pré-natal funciona?” pede o efeito total."
+  },
+  {
+    "objectID": "old/04_dags.html#colisor-o-ajuste-que-cria-associação",
+    "href": "old/04_dags.html#colisor-o-ajuste-que-cria-associação",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Colisor: o ajuste que cria associação",
+    "text": "Colisor: o ajuste que cria associação\nUm colisor é uma variável causada por duas outras: E → C ← D.\n\nSem ajuste, E e D não se associam por esse caminho.\nAo ajustar (ou selecionar) por C, surge uma associação espúria entre E e D.\nQuanto mais forte a relação de E e D com C, maior a distorção.\n\n\n\n\n\n\n\nAviso\n\n\nExemplo clássico\nSe estudarmos apenas pessoas internadas (selecionadas pelo desfecho “internação”), duas doenças sem relação entre si podem parecer associadas — porque ambas aumentam a chance de internação."
+  },
+  {
+    "objectID": "old/04_dags.html#o-critério-do-porteiro-dos-fundos",
+    "href": "old/04_dags.html#o-critério-do-porteiro-dos-fundos",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "O critério do porteiro dos fundos",
+    "text": "O critério do porteiro dos fundos\nO critério de porta dos fundos (backdoor criterion) responde: quais variáveis ajustar?\nUm conjunto Z é suficiente se:\n\nNenhuma variável de Z é descendente da exposição (evita ajustar por mediadores).\nTodo caminho de trás entre exposição e desfecho fica bloqueado por Z.\n\n\n\n\nAjuste correto (fecha caminhos de trás) x ajuste por mediador (bloqueia o efeito).\n\n\n\nO conjunto mínimo nem sempre é único: às vezes renda ou escolaridade fecham o caminho; às vezes é preciso ajustar pelas duas."
+  },
+  {
+    "objectID": "old/04_dags.html#dag-no-r-a-biblioteca-dagitty",
+    "href": "old/04_dags.html#dag-no-r-a-biblioteca-dagitty",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "DAG no R: a biblioteca dagitty",
+    "text": "DAG no R: a biblioteca dagitty\nNo R, o DAG é escrito como texto e interpretado pela biblioteca dagitty (a mesma que calcula os conjuntos de ajuste).\n#| eval: false\n#| code-line-numbers: true\n# Instalação (uma única vez)\ninstall.packages(c(\"dagitty\", \"ggdag\"))\n\nlibrary(dagitty)\nlibrary(ggdag)\n\n# O DAG é escrito como texto: \"no -&gt; no\" significa \"influencia\"\ndag &lt;- dagitty('dag {\n  renda      -&gt; prenatal\n  renda      -&gt; baixo_peso\n  escolaridade -&gt; renda\n  escolaridade -&gt; prenatal\n  tabagismo  -&gt; baixo_peso\n  idade_gest -&gt; baixo_peso\n  prenatal   -&gt; baixo_peso\n}')\n\n# Desenhar o DAG\nggdag(dag, text = FALSE) + theme_dag()\n\nA sintaxe é simples: cada linha é uma seta. Nomes de variáveis não podem ter espaços nem acentos — use baixo_peso, não “baixo peso”."
+  },
+  {
+    "objectID": "old/04_dags.html#perguntando-ao-dagitty-o-que-ajustar",
+    "href": "old/04_dags.html#perguntando-ao-dagitty-o-que-ajustar",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Perguntando ao dagitty o que ajustar",
+    "text": "Perguntando ao dagitty o que ajustar\n#| eval: false\n#| code-line-numbers: true\n# 1. Quais são todos os caminhos entre exposição e desfecho?\npaths(dag, from = \"prenatal\", to = \"baixo_peso\")\n\n# 2. Quais conjuntos de variáveis fecham os caminhos de trás?\nadjustmentSets(dag, exposure = \"prenatal\", outcome = \"baixo_peso\")\n\n# 3. Uma variável específica é confundidor?\nis.dSeparated(dag, x = \"renda\", y = \"baixo_peso\",\n              given = c(\"escolaridade\", \"prenatal\"))\n\nSaída esperada do passo 2: { renda, escolaridade } — ajustar pelas duas fecha todos os caminhos de trás neste DAG.\n\n\nSe a saída mostrar um conjunto vazio { }, o DAG diz que não há confundimento a controlar. Se mostrar várias linhas, cada linha é um conjunto suficiente alternativo."
+  },
+  {
+    "objectID": "old/04_dags.html#do-dag-ao-modelo-colocando-em-prática",
+    "href": "old/04_dags.html#do-dag-ao-modelo-colocando-em-prática",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Do DAG ao modelo: colocando em prática",
+    "text": "Do DAG ao modelo: colocando em prática\nNa nossa coorte, o efeito do pré-natal inadequado sobre o baixo peso:\n\n# Bruto: sem ajuste\nbruto &lt;- glm(baixo_peso ~ prenatal_inadequado,\n             data = dados, family = binomial)\n\n# Ajustado pelo conjunto sugerido pelo DAG\najustado &lt;- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,\n                data = dados, family = binomial)\n\ntidy(bruto, exponentiate = TRUE, conf.int = TRUE) |&gt;\n  filter(term == \"prenatal_inadequadoSim\") |&gt;\n  select(term, estimate, conf.low, conf.high)\n\n# A tibble: 1 × 4\n  term                   estimate conf.low conf.high\n  &lt;chr&gt;                     &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;\n1 prenatal_inadequadoSim     3.26     1.66      7.17\n\ntidy(ajustado, exponentiate = TRUE, conf.int = TRUE) |&gt;\n  filter(term == \"prenatal_inadequadoSim\") |&gt;\n  select(term, estimate, conf.low, conf.high)\n\n# A tibble: 1 × 4\n  term                   estimate conf.low conf.high\n  &lt;chr&gt;                     &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;\n1 prenatal_inadequadoSim     1.83    0.875      4.23"
+  },
+  {
+    "objectID": "old/04_dags.html#o-que-o-ajuste-fez-com-o-efeito",
+    "href": "old/04_dags.html#o-que-o-ajuste-fez-com-o-efeito",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "O que o ajuste fez com o efeito",
+    "text": "O que o ajuste fez com o efeito\nO OR caiu de 3,26 (IC95% 1,66–7,17) para 1,83 (IC95% 0,88–4,23).\n\nParte da associação bruta vinha de renda e escolaridade, que afetam tanto o pré-natal quanto o peso.\nDepois do ajuste, o intervalo de confiança inclui o valor nulo (1): a evidência fica inconclusiva nesta amostra.\nO resultado não “sumiu”: ele ficou honesto — o efeito bruto estava inflado por confundimento.\n\n\n\n\n\n\n\nLição central\n\n\nO DAG decidiu quais variáveis entraram no modelo. A estatística só informou quanto cada uma pesou.\nEle fez isso porque, antes de ser uma ferramenta de ajuste, o DAG é o modelo teórico dos determinantes do desfecho — a hipótese de trabalho do epidemiologista, tornada visível."
+  },
+  {
+    "objectID": "old/04_dags.html#limitações-o-que-o-dag-não-faz",
+    "href": "old/04_dags.html#limitações-o-que-o-dag-não-faz",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Limitações: o que o DAG não faz",
+    "text": "Limitações: o que o DAG não faz\n\nNão estima efeitos. Ele organiza suposições; a estimativa vem do modelo.\nNão substitui conhecimento do tema. Um DAG errado leva a um ajuste errado.\nNão resolve confundimento não medido. Variáveis ausentes da base não podem ser ajustadas.\nNão corrige desenho inadequado, erros de medida nem viés de seleção.\n\n\nUm bom DAG é simples, transparente e justificado: cada seta deve ter uma razão biológica, clínica ou de literatura que você consiga defender na banca."
+  },
+  {
+    "objectID": "old/04_dags.html#mão-na-massa-construa-o-seu-dag",
+    "href": "old/04_dags.html#mão-na-massa-construa-o-seu-dag",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Mão na massa: construa o seu DAG",
+    "text": "Mão na massa: construa o seu DAG\nPergunta: o tabagismo materno reduz o peso ao nascer?\nRoteiro em 5 passos:\n\nListe as variáveis: tabagismo, peso_nasc, renda_sm, escolaridade, idade_mae, consultas_prenatal, prematuro.\nDesenhe as setas com base na literatura: quem influencia quem?\nMarque confundidores, mediadores e colisores.\nRode adjustmentSets() e escreva o conjunto sugerido.\nAjuste dois modelos no R (bruto e ajustado) e compare os coeficientes do tabagismo.\n\n\nDica: comece com 5 variáveis. Um DAG pequeno, bem justificado, vale mais do que um diagrama com 20 setas que você não consegue defender."
+  },
+  {
+    "objectID": "old/04_dags.html#como-registrar-o-dag-na-dissertação",
+    "href": "old/04_dags.html#como-registrar-o-dag-na-dissertação",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Como registrar o DAG na dissertação",
+    "text": "Como registrar o DAG na dissertação\nUm DAG não é um apêndice decorativo: ele deve aparecer na seção de métodos, com uma frase que explique as escolhas.\n\n“As variáveis de ajuste foram definidas a partir de um modelo causal representado por um DAG (Figura X), construído com base na literatura sobre determinantes do baixo peso ao nascer. Considerando renda e escolaridade como confundidores da associação entre pré-natal inadequado e baixo peso, o conjunto mínimo de ajuste foi {renda, escolaridade}. Prematuridade foi tratada como mediador e, portanto, não incluída no modelo principal.”\n\n\nFigura: o DAG desenhado (ggdag ou qualquer editor).\nTexto: por que cada variável está onde está.\nSensibilidade: o que acontece se você ajustar por outros conjuntos."
+  },
+  {
+    "objectID": "old/04_dags.html#exercícios",
+    "href": "old/04_dags.html#exercícios",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nDesenhe no papel um DAG para a pergunta: “a poluição do ar aumenta a internação por asma?” Considere renda, tabagismo e idade.\nEscreva esse DAG no R com dagitty() e desenhe com ggdag().\nRode adjustmentSets() e interprete a saída.\nAjuste dois modelos logísticos com a nossa base (baixo_peso ~ prenatal_inadequado, bruto e ajustado) e compare os OR.\nExplique, em um parágrafo, por que não ajustar por um mediador muda a pergunta que o modelo responde.\nCom base em um artigo da sua área, reconstrua o modelo teórico de determinantes do desfecho e traduza-o em um DAG."
+  },
+  {
+    "objectID": "old/04_dags.html#resumo-do-módulo",
+    "href": "old/04_dags.html#resumo-do-módulo",
+    "title": "DAGs: o modelo conceitual dos determinantes do desfecho",
+    "section": "Resumo do módulo",
+    "text": "Resumo do módulo\n\nUm DAG é a representação gráfica do modelo conceitual-teórico dos possíveis determinantes de um desfecho no processo saúde-doença: nós são variáveis, setas são influências diretas.\nConfundidor: ajustar. Mediador: não ajustar. Colisor: não ajustar.\nO critério de porta dos fundos define o conjunto de variáveis a incluir no modelo.\nNo R, dagitty desenha, lista caminhos e calcula os conjuntos de ajuste; ggdag produz a figura.\nO DAG vem antes do modelo: ele decide as variáveis; o modelo estima os efeitos.\n\n\nPróximo módulo: com o conjunto de ajuste definido, vamos colocá-lo em prática na regressão linear múltipla — e ver como os coeficientes mudam quando controlamos confundidores."
+  },
+  {
+    "objectID": "old/02_correlacao.html#qual-problema-queremos-investigar",
+    "href": "old/02_correlacao.html#qual-problema-queremos-investigar",
+    "title": "Correlação entre variáveis",
+    "section": "Qual problema queremos investigar?",
+    "text": "Qual problema queremos investigar?\n\nEm uma coorte de nascimentos, o peso ao nascer se associa à idade gestacional? Queremos saber se bebês nascidos mais cedo tendem a nascer mais leves — e quão forte é esse padrão.\n\nPor que começar pela correlação?\n\nEla é o primeiro passo da análise bivariada: descreve direção e força de uma associação entre duas variáveis numéricas.\nAntes de ajustar qualquer modelo, precisamos saber se existe sinal para investigar.\nÉ a base conceitual da regressão: o \\(R^2\\) que veremos adiante é o quadrado da correlação."
+  },
+  {
+    "objectID": "old/02_correlacao.html#antes-de-calcular-olhe-os-dados",
+    "href": "old/02_correlacao.html#antes-de-calcular-olhe-os-dados",
+    "title": "Correlação entre variáveis",
+    "section": "Antes de calcular, olhe os dados",
+    "text": "Antes de calcular, olhe os dados\n\n\nSempre comece pelo gráfico de dispersão. O número resume; a figura mostra a forma.\n\nCada ponto é um recém-nascido.\nO padrão sobe da esquerda para a direita: peso maior entre os mais maduros.\nHá dispersão: idade gestacional não explica tudo.\n\n\n\nggplot(dados, aes(x = idade_gest, y = peso_nasc)) +\n  geom_point(alpha = 0.45, colour = \"#123E5A\", size = 2) +\n  labs(x = \"Idade gestacional (semanas)\",\n       y = \"Peso ao nascer (g)\") +\n  tema"
+  },
+  {
+    "objectID": "old/02_correlacao.html#o-que-a-correlação-resume-em-um-número",
+    "href": "old/02_correlacao.html#o-que-a-correlação-resume-em-um-número",
+    "title": "Correlação entre variáveis",
+    "section": "O que a correlação resume em um número",
+    "text": "O que a correlação resume em um número\nO coeficiente de correlação \\(r\\) resume o padrão de pontos em três informações:\n\nDireção: \\(r &gt; 0\\) (as duas variáveis crescem juntas) ou \\(r &lt; 0\\) (uma cresce quando a outra diminui).\nForça: quanto mais próximo de \\(\\pm 1\\), mais os pontos se aproximam de uma reta.\nForma: o coeficiente mede associação linear. Relações em U ou em curva podem ter \\(r \\approx 0\\) mesmo sendo fortes.\n\n\nO coeficiente varia de \\(-1\\) a \\(+1\\). O valor \\(0\\) indica ausência de associação linear.\n\n\n\n\nQuatro cenários de dispersão e os respectivos coeficientes."
+  },
+  {
+    "objectID": "old/02_correlacao.html#de-onde-vem-o-coeficiente-de-pearson",
+    "href": "old/02_correlacao.html#de-onde-vem-o-coeficiente-de-pearson",
+    "title": "Correlação entre variáveis",
+    "section": "De onde vem o coeficiente de Pearson",
+    "text": "De onde vem o coeficiente de Pearson\nO coeficiente mede se duas variáveis variam na mesma direção, comparando cada observação com a média:\n\\[\nr = \\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})(y_i - \\bar{y})}{\\sqrt{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}\\;\\sqrt{\\sum_{i=1}^{n}(y_i - \\bar{y})^2}}\n\\]\n\n\\(x_i\\) e \\(y_i\\): valores das duas variáveis para a pessoa \\(i\\).\n\\(\\bar{x}\\) e \\(\\bar{y}\\): as médias de cada variável.\n\\((x_i - \\bar{x})(y_i - \\bar{y})\\): é positivo quando a pessoa está acima da média nas duas variáveis (ou abaixo nas duas); é negativo quando está acima em uma e abaixo na outra.\nO denominador apenas padroniza o resultado, colocando-o na escala de \\(-1\\) a \\(+1\\).\n\n\nVocê não precisa calcular isso à mão: o R faz. O importante é entender que o sinal do coeficiente vem da direção em que os desvios caminham juntos."
+  },
+  {
+    "objectID": "old/02_correlacao.html#lendo-o-coeficiente-na-prática",
+    "href": "old/02_correlacao.html#lendo-o-coeficiente-na-prática",
+    "title": "Correlação entre variáveis",
+    "section": "Lendo o coeficiente na prática",
+    "text": "Lendo o coeficiente na prática\n\n\n\nValor de \\(r\\)\nLeitura usual\n\n\n\n\n\\(0{,}0\\) a \\(0{,}19\\)\nMuito fraca ou inexistente\n\n\n\\(0{,}20\\) a \\(0{,}39\\)\nFraca\n\n\n\\(0{,}40\\) a \\(0{,}59\\)\nModerada\n\n\n\\(0{,}60\\) a \\(0{,}79\\)\nForte\n\n\n\\(0{,}80\\) a \\(1{,}00\\)\nMuito forte\n\n\n\n\nEssas faixas são convenções, não leis. Em Epidemiologia, uma correlação de 0,30 pode ser relevante se a exposição afeta muitas pessoas; e 0,90 pode ser trivial se as duas variáveis medem quase a mesma coisa.\n\n\n\n\n\n\n\nO sinal importa, mas não é “bom” ou “ruim”\n\n\n\\(r = -0{,}70\\) é tão forte quanto \\(r = +0{,}70\\). O sinal só informa a direção da relação."
+  },
+  {
+    "objectID": "old/02_correlacao.html#r2-quanto-da-variação-é-compartilhada",
+    "href": "old/02_correlacao.html#r2-quanto-da-variação-é-compartilhada",
+    "title": "Correlação entre variáveis",
+    "section": "\\(r^2\\): quanto da variação é compartilhada",
+    "text": "\\(r^2\\): quanto da variação é compartilhada\nElevar \\(r\\) ao quadrado responde outra pergunta: que fração da variação de uma variável é acompanhada pela outra?\n\nCom \\(r = 0{,}60\\), temos \\(r^2 = 0{,}36\\): cerca de 36% da variação do peso é “explicada” pela idade gestacional.\nOs outros 64% dependem de outros fatores — genética, nutrição materna, tabagismo, assistência ao parto.\n\n\nNa nossa coorte, \\(r = 0{,}60\\) entre peso e idade gestacional. Isso significa que 36% da variabilidade do peso se associa à maturidade ao nascer: um sinal relevante, mas longe de ser a história completa.\n\n\nCuidado: “explicar” aqui é estatístico, não causal. O \\(r^2\\) mede variação compartilhada, não mecanismo."
+  },
+  {
+    "objectID": "old/02_correlacao.html#e-quando-a-relação-não-é-linear-spearman",
+    "href": "old/02_correlacao.html#e-quando-a-relação-não-é-linear-spearman",
+    "title": "Correlação entre variáveis",
+    "section": "E quando a relação não é linear? Spearman",
+    "text": "E quando a relação não é linear? Spearman\nO coeficiente de Spearman (\\(\\rho\\)) aplica a mesma ideia aos postos (ordens) das observações, não aos valores.\n\nQuando usar: variáveis ordinais (escolaridade, escala de dor), distribuições muito assimétricas ou presença de outliers.\nVantagem: não exige linearidade, apenas que a relação seja monotônica (sempre crescente ou sempre decrescente).\nCusto: perde informação de magnitude.\n\n\n\n\n\n\n\n\n\nCoeficiente\nMede\nExige\n\n\n\n\nPearson (\\(r\\))\nAssociação linear entre valores\nLinearidade, sem outliers extremos\n\n\nSpearman (\\(\\rho\\))\nAssociação monotônica entre ordens\nApenas monotonicidade\n\n\n\n\nNa coorte: Pearson = 0,60 e Spearman = 0,50. A diferença moderada sugere que parte da associação vem dos valores extremos (bebês muito prematuros)."
+  },
+  {
+    "objectID": "old/02_correlacao.html#como-fazer-no-r",
+    "href": "old/02_correlacao.html#como-fazer-no-r",
+    "title": "Correlação entre variáveis",
+    "section": "Como fazer no R",
+    "text": "Como fazer no R\n\n# 1. Coeficiente de Pearson (padrão)\ncor(dados$peso_nasc, dados$idade_gest)\n\n[1] 0.6004314\n\n# 2. Teste de hipótese e intervalo de confiança\ncor.test(dados$peso_nasc, dados$idade_gest)\n\n\n    Pearson's product-moment correlation\n\ndata:  dados$peso_nasc and dados$idade_gest\nt = 22.5, df = 898, p-value &lt; 2.2e-16\nalternative hypothesis: true correlation is not equal to 0\n95 percent confidence interval:\n 0.5569359 0.6406426\nsample estimates:\n      cor \n0.6004314 \n\n# 3. Coeficiente de Spearman (para relações monotônicas)\ncor(dados$peso_nasc, dados$idade_gest, method = \"spearman\")\n\n[1] 0.5005099\n\n\n\nA função cor() devolve só o número; cor.test() devolve o número com p-valor e intervalo de confiança — quase sempre é o que você quer reportar."
+  },
+  {
+    "objectID": "old/02_correlacao.html#lendo-a-saída-do-cor.test",
+    "href": "old/02_correlacao.html#lendo-a-saída-do-cor.test",
+    "title": "Correlação entre variáveis",
+    "section": "Lendo a saída do cor.test()",
+    "text": "Lendo a saída do cor.test()\n\n\n# A tibble: 1 × 8\n  estimate statistic  p.value parameter conf.low conf.high method    alternative\n     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;     &lt;int&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;     &lt;chr&gt;      \n1    0.600      22.5 2.90e-89       898    0.557     0.641 Pearson'… two.sided  \n\n\n\nestimate = 0,60: a força e a direção da associação linear.\nstatistic / p-value: a probabilidade de observar um \\(r\\) tão distante de zero se, na população, não houvesse associação. Aqui, \\(p &lt; 0{,}001\\).\nconf.int: a faixa plausível para o coeficiente na população (0,55 a 0,64).\n\n\n\n\n\n\n\nO que o p-valor NÃO diz\n\n\nEle não mede a força da associação nem a importância dela para a Saúde Pública. Um \\(r\\) de 0,05 pode ter \\(p &lt; 0{,}001\\) em uma amostra grande — e continuar sendo irrelevante na prática."
+  },
+  {
+    "objectID": "old/02_correlacao.html#mapa-de-correlações-várias-variáveis-de-uma-vez",
+    "href": "old/02_correlacao.html#mapa-de-correlações-várias-variáveis-de-uma-vez",
+    "title": "Correlação entre variáveis",
+    "section": "Mapa de correlações: várias variáveis de uma vez",
+    "text": "Mapa de correlações: várias variáveis de uma vez\n\n\n\ndados |&gt;\n  select(peso_nasc, idade_gest, renda_sm,\n         consultas_prenatal, idade_mae) |&gt;\n  cor() |&gt;\n  round(2) |&gt;\n  corrplot(method = \"color\", addCoef.col = \"black\",\n           tl.col = \"black\", tl.srt = 35, number.cex = 0.8)\n\n\n\n\n\n\n\n\n\nLeitura rápida:\n\nPeso e idade gestacional: 0,60 (forte).\nRenda e consultas de pré-natal: 0,64 (forte) — mulheres com mais renda fazem mais consultas.\nIdade materna: praticamente sem associação com as demais (0,03).\n\n\nCor e tamanho do círculo reforçam o número: quanto mais intensa a cor, mais próximo de \\(\\pm 1\\)."
+  },
+  {
+    "objectID": "old/02_correlacao.html#armadilha-1-correlação-não-é-causalidade",
+    "href": "old/02_correlacao.html#armadilha-1-correlação-não-é-causalidade",
+    "title": "Correlação entre variáveis",
+    "section": "Armadilha 1: correlação não é causalidade",
+    "text": "Armadilha 1: correlação não é causalidade\nRenda e número de consultas de pré-natal têm \\(r = 0{,}64\\) na nossa coorte.\n\nFaz sentido pensar que mais renda permite mais consultas.\nMas também poderia ser o contrário: mais acompanhamento leva a mais encaminhamentos e benefícios.\nOu nenhuma das duas: escolaridade, acesso ao serviço e local de moradia influenciam ambas.\n\n\nA correlação descreve o que caminha junto. Para afirmar que uma variável causa a outra, precisamos de desenho de estudo adequado, controle de confundimento e um modelo explícito de causalidade — é o assunto do Módulo 4 (DAGs)."
+  },
+  {
+    "objectID": "old/02_correlacao.html#armadilha-2-o-mesmo-r-realidades-diferentes",
+    "href": "old/02_correlacao.html#armadilha-2-o-mesmo-r-realidades-diferentes",
+    "title": "Correlação entre variáveis",
+    "section": "Armadilha 2: o mesmo \\(r\\), realidades diferentes",
+    "text": "Armadilha 2: o mesmo \\(r\\), realidades diferentes\nO quarteto de Anscombe mostra quatro conjuntos com a mesma correlação (\\(r = 0{,}82\\)) e retas de regressão idênticas:\n\n\n\nQuarteto de Anscombe: mesma correlação, formas completamente distintas.\n\n\n\nConjunto 2 é curvilíneo; conjunto 3 tem um outlier que “puxa” a reta; conjunto 4 tem uma observação alavanca. O número não distingue esses casos — o gráfico, sim."
+  },
+  {
+    "objectID": "old/02_correlacao.html#armadilha-3-quando-o-coeficiente-engana",
+    "href": "old/02_correlacao.html#armadilha-3-quando-o-coeficiente-engana",
+    "title": "Correlação entre variáveis",
+    "section": "Armadilha 3: quando o coeficiente engana",
+    "text": "Armadilha 3: quando o coeficiente engana\n\nOutliers: um único valor extremo pode criar ou destruir uma correlação.\nRestrição de faixa: se você estudar só bebês a termo (37–42 semanas), a correlação com o peso cai — não porque a relação sumiu, mas porque a variação encurtou.\nNão linearidade: relações em U têm \\(r\\) próximo de zero apesar de fortes.\nAgregação: correlação entre médias de municípios não vale para indivíduos (falácia ecológica).\n\n\n\n\n\n\n\nRotina de conferência\n\n\n\nPlote os dados. 2. Verifique outliers. 3. Considere Spearman. 4. Só então reporte o coeficiente."
+  },
+  {
+    "objectID": "old/02_correlacao.html#como-escrever-o-resultado",
+    "href": "old/02_correlacao.html#como-escrever-o-resultado",
+    "title": "Correlação entre variáveis",
+    "section": "Como escrever o resultado",
+    "text": "Como escrever o resultado\n\nNa coorte estudada (n = 900), o peso ao nascer apresentou correlação linear positiva de forte magnitude com a idade gestacional (\\(r = 0{,}60\\); IC95% 0,55–0,64; \\(p &lt; 0{,}001\\)), indicando que recém-nascidos mais prematuros tenderam a apresentar menor peso. A idade gestacional respondeu por cerca de 36% da variação do peso (\\(r^2 = 0{,}36\\)), sugerindo que outros fatores — como tabagismo materno e condições socioeconômicas — também contribuem para o desfecho.\n\nUm bom parágrafo de correlação responde:\n\nQual associação foi avaliada e em quem (população, n).\nDireção e força (coeficiente e IC).\nQuanto da variação é compartilhada (\\(r^2\\)).\nO que isso não permite concluir (causalidade, mecanismo)."
+  },
+  {
+    "objectID": "old/02_correlacao.html#exercícios",
+    "href": "old/02_correlacao.html#exercícios",
+    "title": "Correlação entre variáveis",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nCalcule a correlação entre peso_nasc e consultas_prenatal. Interprete o sinal e a magnitude.\nCompare Pearson e Spearman para renda_sm e consultas_prenatal. Por que os valores diferem?\nFaça o gráfico de dispersão de peso_nasc × renda_sm. A relação parece linear? O coeficiente de Pearson é adequado?\nRecalcule a correlação peso × idade gestacional apenas entre bebês a termo (prematuro == \"Nao\"). O que aconteceu com \\(r\\)? Explique.\nEscreva um parágrafo interpretando os resultados do exercício 1, como se fosse para sua dissertação."
+  },
+  {
+    "objectID": "old/02_correlacao.html#resumo-do-módulo",
+    "href": "old/02_correlacao.html#resumo-do-módulo",
+    "title": "Correlação entre variáveis",
+    "section": "Resumo do módulo",
+    "text": "Resumo do módulo\n\nA correlação mede direção e força de uma associação linear entre duas variáveis numéricas.\n\\(r\\) varia de \\(-1\\) a \\(+1\\); \\(r^2\\) informa a fração de variação compartilhada.\nSpearman é a alternativa quando a relação é monotônica, mas não linear, ou há outliers.\nSempre olhe o gráfico de dispersão antes de confiar no número.\nCorrelação não estabelece causalidade: para isso precisamos de desenho, confundimento controlado e um modelo causal explícito.\n\n\nPróximo módulo: como transformar a correlação em um modelo que permita prever o peso a partir da idade gestacional — a regressão linear simples."
+  },
+  {
     "objectID": "listas/09_sintese_lista.html",
     "href": "listas/09_sintese_lista.html",
     "title": "Lista de exercícios — Da análise à dissertação",
@@ -2350,5 +2840,523 @@
     "title": "Lista de exercícios — Regressão logística múltipla",
     "section": "Questão 10 — A tabela do seu projeto",
     "text": "Questão 10 — A tabela do seu projeto\nMonte a tabela de resultados do modelo logístico múltiplo do seu projeto: a exposição principal mais os confundidores definidos no DAG.\n\nInclua as colunas: variável, OR, IC95% e p-valor.\nEscreva a nota de rodapé informando n, número de eventos e a categoria de referência de cada variável categórica.\nCompare a OR bruta e a ajustada da exposição principal e escreva um parágrafo de resultados discutindo a precisão das estimativas."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#por-que-esta-disciplina-existe",
+    "href": "old/01_apresentacao.html#por-que-esta-disciplina-existe",
+    "title": "Apresentação da disciplina",
+    "section": "Por que esta disciplina existe",
+    "text": "Por que esta disciplina existe\n\nNa EAE I você aprendeu a descrever uma população: médias, proporções, gráficos. Agora a pergunta muda: o que explica o que observamos?\n\n\nEAE I (descrever): qual é a média do peso ao nascer nesta coorte?\nEAE II (modelar): o tabagismo materno explica parte dessa variação?\nA diferença não está no software: está no tipo de pergunta.\nA dissertação raramente pergunta “qual a média?”; pergunta “o que aumenta o risco?”.\nModelos comparam grupos, estimam efeitos e ajustam por confundidores."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#o-que-vamos-estudar-da-correlação-ao-ajuste",
+    "href": "old/01_apresentacao.html#o-que-vamos-estudar-da-correlação-ao-ajuste",
+    "title": "Apresentação da disciplina",
+    "section": "O que vamos estudar: da correlação ao ajuste",
+    "text": "O que vamos estudar: da correlação ao ajuste\n\n\n\n\n\n\n\n\nMódulo\nTema\nPergunta epidemiológica\n\n\n\n\n1\nApresentação da disciplina\nDescrever não basta: como começar a modelar?\n\n\n2\nCorrelação\nDuas medidas numéricas caminham juntas?\n\n\n3\nRegressão linear simples\nQuanto o peso muda por semana de gestação?\n\n\n4\nDAGs\nQuais variáveis ajustar — e quais não ajustar?\n\n\n5\nRegressão linear múltipla\nQual o efeito de cada fator, controlando os demais?\n\n\n\n\nO fio condutor é sempre o mesmo: primeiro a pergunta, depois o método, depois o R, por fim a interpretação."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#o-que-vamos-estudar-desfechos-binários-e-síntese",
+    "href": "old/01_apresentacao.html#o-que-vamos-estudar-desfechos-binários-e-síntese",
+    "title": "Apresentação da disciplina",
+    "section": "O que vamos estudar: desfechos binários e síntese",
+    "text": "O que vamos estudar: desfechos binários e síntese\n\n\n\n\n\n\n\n\nMódulo\nTema\nPergunta epidemiológica\n\n\n\n\n6\nMáxima verossimilhança\nComo o R estima um modelo para desfecho binário?\n\n\n7\nRegressão logística simples\nQual o OR bruto entre pré-natal e baixo peso?\n\n\n8\nRegressão logística múltipla\nO que sobra depois de ajustar por renda?\n\n\n9\nDa análise à dissertação\nComo transformar tudo isso em texto e tabela?\n\n\n\n\nOs módulos 6 a 8 tratam do desfecho binário — o mais comum em epidemiologia: doente ou não, óbito ou não."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#as-quatro-perguntas-de-toda-análise",
+    "href": "old/01_apresentacao.html#as-quatro-perguntas-de-toda-análise",
+    "title": "Apresentação da disciplina",
+    "section": "As quatro perguntas de toda análise",
+    "text": "As quatro perguntas de toda análise\nTodo módulo segue o mesmo roteiro. Guarde estas quatro perguntas: elas valem para qualquer método.\n\n\n1. ProblemaQual problema epidemiológico queremos investigar? Em quem, e com qual desfecho?\n\n\n2. MétodoPor que este método é adequado para este tipo de dado e de pergunta?\n\n\n3. RComo realizar a análise no R, com código que qualquer colega possa repetir?\n\n\n4. InterpretaçãoComo interpretar os resultados — e o que eles não permitem concluir?\n\n\n\nSe você não consegue responder às quatro, a análise ainda não está pronta."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#a-base-de-dados-que-vamos-usar",
+    "href": "old/01_apresentacao.html#a-base-de-dados-que-vamos-usar",
+    "title": "Apresentação da disciplina",
+    "section": "A base de dados que vamos usar",
+    "text": "A base de dados que vamos usar\n\nPara praticar, usaremos uma coorte hipotética de 900 nascimentos, com 13 variáveis simuladas. Nenhum dado real de pacientes: os números foram gerados para o curso.\n\n\n\n\nVariável\nTipo\nDescrição\n\n\n\n\npeso_nasc\nnumérica\nPeso ao nascer, em gramas\n\n\nidade_gest\nnumérica\nIdade gestacional, em semanas\n\n\nbaixo_peso\nbinária\nPeso &lt; 2.500 g (Sim/Nao)\n\n\ntabagismo\nbinária\nTabagismo materno (Sim/Nao)\n\n\nrenda_sm\nnumérica\nRenda familiar, em salários mínimos\n\n\nconsultas_prenatal\ncontagem\nNúmero de consultas de pré-natal\n\n\n\n\nAlém destas: id, idade_mae, escolaridade, prenatal_inadequado, sexo, prematuro e mortalidade_neonatal."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#abrir-a-base-no-r",
+    "href": "old/01_apresentacao.html#abrir-a-base-no-r",
+    "title": "Apresentação da disciplina",
+    "section": "Abrir a base no R",
+    "text": "Abrir a base no R\n\ndados &lt;- read_csv(\"dados/coorte_nascimentos.csv\", show_col_types = FALSE) |&gt;\n  mutate(across(where(is.character), factor))\n\nglimpse(dados)\n\nRows: 900\nColumns: 13\n$ id                   &lt;dbl&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15…\n$ idade_mae            &lt;dbl&gt; 29, 31, 36, 20, 26, 32, 28, 23, 26, 19, 32, 31, 2…\n$ escolaridade         &lt;fct&gt; Fundamental, Fundamental, Medio, Medio, Fundament…\n$ renda_sm             &lt;dbl&gt; 2.04, 2.68, 3.29, 2.88, 3.17, 3.98, 2.15, 8.67, 3…\n$ tabagismo            &lt;fct&gt; Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao,…\n$ consultas_prenatal   &lt;dbl&gt; 0, 4, 2, 2, 5, 6, 2, 5, 5, 6, 9, 2, 5, 12, 6, 1, …\n$ prenatal_inadequado  &lt;fct&gt; Sim, Sim, Sim, Sim, Sim, Nao, Sim, Sim, Sim, Nao,…\n$ sexo                 &lt;fct&gt; Feminino, Feminino, Feminino, Feminino, Feminino,…\n$ prematuro            &lt;fct&gt; Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao,…\n$ idade_gest           &lt;dbl&gt; 38.2, 38.1, 38.1, 40.7, 37.1, 39.7, 39.3, 38.7, 3…\n$ peso_nasc            &lt;dbl&gt; 2407, 3224, 3674, 3023, 2966, 3716, 2864, 3178, 4…\n$ baixo_peso           &lt;fct&gt; Sim, Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao,…\n$ mortalidade_neonatal &lt;fct&gt; Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao,…\n\n\n\n900 linhas = 900 bebês; 13 colunas = 13 variáveis. &lt;dbl&gt; é número; &lt;fct&gt; é fator — o R precisa saber quais valores são categorias."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#resumo-numérico-das-variáveis",
+    "href": "old/01_apresentacao.html#resumo-numérico-das-variáveis",
+    "title": "Apresentação da disciplina",
+    "section": "Resumo numérico das variáveis",
+    "text": "Resumo numérico das variáveis\n\nsummary(dados[, c(\"peso_nasc\", \"idade_gest\", \"renda_sm\")])\n\n   peso_nasc      idade_gest       renda_sm     \n Min.   :1493   Min.   :30.80   Min.   : 0.170  \n 1st Qu.:2949   1st Qu.:38.30   1st Qu.: 1.637  \n Median :3282   Median :39.10   Median : 2.560  \n Mean   :3266   Mean   :38.86   Mean   : 3.258  \n 3rd Qu.:3606   3rd Qu.:39.92   3rd Qu.: 4.230  \n Max.   :4980   Max.   :42.00   Max.   :14.150  \n\n\n\nPeso: média de 3.266 g, variando de 1.493 a 4.980 g.\nIdade gestacional: mediana de 39,1 semanas; mínimo de 30,8 (prematuridade extrema).\nRenda: mediana de 2,6 salários mínimos, média de 3,3 — assimétrica à direita.\nMédia maior que mediana indica cauda longa: para descrever renda, prefira a mediana."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#tipos-de-variáveis-e-o-que-isso-muda",
+    "href": "old/01_apresentacao.html#tipos-de-variáveis-e-o-que-isso-muda",
+    "title": "Apresentação da disciplina",
+    "section": "Tipos de variáveis e o que isso muda",
+    "text": "Tipos de variáveis e o que isso muda\n\n\n\n\n\n\n\n\nTipo\nExemplo na base\nO que ela permite\n\n\n\n\nNumérica contínua\npeso_nasc, idade_gest\nmédia, desvio, correlação, regressão linear\n\n\nCategórica binária\nbaixo_peso, tabagismo\nproporção, OR, regressão logística\n\n\nOrdinal\nescolaridade\nmediana ou categorias; entrar como fator\n\n\nContagem\nconsultas_prenatal\nmédia e taxa; entrar como numérica\n\n\n\n\n\n\n\n\n\nO tipo do desfecho decide o modelo\n\n\nDesfecho numérico pede regressão linear; desfecho binário pede logística. Trocar os dois é o erro mais comum de quem está começando."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#o-que-é-um-modelo-estatístico",
+    "href": "old/01_apresentacao.html#o-que-é-um-modelo-estatístico",
+    "title": "Apresentação da disciplina",
+    "section": "O que é um modelo estatístico",
+    "text": "O que é um modelo estatístico\n\nUm modelo é uma representação simplificada da realidade — como um mapa: mostra o essencial do caminho, não cada árvore.\n\n\\[\n\\text{peso}_i = \\beta_0 + \\beta_1 \\times \\text{idade gestacional}_i + \\varepsilon_i\n\\]\n\n\\(\\beta_0\\): ponto de partida da reta (sem sentido clínico quando a idade é zero).\n\\(\\beta_1\\): quantos gramas o peso muda, em média, a cada semana a mais de gestação.\n\\(\\varepsilon_i\\): o que o modelo não explica para o bebê \\(i\\).\n\nUm modelo bom é o mais simples que responde à pergunta — não o mais complexo."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#como-o-curso-funciona",
+    "href": "old/01_apresentacao.html#como-o-curso-funciona",
+    "title": "Apresentação da disciplina",
+    "section": "Como o curso funciona",
+    "text": "Como o curso funciona\n\nAulas expositivas curtas, sempre seguidas de prática no R.\nUma lista de exercícios por módulo, discutida no encontro seguinte.\nO trabalho final é a análise do seu projeto de dissertação ou tese.\nCada módulo termina com um parágrafo-modelo que você adapta ao seu texto.\nDúvidas: tragam a saída do R, não só a pergunta.\n\n\n\n\n\n\n\nRegra da casa\n\n\nQuem não escreve código também precisa saber ler código: toda saída do R será interpretada em voz alta na aula."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#ferramentas",
+    "href": "old/01_apresentacao.html#ferramentas",
+    "title": "Apresentação da disciplina",
+    "section": "Ferramentas",
+    "text": "Ferramentas\n\n\n\nFerramenta\nPara quê\n\n\n\n\nR (versão 4.3.3)\nlinguagem de análise e gráficos\n\n\nPositron ou RStudio\neditor para escrever e rodar código\n\n\nQuarto\ntransformar código em documentos e slides\n\n\ntidyverse\nler, transformar e visualizar dados\n\n\nbroom\nconverter modelos em tabelas organizadas\n\n\ncar e performance\ndiagnóstico dos modelos (VIF, resíduos)\n\n\n\n\nTudo já instalado neste ambiente: tidyverse 2.0.0, broom 1.0.5, car 3.1.2, performance 0.10.8 e corrplot 0.92. Confira com installed.packages()."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#reprodutibilidade",
+    "href": "old/01_apresentacao.html#reprodutibilidade",
+    "title": "Apresentação da disciplina",
+    "section": "Reprodutibilidade",
+    "text": "Reprodutibilidade\n\nScript comentado: cada bloco diz o que faz e por quê.\nset.seed() antes de qualquer simulação: o resultado se repete.\nPastas fixas: dados/, R/, figuras/, texto/.\nGit: cada versão da análise registrada — nada de final_v3_definitivo.R.\nsessionInfo() no fim: registra versões do R e dos pacotes.\n\n\n\n\n\n\n\nTeste simples\n\n\nPeça a um colega para rodar seu script do zero. Se funcionar sem você explicar nada, é reprodutível."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#exercícios",
+    "href": "old/01_apresentacao.html#exercícios",
+    "title": "Apresentação da disciplina",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nInstale o R e o Positron (ou RStudio) e abra o projeto slides_eae2.\nRode o script R/00_simula_dados.R e confirme: 900 linhas e 13 colunas?\nExplore a base com glimpse() e summary(). Qual variável tem maior variação relativa?\nCalcule a prevalência de baixo peso e de mortalidade neonatal na base.\nEscreva em uma frase a pergunta do seu projeto e o desfecho que quer explicar."
+  },
+  {
+    "objectID": "old/01_apresentacao.html#resumo-do-módulo",
+    "href": "old/01_apresentacao.html#resumo-do-módulo",
+    "title": "Apresentação da disciplina",
+    "section": "Resumo do módulo",
+    "text": "Resumo do módulo\n\nO curso vai do descrever (EAE I) ao modelar (EAE II).\nToda análise começa pela pergunta epidemiológica e pelo tipo de variável.\nUsaremos uma coorte simulada de 900 nascimentos, com 13 variáveis.\nModelo é representação simplificada: útil, nunca completa.\nR + Quarto + script comentado = análise reprodutível.\n\n\nPróximo módulo: a correlação — como saber, antes de qualquer modelo, se duas variáveis numéricas caminham juntas."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#qual-problema-queremos-investigar",
+    "href": "old/03_regressao_linear_simples.html#qual-problema-queremos-investigar",
+    "title": "Regressão linear simples",
+    "section": "Qual problema queremos investigar?",
+    "text": "Qual problema queremos investigar?\n\nPodemos prever o peso ao nascer de um bebê a partir da idade gestacional? E com que margem de erro essa previsão vem?\n\n\nA correlação já mostrou que peso e idade gestacional se associam (\\(r = 0{,}60\\)).\nMas ela não diz quanto o peso muda a cada semana de gestação.\nA regressão linear simples responde a essa pergunta com uma equação.\n\n\nA correlação diz “as duas variáveis caminham juntas”; a regressão diz “quanto, com que sinal e com que erro”."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#da-correlação-à-reta-o-que-ganhamos",
+    "href": "old/03_regressao_linear_simples.html#da-correlação-à-reta-o-que-ganhamos",
+    "title": "Regressão linear simples",
+    "section": "Da correlação à reta: o que ganhamos?",
+    "text": "Da correlação à reta: o que ganhamos?\n\nQuantificar: a regressão devolve gramas por semana — um número com unidade e sentido clínico.\nPrever: a reta estima o peso esperado para qualquer idade gestacional dentro do que observamos.\nMedir incerteza: erro padrão, intervalo de confiança do coeficiente e intervalo de predição.\nDescrever tendências: a reta é o resumo mais simples de uma relação monotônica.\nBase para o próximo passo: a regressão múltipla é essa mesma reta com mais de um preditor.\n\n\nPor que uma reta? Porque ela representa a hipótese mais simples: a cada semana, o peso médio muda sempre a mesma quantidade."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#a-equação-da-reta",
+    "href": "old/03_regressao_linear_simples.html#a-equação-da-reta",
+    "title": "Regressão linear simples",
+    "section": "A equação da reta",
+    "text": "A equação da reta\n\n\n\\[\\hat{y} = \\beta_0 + \\beta_1 x\\]\n\n\\(\\hat{y}\\) (“y chapéu”): o peso previsto pela reta, em gramas.\n\\(x\\): idade gestacional, em semanas.\n\\(\\beta_0\\): o intercepto — o valor de \\(\\hat{y}\\) quando \\(x = 0\\).\n\\(\\beta_1\\): a inclinação — quantos gramas o peso muda por semana.\nResíduo: \\(y - \\hat{y}\\), a distância vertical entre o ponto e a reta."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#como-o-r-escolhe-a-reta-mínimos-quadrados",
+    "href": "old/03_regressao_linear_simples.html#como-o-r-escolhe-a-reta-mínimos-quadrados",
+    "title": "Regressão linear simples",
+    "section": "Como o R escolhe a reta: mínimos quadrados",
+    "text": "Como o R escolhe a reta: mínimos quadrados\n\nExistem infinitas retas possíveis; precisamos de um critério para eleger uma.\nO critério é minimizar a soma dos resíduos ao quadrado.\n\n\\[\\sum_{i=1}^{n}\\left(y_i - \\hat{y}_i\\right)^2 \\;\\longrightarrow\\; \\text{mínimo}\\]\n\n\\(y_i\\): peso observado do bebê \\(i\\); \\(\\hat{y}_i\\): peso que a reta prevê para ele.\nElevar ao quadrado impede que resíduos positivos e negativos se cancelem.\nTambém pune mais os erros grandes do que os pequenos.\n\n\nEsse é o método de mínimos quadrados ordinários (MQO), usado pela função lm(). Consequência: um outlier distante “puxa” a reta com força — por isso o diagnóstico do slide 14 importa."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#ajustando-o-modelo-no-r",
+    "href": "old/03_regressao_linear_simples.html#ajustando-o-modelo-no-r",
+    "title": "Regressão linear simples",
+    "section": "Ajustando o modelo no R",
+    "text": "Ajustando o modelo no R\n\nmodelo &lt;- lm(peso_nasc ~ idade_gest, data = dados)\nsummary(modelo)\n\n\nCall:\nlm(formula = peso_nasc ~ idade_gest, data = dados)\n\nResiduals:\n     Min       1Q   Median       3Q      Max \n-1170.43  -272.86    -8.76   275.75  1490.36 \n\nCoefficients:\n             Estimate Std. Error t value Pr(&gt;|t|)    \n(Intercept) -3183.080    286.952  -11.09   &lt;2e-16 ***\nidade_gest    165.988      7.377   22.50   &lt;2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nResidual standard error: 400.1 on 898 degrees of freedom\nMultiple R-squared:  0.3605,    Adjusted R-squared:  0.3598 \nF-statistic: 506.3 on 1 and 898 DF,  p-value: &lt; 2.2e-16\n\n\n\nlm() significa linear model: “peso explicado por idade gestacional”. summary() reúne coeficientes, erros padrão, p-valores, R² e erro padrão residual."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#interpretando-o-coeficiente-beta_1",
+    "href": "old/03_regressao_linear_simples.html#interpretando-o-coeficiente-beta_1",
+    "title": "Regressão linear simples",
+    "section": "Interpretando o coeficiente \\(\\beta_1\\)",
+    "text": "Interpretando o coeficiente \\(\\beta_1\\)\n\nCada semana adicional de gestação se associa a cerca de 166 g a mais de peso ao nascer (estimativa: 166 g/semana).\n\n\nUnidade: gramas por semana — o número tem escala e significado clínico.\nSinal: positivo; mais tempo de gestação, mais peso médio.\nMagnitude: 10 semanas a mais equivalem a cerca de 1.660 g.\nComparação: o desvio-padrão do peso na coorte é 500 g; uma semana vale um terço dele.\nAlcance: é a variação média na coorte, não a de um bebê específico.\n\n\nAssociação média não é efeito individual: dois bebês com a mesma idade gestacional diferem por muitos outros fatores."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#o-intercepto-3.183-g-não-faz-sentido",
+    "href": "old/03_regressao_linear_simples.html#o-intercepto-3.183-g-não-faz-sentido",
+    "title": "Regressão linear simples",
+    "section": "O intercepto: −3.183 g não faz sentido",
+    "text": "O intercepto: −3.183 g não faz sentido\n\nO intercepto é o peso previsto para 0 semanas de gestação — um valor que não existe. Ele serve para posicionar a reta, não para ser interpretado.\n\n\nA reta precisa de um ponto de partida; o intercepto é esse ponto.\nA idade gestacional observada vai de 30,8 a 42 semanas; zero está fora da faixa.\nPrever fora da faixa dos dados é extrapolação, e ela é arriscada.\nO mesmo vale para idade, tempo de acompanhamento ou dose: zero raramente é real.\nRegra prática: reporte o intercepto, mas não o leia biologicamente.\n\n\nO intercepto só ganha sentido quando \\(x = 0\\) é um cenário real — por exemplo, o grupo de referência em uma variável categórica."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#precisão-intervalo-de-confiança-e-p-valor",
+    "href": "old/03_regressao_linear_simples.html#precisão-intervalo-de-confiança-e-p-valor",
+    "title": "Regressão linear simples",
+    "section": "Precisão: intervalo de confiança e p-valor",
+    "text": "Precisão: intervalo de confiança e p-valor\n\ntidy(modelo, conf.int = TRUE)\n\n# A tibble: 2 × 7\n  term        estimate std.error statistic  p.value conf.low conf.high\n  &lt;chr&gt;          &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;\n1 (Intercept)   -3183.    287.       -11.1 6.93e-27   -3746.    -2620.\n2 idade_gest      166.      7.38      22.5 2.90e-89     152.      180.\n\n\n\nEstimate 166 e Std. Error 7,4 g: a estimativa e sua incerteza amostral.\nIC95% de 152 a 180 g: faixa plausível para o coeficiente na população.\np-valor &lt; 0,001: probabilidade de um coeficiente tão distante de zero se não houvesse associação.\nO p-valor mede evidência, não força: um efeito pequeno pode ter p minúsculo com n = 900.\n\n\nA largura do IC depende do tamanho da amostra e da variabilidade dos resíduos — não da “qualidade” da causalidade."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#qualidade-do-ajuste-r²-e-erro-padrão-residual",
+    "href": "old/03_regressao_linear_simples.html#qualidade-do-ajuste-r²-e-erro-padrão-residual",
+    "title": "Regressão linear simples",
+    "section": "Qualidade do ajuste: R² e erro padrão residual",
+    "text": "Qualidade do ajuste: R² e erro padrão residual\n\nglance(modelo) |&gt; select(r.squared, adj.r.squared, sigma)\n\n# A tibble: 1 × 3\n  r.squared adj.r.squared sigma\n      &lt;dbl&gt;         &lt;dbl&gt; &lt;dbl&gt;\n1     0.361         0.360  400.\n\n\n\nR² = 0,36: 36% da variação do peso acompanha a idade gestacional.\nOs 64% restantes vêm de genética, nutrição, tabagismo, sexo e assistência ao parto.\nErro padrão residual ≈ 400 g: erro típico ao prever o peso de um bebê.\nR² baixo não invalida o modelo: ele mede quanto se explica, não se a relação existe.\nEm Epidemiologia, R² entre 0,2 e 0,4 costuma descrever tendências populacionais úteis.\n\n\nO erro padrão residual é a medida mais prática para previsão: quanto menor, mais estreita a faixa de erro esperada."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#prevendo-com-predict",
+    "href": "old/03_regressao_linear_simples.html#prevendo-com-predict",
+    "title": "Regressão linear simples",
+    "section": "Prevendo com predict()",
+    "text": "Prevendo com predict()\n\nnovos &lt;- tibble(idade_gest = c(36, 39, 41))\npredict(modelo, newdata = novos, interval = \"confidence\") |&gt; round(0)\n\n   fit  lwr  upr\n1 2792 2744 2841\n2 3290 3264 3317\n3 3622 3582 3663\n\npredict(modelo, newdata = novos, interval = \"prediction\") |&gt; round(0)\n\n   fit  lwr  upr\n1 2792 2006 3579\n2 3290 2505 4076\n3 3622 2836 4409\n\n\n\nfit: o peso médio previsto para cada idade gestacional.\nconfidence: faixa provável para a média dos bebês daquela idade.\nprediction: faixa provável para um bebê — sempre mais larga.\nA 39 semanas: média de 3.290 g (3.264–3.317); um bebê, de 2.505 a 4.076 g.\n\n\nUse o intervalo de confiança para falar de grupos e o de predição para falar de indivíduos — confundi-los é um erro frequente em laudos."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#os-pressupostos-em-linguagem-intuitiva",
+    "href": "old/03_regressao_linear_simples.html#os-pressupostos-em-linguagem-intuitiva",
+    "title": "Regressão linear simples",
+    "section": "Os pressupostos, em linguagem intuitiva",
+    "text": "Os pressupostos, em linguagem intuitiva\n\n\n\nLinearidade: a média de \\(y\\) muda de forma reta com \\(x\\). Se falha, a inclinação fica enviesada.\nIndependência: uma observação não informa sobre outra. Se falha, o IC fica estreito demais.\nHomocedasticidade: a dispersão dos resíduos é constante ao longo da reta. Se falha, os ICs ficam errados.\nNormalidade: os resíduos seguem um sino centrado em zero. Afeta ICs e p-valores, sobretudo em amostras pequenas.\n\n\n\n\n\nPainel de diagnóstico do modelo peso ao nascer x idade gestacional.\n\n\n\nNenhum pressuposto precisa ser perfeito: o que importa é se o desvio é grande o bastante para distorcer as conclusões."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#diagnóstico-na-prática-plotmodelo",
+    "href": "old/03_regressao_linear_simples.html#diagnóstico-na-prática-plotmodelo",
+    "title": "Regressão linear simples",
+    "section": "Diagnóstico na prática: plot(modelo)",
+    "text": "Diagnóstico na prática: plot(modelo)\n\npar(mfrow = c(2, 2), mar = c(3.0, 4.2, 1.4, 0.6), mgp = c(2, 0.6, 0),\n    cex = 1, cex.axis = 0.9, cex.lab = 0.95)\nplot(modelo, id.n = 2)\n\n\n\n\n\n\n\n\n\n\n\n\nResíduos × ajustados: sem curva nem funil — linearidade e variância ok.\nQ-Q normal: pontos sobre a linha — resíduos próximos do normal.\n\n\n\nEscala-localização: linha horizontal estável — variância constante.\nResíduos × alavancagem: bordas e linhas de Cook pedem atenção."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#quando-o-pressuposto-falha",
+    "href": "old/03_regressao_linear_simples.html#quando-o-pressuposto-falha",
+    "title": "Regressão linear simples",
+    "section": "Quando o pressuposto falha",
+    "text": "Quando o pressuposto falha\n\nmlog &lt;- lm(log(peso_nasc) ~ idade_gest, data = dados)\nmquad &lt;- lm(peso_nasc ~ idade_gest + I(idade_gest^2), data = dados)\nglance(mlog) |&gt; select(r.squared, sigma)\n\n# A tibble: 1 × 2\n  r.squared sigma\n      &lt;dbl&gt; &lt;dbl&gt;\n1     0.402 0.125\n\ntidy(mquad) |&gt; select(term, estimate, p.value)\n\n# A tibble: 3 × 3\n  term            estimate p.value\n  &lt;chr&gt;              &lt;dbl&gt;   &lt;dbl&gt;\n1 (Intercept)     -5429.    0.0925\n2 idade_gest        287.    0.0971\n3 I(idade_gest^2)    -1.61  0.484 \n\n\n\nRelação curva: acrescente um termo quadrático I(x^2) e teste o coeficiente.\nNa coorte o termo quadrático não acrescenta nada (p = 0,48): a reta basta.\nDispersão crescente: transforme o desfecho com log() ou use erros robustos.\nCom log(peso), a inclinação vira 5,9% por semana e o R² sobe para 0,40.\nO que não fazer: excluir pontos sem critério ou escolher o modelo só pelo R²."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#outliers-e-observações-influentes",
+    "href": "old/03_regressao_linear_simples.html#outliers-e-observações-influentes",
+    "title": "Regressão linear simples",
+    "section": "Outliers e observações influentes",
+    "text": "Outliers e observações influentes\n\n\n\ncozinha &lt;- cooks.distance(modelo)\nlimiar &lt;- 4 / nrow(dados)\nsum(cozinha &gt; limiar)\n\n[1] 38\n\n\n\n\n\n\n\nid\nIG (sem)\nPeso (g)\nCook\nRes. padronizado\n\n\n\n\n263\n32,2\n1.493\n0,023\n-1,685\n\n\n843\n32,7\n1.561\n0,021\n-1,721\n\n\n366\n32,0\n1.596\n0,016\n-1,343\n\n\n719\n41,2\n4.927\n0,015\n3,183\n\n\n786\n33,4\n1.725\n0,015\n-1,599\n\n\n\n\n\n\n\nResíduo grande: ponto longe da reta; pode ser erro de digitação ou caso atípico.\nAlavancagem: idade gestacional extrema puxa a reta mesmo com resíduo pequeno.\nDistância de Cook: combina as duas; acima de \\(4/n\\) merece conferência.\nNa coorte, 38 pontos passam do limiar, mas o maior Cook é 0,023: influência pequena.\nNenhum valor próximo de 1: o modelo não depende de uma única observação.\nAntes de excluir, investigue: confira o prontuário e justifique no texto."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#como-escrever-o-resultado",
+    "href": "old/03_regressao_linear_simples.html#como-escrever-o-resultado",
+    "title": "Regressão linear simples",
+    "section": "Como escrever o resultado",
+    "text": "Como escrever o resultado\n\nNa coorte de 900 nascimentos, cada semana adicional de idade gestacional associou-se a um aumento médio de 166 g no peso ao nascer (IC95% 152–180; \\(p &lt; 0{,}001\\)). A idade gestacional respondeu por cerca de 36% da variação do peso (\\(R^2 = 0{,}36\\)), com erro padrão residual de 400 g — ou seja, previsões individuais erram tipicamente por esse montante. O intercepto (−3.183 g) é uma extrapolação para 0 semanas e não tem interpretação biológica.\n\nUm bom parágrafo de regressão traz:\n\nO modelo, o desfecho, a exposição e o tamanho da amostra.\nO coeficiente com unidade e intervalo de confiança de 95%.\nA qualidade do ajuste (R² e erro padrão residual).\nO que o resultado não permite concluir: causalidade."
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#exercícios",
+    "href": "old/03_regressao_linear_simples.html#exercícios",
+    "title": "Regressão linear simples",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nAjuste peso_nasc ~ idade_gest apenas entre bebês a termo. A inclinação muda? Por quê?\nInterprete o coeficiente de lm(peso_nasc ~ tabagismo, data = dados): −191 g.\nUse predict() para 37 e 42 semanas e compare com as médias observadas (3.047 e 3.767 g).\nInvestigue a observação de id 263: resíduo, alavancagem e Cook. Excluiria esse dado?\nAjuste peso_nasc ~ renda_sm. O que um R² de 0,05 diz sobre renda como preditora isolada?"
+  },
+  {
+    "objectID": "old/03_regressao_linear_simples.html#resumo-do-módulo",
+    "href": "old/03_regressao_linear_simples.html#resumo-do-módulo",
+    "title": "Regressão linear simples",
+    "section": "Resumo do módulo",
+    "text": "Resumo do módulo\n\nA regressão linear quantifica a associação em unidades reais: gramas por semana.\nA reta de mínimos quadrados minimiza a soma dos resíduos ao quadrado.\nO coeficiente vem com IC95% e p-valor; o intercepto nem sempre tem leitura.\nR² e erro residual medem o ajuste — não a causalidade nem a relevância clínica.\nDiagnóstico sempre: linearidade, dispersão, normalidade e observações influentes.\n\n\nPróximo módulo: como estimar o efeito da idade gestacional ajustado por tabagismo, renda e sexo — e por que isso exige pensar em confundimento com DAGs (Módulo 4)."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#qual-problema-queremos-investigar",
+    "href": "old/05_regressao_linear_multipla.html#qual-problema-queremos-investigar",
+    "title": "Regressão linear múltipla",
+    "section": "Qual problema queremos investigar?",
+    "text": "Qual problema queremos investigar?\n\nEm uma coorte de 900 nascimentos, o tabagismo materno reduz o peso ao nascer mesmo depois de considerar a idade gestacional e a renda da família?\n\nPor que a regressão simples não responde sozinha:\n\nEla compara dois fatores por vez e ignora todo o restante.\nFumantes podem diferir das não fumantes em idade gestacional e renda.\nSe essas diferenças também mexem no peso, o efeito medido fica contaminado.\nA regressão múltipla separa o que é efeito do tabagismo do que é dos demais fatores.\n\n\n\n\n\n\n\nO que entra no modelo\n\n\nIdade gestacional, tabagismo e renda familiar — escolhidos pelo conhecimento do problema e pelo DAG (Módulo 4), não pela significância."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#por-que-a-regressão-simples-não-basta",
+    "href": "old/05_regressao_linear_multipla.html#por-que-a-regressão-simples-não-basta",
+    "title": "Regressão linear múltipla",
+    "section": "Por que a regressão simples não basta",
+    "text": "Por que a regressão simples não basta\n\nO efeito bruto mistura o efeito real do tabagismo com o efeito dos confundidores — variáveis que influenciam a exposição e o desfecho ao mesmo tempo.\n\n\n\n\n\n\nEsquerda: o contraste bruto. Direita: a mesma relação dentro de faixas de renda.\n\n\n\n\n\n\nA renda abre dois caminhos: um para o tabagismo, outro para o peso.\n\n\n\n\nNa coorte, a diferença bruta de peso entre fumantes e não fumantes é de −191 g. Parte dela vem do perfil das fumantes — menor renda familiar (2,5 vs. 3,4 salários mínimos) e outros fatores socioeconômicos. O modelo múltiplo estima o que sobra depois de descontar isso."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#a-equação-com-várias-variáveis",
+    "href": "old/05_regressao_linear_multipla.html#a-equação-com-várias-variáveis",
+    "title": "Regressão linear múltipla",
+    "section": "A equação com várias variáveis",
+    "text": "A equação com várias variáveis\n\\[\n\\hat{y} = \\beta_0 + \\beta_1 x_1 + \\beta_2 x_2 + \\cdots + \\beta_k x_k\n\\]\n\n\\(\\hat{y}\\): peso esperado (em gramas) para uma combinação de características.\n\\(\\beta_0\\): valor esperado quando todas as \\(x\\) valem zero — quase sempre uma extrapolação.\n\\(\\beta_j\\): quanto \\(\\hat{y}\\) muda quando \\(x_j\\) sobe uma unidade, com as demais fixas.\n\\(x_1, \\dots, x_k\\): as variáveis explicativas — aqui, idade gestacional, tabagismo e renda.\n\\(k\\): o número de variáveis explicativas; neste modelo, \\(k = 3\\).\n\n\nEm relação à regressão simples, a lógica é a mesma: só muda o número de eixos. A reta vira um plano — impossível de desenhar, fácil de calcular.\n\n\n\n\n\n\n\nTudo é estimado de uma vez\n\n\nO R calcula os \\(k+1\\) coeficientes juntos, para que o conjunto descreva os dados com o menor erro possível. Um \\(\\beta_j\\) depende dos demais termos do modelo."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#mantendo-as-demais-variáveis-constantes",
+    "href": "old/05_regressao_linear_multipla.html#mantendo-as-demais-variáveis-constantes",
+    "title": "Regressão linear múltipla",
+    "section": "“Mantendo as demais variáveis constantes”",
+    "text": "“Mantendo as demais variáveis constantes”\nEssa frase é o coração da interpretação múltipla: cada coeficiente compara pessoas iguais em tudo o mais.\n\nDuas mães com a mesma idade gestacional e a mesma renda, uma fumante e outra não: −166 g.\nDuas mães que diferem em um salário mínimo de renda, ambas não fumantes e na mesma idade gestacional: +37 g.\nNenhum desses pares precisa existir na amostra: o modelo os constrói ao descontar os outros fatores.\n\n\n# duas mães: 39 semanas, renda de 3 salários mínimos, uma fumante\nnovas &lt;- tibble(idade_gest = 39, renda_sm = 3,\n                tabagismo = factor(c(\"Nao\", \"Sim\"), levels = c(\"Nao\", \"Sim\")))\npredict(lm(peso_nasc ~ idade_gest + tabagismo + renda_sm, dados),\n        newdata = novas) |&gt; round()\n\n   1    2 \n3310 3144 \n\n\n\nO modelo prevê 3.310 g e 3.144 g: a diferença são os 166 g do coeficiente. Suba a renda de 3 para 4 e o peso esperado cresce 37 g.\n\n\n\n\n\n\n\nO coeficiente é uma comparação ajustada\n\n\nSem o “tudo o mais constante”, o número não tem sentido. Ele não descreve fumantes e não fumantes reais — descreve a diferença que restaria se os dois grupos tivessem a mesma idade gestacional e a mesma renda."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#ajustando-o-modelo-no-r",
+    "href": "old/05_regressao_linear_multipla.html#ajustando-o-modelo-no-r",
+    "title": "Regressão linear múltipla",
+    "section": "Ajustando o modelo no R",
+    "text": "Ajustando o modelo no R\n\n\n\nmodelo &lt;- lm(peso_nasc ~ idade_gest + tabagismo + renda_sm,\n             data = dados)\nsummary(modelo)\n\n\nO + significa “e também”, não soma de resultados. Cada termo entra como uma variável explicativa.\n\n\n\n\n\nCall:\nlm(formula = peso_nasc ~ idade_gest + tabagismo + renda_sm, data = dados)\n\nResiduals:\n     Min       1Q   Median       3Q      Max \n-1131.85  -269.05    -3.73   256.80  1284.11 \n\nCoefficients:\n              Estimate Std. Error t value Pr(&gt;|t|)    \n(Intercept)  -3175.456    275.304 -11.534  &lt; 2e-16 ***\nidade_gest     163.451      7.092  23.048  &lt; 2e-16 ***\ntabagismoSim  -165.541     33.834  -4.893 1.18e-06 ***\nrenda_sm        36.949      5.542   6.666 4.58e-11 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\nResidual standard error: 383.8 on 896 degrees of freedom\nMultiple R-squared:  0.4128,    Adjusted R-squared:  0.4108 \nF-statistic: 209.9 on 3 and 896 DF,  p-value: &lt; 2.2e-16"
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#lendo-os-coeficientes-um-a-um",
+    "href": "old/05_regressao_linear_multipla.html#lendo-os-coeficientes-um-a-um",
+    "title": "Regressão linear múltipla",
+    "section": "Lendo os coeficientes um a um",
+    "text": "Lendo os coeficientes um a um\n\ntidy(modelo, conf.int = TRUE) |&gt;\n  mutate(estimate = round(estimate, 1),\n         ic = sprintf(\"%.1f a %.1f\", conf.low, conf.high),\n         p = if_else(p.value &lt; 0.001, \"&lt; 0,001\", sprintf(\"%.3f\", p.value))) |&gt;\n  select(term, estimate, ic, p) |&gt;\n  as.data.frame()\n\n          term estimate                ic       p\n1  (Intercept)  -3175.5 -3715.8 a -2635.1 &lt; 0,001\n2   idade_gest    163.5     149.5 a 177.4 &lt; 0,001\n3 tabagismoSim   -165.5    -231.9 a -99.1 &lt; 0,001\n4     renda_sm     36.9       26.1 a 47.8 &lt; 0,001\n\n\n\nIntercepto (−3.175 g): peso esperado com 0 semanas e renda zero; extrapolação, só ancora a reta.\nIdade gestacional (+163 g): cada semana a mais acrescenta 163 g, com tabagismo e renda fixos.\nTabagismo (−166 g): fumar reduz o peso esperado em 166 g, mantendo os demais fatores constantes.\nRenda (+37 g): cada salário mínimo a mais acrescenta 37 g, mantendo os demais fatores constantes.\n\n\nCada linha é uma comparação ajustada: leia sempre “com as demais variáveis fixas”. Os nomes em term são como o R grava cada variável."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#bruto-x-ajustado",
+    "href": "old/05_regressao_linear_multipla.html#bruto-x-ajustado",
+    "title": "Regressão linear múltipla",
+    "section": "Bruto x ajustado",
+    "text": "Bruto x ajustado\n\nbruto &lt;- c(coef(lm(peso_nasc ~ idade_gest, dados))[2],\n           coef(lm(peso_nasc ~ tabagismo, dados))[2],\n           coef(lm(peso_nasc ~ renda_sm, dados))[2])\n\ntibble(Variável = c(\"Idade gestacional (por semana)\", \"Tabagismo (sim vs. não)\",\n                    \"Renda (por salário mínimo)\"),\n       `Bruto (g)` = round(bruto), `Ajustado (g)` = round(coef(modelo)[-1]),\n       `Mudança (g)` = `Ajustado (g)` - `Bruto (g)`) |&gt;\n  knitr::kable(align = \"lccc\")\n\n\n\n\n\n\n\n\n\n\nVariável\nBruto (g)\nAjustado (g)\nMudança (g)\n\n\n\n\nIdade gestacional (por semana)\n166\n163\n-3\n\n\nTabagismo (sim vs. não)\n-191\n-166\n25\n\n\nRenda (por salário mínimo)\n49\n37\n-12\n\n\n\n\n\nA lição:\n\nO efeito do tabagismo passou de −190,5 g para −165,5 g.\nParte do efeito bruto era confundimento: as fumantes tinham menor renda familiar, associada a bebês mais leves por outros caminhos.\nO ajuste reduziu a magnitude — não eliminou: o efeito continua claro e preciso."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#r²-e-r²-ajustado",
+    "href": "old/05_regressao_linear_multipla.html#r²-e-r²-ajustado",
+    "title": "Regressão linear múltipla",
+    "section": "R² e R² ajustado",
+    "text": "R² e R² ajustado\n\nm1 &lt;- lm(peso_nasc ~ idade_gest, dados)\nm2 &lt;- lm(peso_nasc ~ idade_gest + tabagismo + renda_sm, dados)\nm3 &lt;- lm(peso_nasc ~ idade_gest + tabagismo + renda_sm + consultas_prenatal, dados)\n\ntibble(modelo = c(\"idade gestacional\", \"+ tabagismo + renda\", \"+ consultas\"),\n       R2 = map_dbl(list(m1, m2, m3), function(m) summary(m)$r.squared),\n       R2_ajustado = map_dbl(list(m1, m2, m3), function(m) summary(m)$adj.r.squared)) |&gt;\n  mutate(across(where(is.numeric), \\(x) sub(\".\", \",\", sprintf(\"%.4f\", x), fixed = TRUE)))\n\n# A tibble: 3 × 3\n  modelo              R2     R2_ajustado\n  &lt;chr&gt;               &lt;chr&gt;  &lt;chr&gt;      \n1 idade gestacional   0,3605 0,3598     \n2 + tabagismo + renda 0,4128 0,4108     \n3 + consultas         0,4129 0,4102     \n\n\n\nO R² nunca diminui ao acrescentar variáveis — nem uma coluna de números aleatórios.\nAs consultas de pré-natal elevam o R² de 0,4128 para 0,4129: quase nada.\nO R² ajustado desconta cada termo extra e cai de 0,4108 para 0,4102.\n\n\n\n\n\n\n\nEscolha pelo problema, não pelo R²\n\n\nR² alto não garante bom modelo, e R² baixo não invalida uma associação relevante. Escolha as variáveis pelo desenho do estudo e pelo DAG (Módulo 4)."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#multicolinearidade",
+    "href": "old/05_regressao_linear_multipla.html#multicolinearidade",
+    "title": "Regressão linear múltipla",
+    "section": "Multicolinearidade",
+    "text": "Multicolinearidade\nMulticolinearidade: duas ou mais variáveis explicativas carregam quase a mesma informação.\n\nNa coorte, renda e consultas de pré-natal têm \\(r = 0{,}64\\): mais renda, mais consultas.\nO modelo não consegue separar o efeito de cada uma: os erros-padrão inflam.\nSinal de alerta: VIF acima de 5 (acima de 10, problema sério).\n\n\nmodelo4 &lt;- lm(peso_nasc ~ idade_gest + tabagismo + renda_sm + consultas_prenatal,\n              dados)\nvif &lt;- car::vif(modelo4)\ntibble(variavel = names(vif), VIF = round(vif, 2))\n\n# A tibble: 4 × 2\n  variavel             VIF\n  &lt;chr&gt;              &lt;dbl&gt;\n1 idade_gest          1.01\n2 tabagismo           1.02\n3 renda_sm            1.73\n4 consultas_prenatal  1.71\n\n\n\nAqui o VIF fica em torno de 1,7: existe redundância entre renda e consultas, mas o modelo ainda é estável. Se o VIF passasse de 5, ficaríamos com uma delas ou com um índice que resuma as duas."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#interação-modificação-de-efeito",
+    "href": "old/05_regressao_linear_multipla.html#interação-modificação-de-efeito",
+    "title": "Regressão linear múltipla",
+    "section": "Interação (modificação de efeito)",
+    "text": "Interação (modificação de efeito)\nInteração: o efeito de uma variável depende do valor de outra. No R, o * inclui os dois efeitos principais e o produto.\n\nmodelo_int &lt;- lm(peso_nasc ~ idade_gest * sexo, dados)\n\ntidy(modelo_int, conf.int = TRUE) |&gt;\n  mutate(term = c(\"(Intercepto)\", \"Idade gestacional\", \"Sexo masculino\",\n                  \"Idade gest. x sexo masculino\"),\n         estimate = round(estimate, 1),\n         ic = sprintf(\"%.1f a %.1f\", conf.low, conf.high),\n         p = if_else(p.value &lt; 0.001, \"&lt; 0,001\", sprintf(\"%.3f\", p.value))) |&gt;\n  select(term, estimate, ic, p) |&gt;\n  as.data.frame()\n\n                          term estimate                ic       p\n1                 (Intercepto)  -3461.6 -4240.2 a -2683.0 &lt; 0,001\n2            Idade gestacional    171.6     151.6 a 191.6 &lt; 0,001\n3               Sexo masculino    506.4   -608.4 a 1621.3   0.373\n4 Idade gest. x sexo masculino     -9.9      -38.6 a 18.8   0.498\n\n\n\nMeninas: cerca de 172 g por semana de gestação.\nMeninos: 172 − 9,9 = 162 g por semana.\nA diferença entre esses ganhos é o termo de interação: −9,9 g/semana.\nIC95% de −38,6 a 18,8 e \\(p = 0{,}50\\): sem evidência de modificação de efeito.\n\n\nComo a interação não foi significativa, o modelo sem interação é mais simples e igualmente adequado — o ganho por semana parece valer para os dois sexos."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#por-que-não-usar-seleção-stepwise-cega",
+    "href": "old/05_regressao_linear_multipla.html#por-que-não-usar-seleção-stepwise-cega",
+    "title": "Regressão linear múltipla",
+    "section": "Por que não usar seleção stepwise cega",
+    "text": "Por que não usar seleção stepwise cega\n\nO step() testa muitas combinações e escolhe pelo p-valor ou pelo AIC.\nTestar dezenas de modelos infla o risco de falso positivo: p-hacking.\nPequenas mudanças nos dados podem trocar o modelo escolhido: instabilidade.\nA saída omite variáveis de desenho e confundidores necessários.\nEscolha pelo DAG e pelo conhecimento clínico (Módulo 4), não pela significância.\n\n\n\n\n\n\n\nRegra prática\n\n\nListe os candidatos antes de olhar os dados. Ajuste os confundidores indicados pelo DAG, mantenha as variáveis de desenho e reporte o modelo completo."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#diagnóstico-do-modelo-múltiplo",
+    "href": "old/05_regressao_linear_multipla.html#diagnóstico-do-modelo-múltiplo",
+    "title": "Regressão linear múltipla",
+    "section": "Diagnóstico do modelo múltiplo",
+    "text": "Diagnóstico do modelo múltiplo\n\npar(mfrow = c(1, 4), mar = c(4, 4, 2, 1))\nplot(modelo)\n\n\n\n\n\n\n\n\n\n\n\nResíduos x ajustados: nuvem sem forma, centrada em zero.\nQ-Q: pontos sobre a reta: resíduos quase normais.\n\n\n\nEscala-localização: dispersão constante (homocedasticidade).\nCook: máximo de 0,022 — bem abaixo de 1.\n\n\n\nOs quatro painéis são tranquilizadores: sem padrão curvo, sem funil e resíduos aproximadamente normais (Shapiro-Wilk, \\(p\\) = 0,31)."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#apresentando-os-resultados",
+    "href": "old/05_regressao_linear_multipla.html#apresentando-os-resultados",
+    "title": "Regressão linear múltipla",
+    "section": "Apresentando os resultados",
+    "text": "Apresentando os resultados\n\ntidy(modelo, conf.int = TRUE) |&gt;\n  filter(term != \"(Intercept)\") |&gt;\n  mutate(Variável = c(\"Idade gestacional (por semana)\",\n                      \"Tabagismo materno (sim vs. não)\",\n                      \"Renda familiar (por salário mínimo)\"),\n         `β (g)` = sprintf(\"%+.0f\", estimate),\n         `IC95%` = sprintf(\"%.0f a %.0f\", conf.low, conf.high),\n         p = if_else(p.value &lt; 0.001, \"&lt; 0,001\", sprintf(\"%.3f\", p.value))) |&gt;\n  select(Variável, `β (g)`, `IC95%`, p) |&gt;\n  knitr::kable(align = \"lccc\",\n               caption = \"Modelo: peso ao nascer ~ idade gestacional + tabagismo + renda (n = 900).\")\n\n\nModelo: peso ao nascer ~ idade gestacional + tabagismo + renda (n = 900).\n\n\nVariável\nβ (g)\nIC95%\np\n\n\n\n\nIdade gestacional (por semana)\n+163\n150 a 177\n&lt; 0,001\n\n\nTabagismo materno (sim vs. não)\n-166\n-232 a -99\n&lt; 0,001\n\n\nRenda familiar (por salário mínimo)\n+37\n26 a 48\n&lt; 0,001\n\n\n\n\n\nUma boa tabela precisa de:\n\nDesfecho e modelo no título, com o tamanho da amostra.\nEstimativa com unidade (g, semana, salário mínimo).\nIC95% ao lado da estimativa, não escondido no texto.\nValor de p (ou só “&lt; 0,001”) e a variável de referência."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#como-escrever-o-resultado",
+    "href": "old/05_regressao_linear_multipla.html#como-escrever-o-resultado",
+    "title": "Regressão linear múltipla",
+    "section": "Como escrever o resultado",
+    "text": "Como escrever o resultado\n\nNa coorte de nascimentos estudada (n = 900), após ajuste para idade gestacional e renda familiar, o tabagismo materno associou-se a uma redução média de 166 g no peso ao nascer (IC95% −232 a −99 g; \\(p &lt; 0{,}001\\)). Cada semana adicional de gestação correspondeu a +163 g (IC95% 150 a 177 g) e cada salário mínimo adicional de renda a +37 g (IC95% 26 a 48 g). O modelo explicou cerca de 41% da variação do peso (R² = 0,413; R² ajustado = 0,411; erro padrão residual de 384 g).\n\nO parágrafo responde, em ordem:\n\nQuem e quantos (coorte, n = 900).\nO que foi ajustado (idade gestacional e renda).\nEfeito principal com IC95% e p.\nQualidade do ajuste (R², erro residual) — sem exageros."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#exercícios",
+    "href": "old/05_regressao_linear_multipla.html#exercícios",
+    "title": "Regressão linear múltipla",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nAjuste lm(peso_nasc ~ idade_gest + renda_sm) e compare com o modelo de três variáveis. O coeficiente da renda mudou? Quanto?\nInclua escolaridade no modelo. Os coeficientes de tabagismo e renda se alteram? O que isso sugere?\nCalcule o VIF de um modelo que inclua renda e consultas de pré-natal. Há motivo para preocupação?\nTeste a interação tabagismo * sexo. O efeito do tabagismo difere entre meninos e meninas?\nEscreva um parágrafo com estimativa, IC95% e p do efeito do tabagismo, no formato do slide anterior."
+  },
+  {
+    "objectID": "old/05_regressao_linear_multipla.html#resumo-do-módulo",
+    "href": "old/05_regressao_linear_multipla.html#resumo-do-módulo",
+    "title": "Regressão linear múltipla",
+    "section": "Resumo do módulo",
+    "text": "Resumo do módulo\n\nA regressão múltipla estima o efeito de cada variável mantendo as demais constantes.\nO ajuste separa o efeito real do confundimento: o tabagismo foi de −190,5 g para −165,5 g.\nR² sempre sobe ao acrescentar variáveis; o R² ajustado penaliza termos inúteis.\nMulticolinearidade infla os erros-padrão: confira o VIF (aqui, cerca de 1,7).\nInteração indica modificação de efeito; se não é significativa, use o modelo mais simples.\n\n\nPróximo módulo: como o R estima os modelos — mínimos quadrados e máxima verossimilhança — e por que isso importa para a regressão logística."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#qual-problema-queremos-investigar",
+    "href": "old/07_regressao_logistica_simples.html#qual-problema-queremos-investigar",
+    "title": "Regressão logística simples",
+    "section": "Qual problema queremos investigar?",
+    "text": "Qual problema queremos investigar?\n\nEm uma coorte de 900 nascimentos, mulheres com pré-natal inadequado têm maior chance de ter um bebê com baixo peso ao nascer?\n\n\nO desfecho é binário: baixo_peso assume Sim (6,6% da coorte) ou Não.\nA exposição também é binária: prenatal_inadequado é Sim para 64% das mulheres.\nMédia não responde a pergunta: queremos uma probabilidade, entre 0 e 1.\nA pergunta tem a forma “quem está exposto tem mais eventos?”.\nOs parâmetros vêm da máxima verossimilhança, como vimos no Módulo 6."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#por-que-não-usar-uma-reta",
+    "href": "old/07_regressao_logistica_simples.html#por-que-não-usar-uma-reta",
+    "title": "Regressão logística simples",
+    "section": "Por que não usar uma reta?",
+    "text": "Por que não usar uma reta?\n\n\n\nUma reta pode prever probabilidade negativa ou acima de 100%.\nO resíduo só pode valer 0 ou 1: não há normalidade possível.\nA variância depende da média, e nenhuma correção resolve isso.\nPrecisamos de uma curva que respeite os limites 0 e 1.\n\n\n\n\n\nReta (tracejada) e curva logística (contínua) sobre o mesmo preditor."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#probabilidade-e-chance-não-são-a-mesma-coisa",
+    "href": "old/07_regressao_logistica_simples.html#probabilidade-e-chance-não-são-a-mesma-coisa",
+    "title": "Regressão logística simples",
+    "section": "Probabilidade e chance não são a mesma coisa",
+    "text": "Probabilidade e chance não são a mesma coisa\n\nProbabilidade: casos com o desfecho ÷ todas as pessoas do grupo.\nChance (odds): casos com o desfecho ÷ casos sem o desfecho.\nNo pré-natal inadequado, 50 de 580 bebês nasceram com baixo peso.\nProbabilidade: 50 ÷ 580 = 8,6%.\nChance: 50 ÷ 530 = 0,094, ou seja, cerca de 1 para 10,6.\n\n\nA probabilidade tem teto (100%); a chance não tem. Quando o evento é raro, os dois números ficam próximos: 8,6% e 0,094."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#a-razão-de-chances-or",
+    "href": "old/07_regressao_logistica_simples.html#a-razão-de-chances-or",
+    "title": "Regressão logística simples",
+    "section": "A razão de chances (OR)",
+    "text": "A razão de chances (OR)\n\n\n\n\nTabela 2x2: a e b no grupo exposto; c e d no grupo não exposto.\n\n\n\\[\nOR = \\frac{a/b}{c/d} = \\frac{a \\times d}{b \\times c}\n\\]\n\nA OR compara a chance do desfecho entre expostos e não expostos.\nOR = 1: chances iguais, sem associação.\nOR &gt; 1: maior chance entre os expostos.\nOR &lt; 1: menor chance entre os expostos."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#a-ideia-transformar-probabilidade-em-reta",
+    "href": "old/07_regressao_logistica_simples.html#a-ideia-transformar-probabilidade-em-reta",
+    "title": "Regressão logística simples",
+    "section": "A ideia: transformar probabilidade em reta",
+    "text": "A ideia: transformar probabilidade em reta\n\nO logito é o logaritmo da chance: \\(\\mathrm{logit}(p) = \\ln\\left(\\dfrac{p}{1-p}\\right)\\).\nNa escala do logito os valores vão de menos infinito a mais infinito.\nEntão cabe uma reta: \\(\\mathrm{logit}(p) = \\beta_0 + \\beta_1 x\\).\n\\(\\beta_0\\) é o logito de quem tem \\(x = 0\\) (aqui, pré-natal adequado).\n\\(\\beta_1\\) é quanto o logito sobe quando \\(x\\) passa de 0 para 1.\n\\(x\\) vale 0 para pré-natal adequado e 1 para inadequado.\n\n\nO R estima esse modelo por máxima verossimilhança, não por mínimos quadrados — ver Módulo 6."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#do-logito-de-volta-à-probabilidade",
+    "href": "old/07_regressao_logistica_simples.html#do-logito-de-volta-à-probabilidade",
+    "title": "Regressão logística simples",
+    "section": "Do logito de volta à probabilidade",
+    "text": "Do logito de volta à probabilidade\n\n\n\nA curva logística: \\(p = \\dfrac{1}{1 + e^{-z}}\\), com \\(z = \\beta_0 + \\beta_1 x\\).\n\\(e\\) é a constante 2,718; o denominador nunca fica menor que 1.\nPor isso \\(p\\) nunca sai do intervalo entre 0 e 1.\n\\(\\beta_0\\) desloca a curva; \\(\\beta_1\\) controla a inclinação.\n\\(\\beta_1\\) maior empurra o segundo ponto mais para a direita na curva.\n\n\n\nnosso &lt;- tibble(z = c(-3.54, -2.36), grupo = c(\"Adequado\", \"Inadequado\"))\n\np_curva &lt;- tibble(z = seq(-5.5, 0.5, length.out = 200), p = plogis(z)) |&gt;\n  ggplot(aes(z, p)) +\n  geom_line(colour = \"#123E5A\", linewidth = 1.2) +\n  geom_point(data = nosso, aes(z, plogis(z), colour = grupo), size = 4) +\n  scale_colour_manual(values = c(\"#2C7A6B\", \"#C0504D\"), name = NULL) +\n  scale_y_continuous(labels = scales::percent) +\n  labs(x = \"Logito z\", y = \"Probabilidade de baixo peso\") +\n  tema"
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#ajustando-o-modelo-no-r",
+    "href": "old/07_regressao_logistica_simples.html#ajustando-o-modelo-no-r",
+    "title": "Regressão logística simples",
+    "section": "Ajustando o modelo no R",
+    "text": "Ajustando o modelo no R\n\nmodelo1 &lt;- glm(baixo_peso ~ prenatal_inadequado, data = dados,\n               family = binomial)\n\nsummary(modelo1)$coefficients\n\n                        Estimate Std. Error    z value     Pr(&gt;|z|)\n(Intercept)            -3.542568  0.3381209 -10.477225 1.099220e-25\nprenatal_inadequadoSim  1.181714  0.3690698   3.201872 1.365375e-03\n\n\n\nfamily = binomial avisa ao R que o desfecho é 0/1 e que a ligação é o logito. A coluna Estimate está na escala do logito."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#lendo-os-coeficientes-logito-e-or",
+    "href": "old/07_regressao_logistica_simples.html#lendo-os-coeficientes-logito-e-or",
+    "title": "Regressão logística simples",
+    "section": "Lendo os coeficientes: logito e OR",
+    "text": "Lendo os coeficientes: logito e OR\n\ntidy(modelo1, exponentiate = TRUE, conf.int = TRUE) |&gt;\n  select(term, estimate, conf.low, conf.high, p.value) |&gt;\n  mutate(across(c(estimate, conf.low, conf.high), \\(x) round(x, 2))) |&gt;\n  mutate(p.value = ifelse(p.value &lt; 0.001, \"&lt; 0,001\",\n                          format(round(p.value, 3), decimal.mark = \",\"))) |&gt;\n  as.data.frame()\n\n                    term estimate conf.low conf.high p.value\n1            (Intercept)     0.03     0.01      0.05 &lt; 0,001\n2 prenatal_inadequadoSim     3.26     1.66      7.17   0,001\n\n\n\nestimate agora é OR: 3,26 para o pré-natal inadequado.\nO coeficiente em logito é 1,18, e \\(\\ln(3{,}26) = 1{,}18\\).\nO intercepto 0,03 é a chance de baixo peso no grupo adequado.\nSem exponentiate = TRUE a saída fica em logito: exponencie antes de ler."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#intervalo-de-confiança-e-p-valor",
+    "href": "old/07_regressao_logistica_simples.html#intervalo-de-confiança-e-p-valor",
+    "title": "Regressão logística simples",
+    "section": "Intervalo de confiança e p-valor",
+    "text": "Intervalo de confiança e p-valor\n\nIC95% de 1,66 a 7,17: faixa de OR plausíveis se repetíssemos o estudo.\nComo o IC não inclui 1, há evidência de associação (\\(p = 0{,}001\\)).\nIC estreito indica estimativa precisa; IC largo, pouca informação.\nO IC mostra magnitude e incerteza; o p-valor mostra só se cruzamos o 1.\nUm OR de 3,26 com IC até 7,17 ainda deixa dúvida sobre a força real.\n\n\n\n\n\n\n\nO que o p-valor não diz\n\n\nEle não mede a força da associação. Um p pequeno só indica que a OR provavelmente não é 1."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#da-tabela-2x2-ao-modelo",
+    "href": "old/07_regressao_logistica_simples.html#da-tabela-2x2-ao-modelo",
+    "title": "Regressão logística simples",
+    "section": "Da tabela 2x2 ao modelo",
+    "text": "Da tabela 2x2 ao modelo\n\ntab &lt;- table(prenatal = dados$prenatal_inadequado,\n             baixo_peso = dados$baixo_peso)\ntab\n\n        baixo_peso\nprenatal Nao Sim\n     Nao 311   9\n     Sim 530  50\n\nor_manual &lt;- (tab[\"Sim\", \"Sim\"] / tab[\"Sim\", \"Nao\"]) /\n             (tab[\"Nao\", \"Sim\"] / tab[\"Nao\", \"Nao\"])\nc(or_manual = unname(or_manual),\n  or_modelo = unname(exp(coef(modelo1)[2]))) |&gt;\n  round(2)\n\nor_manual or_modelo \n     3.26      3.26 \n\n\n\nCom uma única variável binária, a OR do modelo é idêntica à da tabela: o modelo não acrescenta nada aqui, só prepara o terreno para o ajuste."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#prevendo-probabilidades",
+    "href": "old/07_regressao_logistica_simples.html#prevendo-probabilidades",
+    "title": "Regressão logística simples",
+    "section": "Prevendo probabilidades",
+    "text": "Prevendo probabilidades\n\nnovos &lt;- tibble(prenatal_inadequado = factor(c(\"Nao\", \"Sim\"),\n                                             levels = c(\"Nao\", \"Sim\")))\npredict(modelo1, newdata = novos, type = \"response\") |&gt;\n  round(3) |&gt;\n  set_names(c(\"Adequado\", \"Inadequado\"))\n\n  Adequado Inadequado \n     0.028      0.086 \n\n\n\ntype = \"response\" devolve probabilidade; sem ele, vem o logito.\nPré-natal adequado: 2,8% de baixo peso.\nPré-natal inadequado: 8,6%.\nSão as proporções da tabela 2x2: o modelo reproduz os dados observados."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#or-não-é-risco-relativo",
+    "href": "old/07_regressao_logistica_simples.html#or-não-é-risco-relativo",
+    "title": "Regressão logística simples",
+    "section": "OR não é risco relativo",
+    "text": "OR não é risco relativo\n\np_exp &lt;- mean(dados$baixo_peso[dados$prenatal_inadequado == \"Sim\"] == \"Sim\")\np_nao &lt;- mean(dados$baixo_peso[dados$prenatal_inadequado == \"Nao\"] == \"Sim\")\nc(p_exp = p_exp, p_nao = p_nao, RR = p_exp / p_nao)\n\n    p_exp     p_nao        RR \n0.0862069 0.0281250 3.0651341 \n\n\n\nO risco relativo (RR) divide a probabilidade do exposto pela do não exposto.\nNa coorte: RR = 3,07 e OR = 3,26.\nCom desfecho raro (aqui 6,6%), OR e RR ficam próximos.\nCom desfecho comum (acima de 10% a 15%), a OR se afasta e exagera o efeito.\nErro comum: ler “3,26 vezes mais risco” quando o número é uma OR."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#como-escrever-o-resultado",
+    "href": "old/07_regressao_logistica_simples.html#como-escrever-o-resultado",
+    "title": "Regressão logística simples",
+    "section": "Como escrever o resultado",
+    "text": "Como escrever o resultado\n\nNa coorte estudada (n = 900), o pré-natal inadequado associou-se a maior chance de baixo peso ao nascer: OR = 3,26 (IC95% 1,66–7,17; p = 0,001), com prevalência de 8,6% entre os bebês de mulheres com pré-natal inadequado e de 2,8% entre os demais. O intervalo é largo, o que indica estimativa imprecisa, e o desenho observacional não permite concluir causalidade.\n\nUm bom parágrafo de regressão logística traz:\n\nMedida (OR), IC95% e p-valor.\nAs proporções de cada grupo, para dar escala ao número.\nO n e a população estudada.\nO que o resultado não permite afirmar."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#exercícios",
+    "href": "old/07_regressao_logistica_simples.html#exercícios",
+    "title": "Regressão logística simples",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nAjuste baixo_peso ~ renda_sm e interprete o OR de 0,69 por salário mínimo.\nTroque a exposição por tabagismo e compare OR, IC e p com os do pré-natal.\nCalcule à mão o OR de mortalidade_neonatal ~ baixo_peso e compare com o do glm().\nUse relevel() para tornar “Sim” a categoria de referência do pré-natal. O que muda na saída?\nEscreva um parágrafo com o resultado do exercício 1, no formato da dissertação."
+  },
+  {
+    "objectID": "old/07_regressao_logistica_simples.html#resumo-do-módulo",
+    "href": "old/07_regressao_logistica_simples.html#resumo-do-módulo",
+    "title": "Regressão logística simples",
+    "section": "Resumo do módulo",
+    "text": "Resumo do módulo\n\nA regressão logística modela a probabilidade de um desfecho binário.\nO modelo é uma reta no logito; a probabilidade vem da curva logística.\nOs coeficientes são lidos como OR após a exponenciação.\nO IC95% informa magnitude e precisão; o p-valor, apenas se a OR difere de 1.\nOR não é risco relativo: só se aproximam quando o desfecho é raro.\n\n\nPróximo módulo (8): o que acontece com a OR do pré-natal quando colocamos renda e escolaridade no mesmo modelo — a regressão logística múltipla."
+  },
+  {
+    "objectID": "old/09_sintese.html#o-roteiro-completo-de-uma-análise-em-seis-passos",
+    "href": "old/09_sintese.html#o-roteiro-completo-de-uma-análise-em-seis-passos",
+    "title": "Da análise à dissertação",
+    "section": "O roteiro completo de uma análise em seis passos",
+    "text": "O roteiro completo de uma análise em seis passos\n\nPergunta: qual associação queremos estimar, em qual população?\nVariáveis: desfecho, exposição principal e confundidores definidos pelo DAG.\nMétodo: o tipo do desfecho escolhe o modelo (numérico ou binário).\nPressupostos e ajuste: diagnosticar, incluir confundidores, comparar modelos.\nEstimativa e precisão: efeito ajustado com IC95% — não só o p-valor.\nConclusão epidemiológica: o que o resultado significa para a saúde da população.\n\n\nOs seis passos valem para qualquer método do curso; muda apenas o passo 3."
+  },
+  {
+    "objectID": "old/09_sintese.html#qual-método-para-qual-pergunta",
+    "href": "old/09_sintese.html#qual-método-para-qual-pergunta",
+    "title": "Da análise à dissertação",
+    "section": "Qual método para qual pergunta",
+    "text": "Qual método para qual pergunta\n\n\n\n\n\n\n\n\nDesfecho\nExposição\nMétodo\n\n\n\n\nNumérico\nUma\nRegressão linear simples (diferença em unidades)\n\n\nNumérico\nVárias / confundidores\nRegressão linear múltipla (efeito ajustado)\n\n\nBinário\nUma\nRegressão logística simples (OR bruto)\n\n\nBinário\nVárias / confundidores\nRegressão logística múltipla (OR ajustado)\n\n\nNumérico\nNumérico, só explorar\nCorrelação (direção e força)\n\n\n\n\nDesfecho é o que queremos explicar; exposição é o que suspeitamos que explique. Como o R estima esses modelos foi o Módulo 6."
+  },
+  {
+    "objectID": "old/09_sintese.html#significância-estatística-não-é-relevância",
+    "href": "old/09_sintese.html#significância-estatística-não-é-relevância",
+    "title": "Da análise à dissertação",
+    "section": "Significância estatística não é relevância",
+    "text": "Significância estatística não é relevância\n\n\n\nggplot(dados, aes(x = tabagismo, y = peso_nasc, fill = tabagismo)) +\n  geom_boxplot(width = 0.5, alpha = 0.7, show.legend = FALSE) +\n  labs(x = \"Tabagismo materno\", y = \"Peso ao nascer (g)\") +\n  tema\n\n\n\n\n\n\n\n\n\nNo modelo ajustado, fumar reduz o peso em 165 g (IC95% −232 a −99; \\(p &lt; 0{,}001\\)).\n\nÉ 5% do peso médio (3.266 g): pouco para um bebê.\nMas 17,8% das mães fumam: muita gente exposta.\nBaixo peso: 8,1% entre fumantes e 6,2% entre não fumantes.\nIC estreito indica precisão, não importância.\n\n\n\nRelevância é decisão de Saúde Pública: depende da magnitude, da frequência da exposição e das consequências do desfecho."
+  },
+  {
+    "objectID": "old/09_sintese.html#como-reportar-a-tabela-do-modelo-final",
+    "href": "old/09_sintese.html#como-reportar-a-tabela-do-modelo-final",
+    "title": "Da análise à dissertação",
+    "section": "Como reportar: a tabela do modelo final",
+    "text": "Como reportar: a tabela do modelo final\n\nmodelo_final &lt;- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,\n                    data = dados, family = binomial)\n\ntab &lt;- tidy(modelo_final, conf.int = TRUE, exponentiate = TRUE) |&gt;\n  filter(term != \"(Intercept)\") |&gt;\n  transmute(Variável = term,\n            OR = sprintf(\"%.2f\", estimate),\n            `IC 2,5%` = sprintf(\"%.2f\", conf.low),\n            `IC 97,5%` = sprintf(\"%.2f\", conf.high),\n            p = sprintf(\"%.3f\", p.value))\n\nknitr::kable(tab)\n\n\n\n\nVariável\nOR\nIC 2,5%\nIC 97,5%\np\n\n\n\n\nprenatal_inadequadoSim\n1.83\n0.88\n4.23\n0.130\n\n\nrenda_sm\n0.71\n0.54\n0.90\n0.007\n\n\nescolaridadeMedio\n1.25\n0.67\n2.32\n0.479\n\n\nescolaridadeSuperior\n1.26\n0.44\n3.25\n0.645\n\n\n\n\n\n\nA referência é “Nao” para o pré-natal e “Fundamental” para a escolaridade. O R imprime pontos; no texto da dissertação, use vírgulas."
+  },
+  {
+    "objectID": "old/09_sintese.html#como-escrever-a-seção-de-resultados",
+    "href": "old/09_sintese.html#como-escrever-a-seção-de-resultados",
+    "title": "Da análise à dissertação",
+    "section": "Como escrever a seção de resultados",
+    "text": "Como escrever a seção de resultados\n\nEntre os 900 nascimentos, 59 (6,6%) apresentaram baixo peso. Após ajuste por renda e escolaridade, o pré-natal inadequado perdeu a associação (OR = 1,83; IC95% 0,88–4,23; p = 0,13), enquanto cada salário mínimo a mais de renda reduziu as chances de baixo peso (OR = 0,71; IC95% 0,54–0,90; p = 0,007). O OR bruto do pré-natal era 3,26 (IC95% 1,66–7,17): a renda explicava boa parte da associação.\n\n\nQuem e quantos: n e prevalência do desfecho.\nEfeito ajustado: OR, IC95% e p-valor de cada variável.\nBruto x ajustado: mostra o que o confundimento fez.\nO que não se afirma: causalidade exige desenho e DAG, não só modelo."
+  },
+  {
+    "objectID": "old/09_sintese.html#como-escrever-a-seção-de-métodos",
+    "href": "old/09_sintese.html#como-escrever-a-seção-de-métodos",
+    "title": "Da análise à dissertação",
+    "section": "Como escrever a seção de métodos",
+    "text": "Como escrever a seção de métodos\n\nDesenho: coorte hipotética de 900 nascimentos, com dados simulados.\nDesfecho: baixo peso ao nascer (&lt; 2.500 g), variável binária.\nExposição e confundidores: pré-natal inadequado (&lt; 6 consultas), renda e escolaridade.\nModelo: regressão logística múltipla; IC95% e nível de significância de 5%.\nSoftware: R 4.3.3, tidyverse 2.0.0 e broom 1.0.5.\nÉtica e fonte: dados simulados, sem identificação de pacientes.\n\n\nSe outra pessoa não consegue refazer sua análise só com este parágrafo, ele está incompleto."
+  },
+  {
+    "objectID": "old/09_sintese.html#checklist-de-reprodutibilidade",
+    "href": "old/09_sintese.html#checklist-de-reprodutibilidade",
+    "title": "Da análise à dissertação",
+    "section": "Checklist de reprodutibilidade",
+    "text": "Checklist de reprodutibilidade\n\n\n\n\n\n\n\nItem\nPor quê\n\n\n\n\nUm script único, do CSV ao resultado\nqualquer pessoa refaz a análise\n\n\nset.seed() na simulação\nos números se repetem\n\n\nREADME com instruções\nvocê mesmo esquece em três meses\n\n\nDados brutos preservados\npermite recomeçar sem perder nada\n\n\nsessionInfo() salvo\nversões de R e pacotes documentadas\n\n\nFiguras geradas por código\nnada de número copiado à mão\n\n\n\n\nTeste final: rode o script em outra pasta, do zero, sem abrir o RStudio antes."
+  },
+  {
+    "objectID": "old/09_sintese.html#erros-comuns-em-análises-de-dissertação",
+    "href": "old/09_sintese.html#erros-comuns-em-análises-de-dissertação",
+    "title": "Da análise à dissertação",
+    "section": "Erros comuns em análises de dissertação",
+    "text": "Erros comuns em análises de dissertação\n\n\n\n\n\n\n\n\nErro\nPor que é problema\nO que fazer\n\n\n\n\nTestar muitas hipóteses\nacha associação por acaso\ndefina o modelo antes de olhar\n\n\nStepwise cego\nescolhe variável só pelo p-valor\nuse o DAG e a literatura\n\n\nConfundidor não medido\nsobra confundimento residual\ndiscuta como limitação\n\n\nLer OR como risco\nexagera se o desfecho é comum\nuse razão de prevalência se &gt; 10%\n\n\nIgnorar pressupostos\nIC e p-valor deixam de valer\ndiagnóstico com car e performance\n\n\nTabela sem IC\nesconde a imprecisão\nreporte sempre o IC95%"
+  },
+  {
+    "objectID": "old/09_sintese.html#como-levar-para-o-seu-projeto",
+    "href": "old/09_sintese.html#como-levar-para-o-seu-projeto",
+    "title": "Da análise à dissertação",
+    "section": "Como levar para o seu projeto",
+    "text": "Como levar para o seu projeto\n\n\nDesfechoQual é, como foi definido e quantos casos você tem?\n\n\nExposiçãoQual é a principal, como foi medida e em que escala?\n\n\nConfundidoresQuais o DAG indica — e quais você realmente mediu?\n\n\nAmostraQuantos eventos? Pelo menos 10 por variável no modelo?\n\n\n\nNa coorte do curso são 59 casos de baixo peso: cabem cerca de 5 variáveis no modelo logístico (10 eventos por variável)."
+  },
+  {
+    "objectID": "old/09_sintese.html#leituras-e-recursos",
+    "href": "old/09_sintese.html#leituras-e-recursos",
+    "title": "Da análise à dissertação",
+    "section": "Leituras e recursos",
+    "text": "Leituras e recursos\n\n\n\n\n\n\n\nReferência\nPor que ler\n\n\n\n\nHarrell, Regression Modeling Strategies\ncomo escolher, validar e apresentar modelos\n\n\nRothman, Modern Epidemiology\nconfundimento, viés e causalidade\n\n\nHernán & Robins, Causal Inference: What If\nDAGs e efeitos causais (versão online gratuita)\n\n\nWickham & Grolemund, R for Data Science\nR e tidyverse, do zero à análise (2ª ed. online)\n\n\nManual de R para Epidemiologistas\nR aplicado à epidemiologia, em português\n\n\n\n\nComece pelo R4DS se o R ainda é novo; deixe Harrell para quando o modelo já estiver rodando."
+  },
+  {
+    "objectID": "old/09_sintese.html#exercícios",
+    "href": "old/09_sintese.html#exercícios",
+    "title": "Da análise à dissertação",
+    "section": "Exercícios",
+    "text": "Exercícios\n\nEscreva a pergunta do seu projeto no formato “exposição → desfecho, em quem”.\nClassifique seu desfecho e escolha o método na tabela de decisão.\nListe os confundidores que o seu DAG indica e quais você tem na base.\nConte seus eventos e avalie se cabe um modelo (10 eventos por variável).\nEscreva um parágrafo de resultados com a estrutura do slide anterior."
+  },
+  {
+    "objectID": "old/09_sintese.html#resumo-do-módulo",
+    "href": "old/09_sintese.html#resumo-do-módulo",
+    "title": "Da análise à dissertação",
+    "section": "Resumo do módulo",
+    "text": "Resumo do módulo\n\nToda análise segue seis passos: pergunta, variáveis, método, ajuste, estimativa, conclusão.\nO tipo do desfecho escolhe o modelo: numérico pede linear, binário pede logístico.\nSignificância não é relevância: magnitude, IC e contexto populacional decidem.\nReporte sempre efeito, IC95% e o que foi ajustado.\nReprodutibilidade é parte do método, não um extra.\n\n\nMensagem final: um modelo bem feito não substitui uma boa pergunta epidemiológica — ele só a torna respondível. Bom trabalho na dissertação."
   }
 ]

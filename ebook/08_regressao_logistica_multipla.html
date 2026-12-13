@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>8&nbsp; Regressão logística múltipla – Estatística Aplicada à Epidemiologia II</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./09_sintese.html" rel="next">
+<link href="./07_regressao_logistica_simples.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a8a6ca4c8ce1454daca6d4a47298b5b0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+</head>
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08_regressao_logistica_multipla.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Estatística Aplicada à Epidemiologia II</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/wtassinari" title="Código fonte" class="quarto-navigation-tool px-1" aria-label="Código fonte"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_apresentacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Apresentação da disciplina</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_correlacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_regressao_linear_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regressão linear simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">DAGs: o modelo conceitual dos determinantes do desfecho</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_regressao_linear_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regressão linear múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_maxima_verossimilhanca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Como o R estima os modelos: máxima verossimilhança</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_regressao_logistica_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_regressao_logistica_multipla.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_sintese.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span></span></a>
+  </div>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Índice</h2>
+   
+  <ul>
+<li><a href="#qual-problema-queremos-resolver" id="toc-qual-problema-queremos-resolver" class="nav-link active" data-scroll-target="#qual-problema-queremos-resolver"><span class="header-section-number">8.1</span> Qual problema queremos resolver?</a></li>
+  <li><a href="#o-que-significa-ajustar" id="toc-o-que-significa-ajustar" class="nav-link" data-scroll-target="#o-que-significa-ajustar"><span class="header-section-number">8.2</span> O que significa ajustar</a></li>
+  <li><a href="#matem%C3%A1tica-sem-susto" id="toc-matemática-sem-susto" class="nav-link" data-scroll-target="#matem%C3%A1tica-sem-susto"><span class="header-section-number">8.3</span> Matemática sem susto</a></li>
+  <li>
+<a href="#como-fazer-no-r" id="toc-como-fazer-no-r" class="nav-link" data-scroll-target="#como-fazer-no-r"><span class="header-section-number">8.4</span> Como fazer no R</a>
+  <ul class="collapse">
+<li><a href="#comparando-o-modelo-bruto-com-o-ajustado" id="toc-comparando-o-modelo-bruto-com-o-ajustado" class="nav-link" data-scroll-target="#comparando-o-modelo-bruto-com-o-ajustado"><span class="header-section-number">8.4.1</span> Comparando o modelo bruto com o ajustado</a></li>
+  <li><a href="#quantas-vari%C3%A1veis-cabem-em-59-eventos" id="toc-quantas-variáveis-cabem-em-59-eventos" class="nav-link" data-scroll-target="#quantas-vari%C3%A1veis-cabem-em-59-eventos"><span class="header-section-number">8.4.2</span> Quantas variáveis cabem em 59 eventos?</a></li>
+  <li><a href="#comparando-modelos-com-o-aic" id="toc-comparando-modelos-com-o-aic" class="nav-link" data-scroll-target="#comparando-modelos-com-o-aic"><span class="header-section-number">8.4.3</span> Comparando modelos com o AIC</a></li>
+  <li><a href="#testando-o-ganho-de-cada-bloco-a-raz%C3%A3o-de-verossimilhan%C3%A7as" id="toc-testando-o-ganho-de-cada-bloco-a-razão-de-verossimilhanças" class="nav-link" data-scroll-target="#testando-o-ganho-de-cada-bloco-a-raz%C3%A3o-de-verossimilhan%C3%A7as"><span class="header-section-number">8.4.4</span> Testando o ganho de cada bloco: a razão de verossimilhanças</a></li>
+  <li><a href="#discrimina%C3%A7%C3%A3o-a-curva-roc-e-a-auc" id="toc-discriminação-a-curva-roc-e-a-auc" class="nav-link" data-scroll-target="#discrimina%C3%A7%C3%A3o-a-curva-roc-e-a-auc"><span class="header-section-number">8.4.5</span> Discriminação: a curva ROC e a AUC</a></li>
+  <li><a href="#testando-intera%C3%A7%C3%A3o" id="toc-testando-interação" class="nav-link" data-scroll-target="#testando-intera%C3%A7%C3%A3o"><span class="header-section-number">8.4.6</span> Testando interação</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#interpretando-a-sa%C3%ADda" id="toc-interpretando-a-saída" class="nav-link" data-scroll-target="#interpretando-a-sa%C3%ADda"><span class="header-section-number">8.5</span> Interpretando a saída</a>
+  <ul class="collapse">
+<li><a href="#o-que-a-or-ajustada-quer-dizer" id="toc-o-que-a-or-ajustada-quer-dizer" class="nav-link" data-scroll-target="#o-que-a-or-ajustada-quer-dizer"><span class="header-section-number">8.5.1</span> O que a OR ajustada quer dizer</a></li>
+  <li><a href="#o-que-a-renda-e-a-escolaridade-dizem" id="toc-o-que-a-renda-e-a-escolaridade-dizem" class="nav-link" data-scroll-target="#o-que-a-renda-e-a-escolaridade-dizem"><span class="header-section-number">8.5.2</span> O que a renda e a escolaridade dizem</a></li>
+  <li><a href="#aic-e-lrt-contam-a-mesma-hist%C3%B3ria" id="toc-aic-e-lrt-contam-a-mesma-história" class="nav-link" data-scroll-target="#aic-e-lrt-contam-a-mesma-hist%C3%B3ria"><span class="header-section-number">8.5.3</span> AIC e LRT contam a mesma história</a></li>
+  <li><a href="#discrimina%C3%A7%C3%A3o-e-calibra%C3%A7%C3%A3o" id="toc-discriminação-e-calibração" class="nav-link" data-scroll-target="#discrimina%C3%A7%C3%A3o-e-calibra%C3%A7%C3%A3o"><span class="header-section-number">8.5.4</span> Discriminação e calibração</a></li>
+  <li><a href="#um-gr%C3%A1fico-que-resume-a-compara%C3%A7%C3%A3o" id="toc-um-gráfico-que-resume-a-comparação" class="nav-link" data-scroll-target="#um-gr%C3%A1fico-que-resume-a-compara%C3%A7%C3%A3o"><span class="header-section-number">8.5.5</span> Um gráfico que resume a comparação</a></li>
+  <li><a href="#a-tabela-final" id="toc-a-tabela-final" class="nav-link" data-scroll-target="#a-tabela-final"><span class="header-section-number">8.5.6</span> A tabela final</a></li>
+  </ul>
+</li>
+  <li><a href="#cuidados-pressupostos-e-erros-comuns" id="toc-cuidados-pressupostos-e-erros-comuns" class="nav-link" data-scroll-target="#cuidados-pressupostos-e-erros-comuns"><span class="header-section-number">8.6</span> Cuidados, pressupostos e erros comuns</a></li>
+  <li><a href="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o" id="toc-ligação-com-a-dissertação" class="nav-link" data-scroll-target="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o"><span class="header-section-number">8.7</span> Ligação com a dissertação</a></li>
+  <li>
+<a href="#exerc%C3%ADcios" id="toc-exercícios" class="nav-link" data-scroll-target="#exerc%C3%ADcios"><span class="header-section-number">8.8</span> Exercícios</a>
+  <ul class="collapse">
+<li><a href="#resumo-do-cap%C3%ADtulo" id="toc-resumo-do-capítulo" class="nav-link" data-scroll-target="#resumo-do-cap%C3%ADtulo"><span class="header-section-number">8.8.1</span> Resumo do capítulo</a></li>
+  </ul>
+</li>
+  <li><a href="#para-saber-mais" id="toc-para-saber-mais" class="nav-link" data-scroll-target="#para-saber-mais"><span class="header-section-number">8.9</span> Para saber mais</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/wtassinari/edit/main/08_regressao_logistica_multipla.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title">
+<span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span>
+</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="qual-problema-queremos-resolver" class="level2" data-number="8.1"><h2 data-number="8.1" class="anchored" data-anchor-id="qual-problema-queremos-resolver">
+<span class="header-section-number">8.1</span> Qual problema queremos resolver?</h2>
+<p>No capítulo anterior, a regressão logística simples mostrou que a chance de baixo peso ao nascer era 3,26 vezes a observada entre os demais bebês quando a mãe tinha pré-natal inadequado (IC95% 1,66–7,17). O resultado é estatisticamente significativo e epidemiologicamente plausível. A pergunta que a equipe faz em seguida é a que todo pesquisador precisa responder antes de escrever a conclusão: <strong>será que esse efeito é mesmo do pré-natal, ou ele reflete outra coisa?</strong></p>
+<p>A base oferece um bom motivo para desconfiar. A renda média das mulheres com pré-natal inadequado é de 2,4 salários mínimos, contra 4,9 entre as que fizeram pré-natal adequado. A renda média das mulheres cujos bebês nasceram com baixo peso é de 2,1 salários mínimos, contra 3,3 entre as demais. Renda baixa acompanha tanto o pré-natal inadequado quanto o baixo peso, e é exatamente isso que se chama de <strong>confundimento</strong>: uma terceira variável que influencia a exposição e o desfecho cria associação entre os dois mesmo quando não há efeito causal.</p>
+<p>O Capítulo 4 já apontava renda e escolaridade como confundidores no DAG dos determinantes do baixo peso. O modelo múltiplo é o instrumento que quantifica o tamanho desse confundimento.</p>
+<div class="pergunta">
+<p><strong>Pergunta do capítulo:</strong> a associação entre pré-natal inadequado e baixo peso ao nascer permanece depois de considerar a renda familiar e a escolaridade materna? Quanto ela muda, e o que essa mudança significa?</p>
+</div>
+</section><section id="o-que-significa-ajustar" class="level2" data-number="8.2"><h2 data-number="8.2" class="anchored" data-anchor-id="o-que-significa-ajustar">
+<span class="header-section-number">8.2</span> O que significa ajustar</h2>
+<p>Ajustar significa comparar mulheres <strong>com as mesmas características</strong> nas demais variáveis do modelo. Em vez de comparar toda a população exposta com toda a população não exposta, o modelo compara duas mulheres que têm a mesma renda e a mesma escolaridade e diferem apenas no pré-natal. Essa é a tradução de “mantendo as demais constantes”, a frase que aparece em todo artigo de epidemiologia.</p>
+<p>O modelo produz um único coeficiente para o pré-natal, válido para todos os níveis de renda e escolaridade. Essa é uma suposição forte: o modelo assume que a OR do pré-natal é a mesma em todas as faixas de renda. Se ela não for, existe <strong>interação</strong>, e o modelo de efeitos principais não basta. Voltamos a esse ponto ainda neste capítulo.</p>
+<p>A comparação entre a OR bruta e a OR ajustada responde a três perguntas de uma vez:</p>
+<ul>
+<li>
+<strong>O confundimento existe?</strong> Se a OR mudar de forma importante, sim.</li>
+<li>
+<strong>Em que direção?</strong> Quando a OR bruta é maior que a ajustada, o confundidor inflava a associação. Quando é menor, o confundidor a mascarava.</li>
+<li>
+<strong>Quanto do efeito sobra?</strong> A OR ajustada é a estimativa da associação depois de descontar o que renda e escolaridade explicam.</li>
+</ul>
+<p>O ajuste não prova causalidade. Ele só controla o que foi medido e o que foi incluído no modelo, com a forma que o modelo impõe. Confundimento residual por variáveis ausentes da base continua presente, e a discussão na dissertação precisa dizer isso.</p>
+</section><section id="matemática-sem-susto" class="level2" data-number="8.3"><h2 data-number="8.3" class="anchored" data-anchor-id="matemática-sem-susto">
+<span class="header-section-number">8.3</span> Matemática sem susto</h2>
+<p>O modelo de regressão logística múltipla amplia a equação do capítulo anterior com um termo para cada variável de ajuste:</p>
+<p><span class="math display">\[
+\mathrm{logit}(p_i) = \beta_0 + \beta_1 x_{1i} + \beta_2 x_{2i} + \beta_3 x_{3i} + \beta_4 x_{4i}
+\]</span></p>
+<p>Cada termo tem um significado:</p>
+<ul>
+<li>
+<span class="math inline">\(p_i\)</span> é a probabilidade de baixo peso para o bebê <span class="math inline">\(i\)</span>, entre 0 e 1.</li>
+<li>
+<span class="math inline">\(x_{1i}\)</span> é o pré-natal: 1 se inadequado, 0 se adequado.</li>
+<li>
+<span class="math inline">\(x_{2i}\)</span> é a renda familiar, em salários mínimos, como variável contínua.</li>
+<li>
+<span class="math inline">\(x_{3i}\)</span> vale 1 se a mãe tem escolaridade média e 0 caso contrário.</li>
+<li>
+<span class="math inline">\(x_{4i}\)</span> vale 1 se a mãe tem escolaridade superior e 0 caso contrário.</li>
+<li>
+<span class="math inline">\(\beta_0\)</span> é o logito da probabilidade de referência: pré-natal adequado, escolaridade fundamental e renda igual a zero.</li>
+<li>
+<span class="math inline">\(\beta_1\)</span> é quanto o logito muda quando o pré-natal passa de adequado para inadequado, mantendo renda e escolaridade constantes.</li>
+<li>
+<span class="math inline">\(\beta_2\)</span> é quanto o logito muda a cada salário mínimo adicional de renda, mantendo pré-natal e escolaridade constantes.</li>
+<li>
+<span class="math inline">\(\beta_3\)</span> e <span class="math inline">\(\beta_4\)</span> comparam as mulheres com escolaridade média e superior com as de escolaridade fundamental, mantendo as demais variáveis constantes.</li>
+</ul>
+<p>Escolaridade tem três categorias, mas o modelo usa duas variáveis indicadoras, chamadas <em>dummies</em>. A categoria fundamental serve de referência e não recebe variável própria: quando as duas dummies valem zero, o modelo sabe que a mãe tem escolaridade fundamental. Com <span class="math inline">\(k\)</span> categorias, entram <span class="math inline">\(k-1\)</span> indicadoras, e a escolha da referência muda os coeficientes, mas não a qualidade do ajuste.</p>
+<p>O intercepto é uma extrapolação. Não existe mulher com renda zero na base (o mínimo é 0,17 salário mínimo), e <span class="math inline">\(\beta_0\)</span> não tem leitura epidemiológica. O que interessa são os demais coeficientes, que descrevem diferenças entre mulheres que existem nos dados.</p>
+<p>Cada coeficiente vira uma razão de chances pela exponenciação, como no modelo simples:</p>
+<p><span class="math display">\[
+OR_j = e^{\beta_j}
+\]</span></p>
+<p>Para as variáveis binárias, a leitura é a habitual: OR entre quem tem a característica e quem não tem. Para a renda, que é contínua, a OR se refere a <strong>um salário mínimo a mais</strong>. É por isso que a escala da variável importa tanto: renda em reais produziria uma OR praticamente igual a 1, sem que nada tivesse mudado no fenômeno.</p>
+<p>O modelo também pressupõe que a renda entra como reta no logito, ou seja, que cada salário mínimo adicional tem o mesmo efeito multiplicativo sobre a chance, em qualquer faixa de renda. Categorizar a renda ou incluir um termo quadrático são formas de testar essa suposição.</p>
+</section><section id="como-fazer-no-r" class="level2" data-number="8.4"><h2 data-number="8.4" class="anchored" data-anchor-id="como-fazer-no-r">
+<span class="header-section-number">8.4</span> Como fazer no R</h2>
+<p>Ajustar um modelo múltiplo é somar variáveis com <code>+</code>. Vamos ajustar três modelos para comparar o caminho: o bruto, o que inclui apenas a renda e o que inclui renda e escolaridade.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">bruto</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span>,</span>
+<span>             data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">com_renda</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span> <span class="op">+</span> <span class="va">renda_sm</span>,</span>
+<span>                 data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ajustado</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span> <span class="op">+</span> <span class="va">renda_sm</span> <span class="op">+</span> <span class="va">escolaridade</span>,</span>
+<span>                data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">ajustado</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                         Estimate Std. Error    z value     Pr(&gt;|z|)
+(Intercept)            -2.3328077  0.4990267 -4.6747149 2.943623e-06
+prenatal_inadequadoSim  0.6023281  0.3980877  1.5130539 1.302660e-01
+renda_sm               -0.3473542  0.1293403 -2.6855832 7.240334e-03
+escolaridadeMedio       0.2234905  0.3159709  0.7073135 4.793717e-01
+escolaridadeSuperior    0.2329530  0.5057898  0.4605727 6.451052e-01</code></pre>
+</div>
+</div>
+<p>A saída tem cinco linhas: o intercepto e quatro coeficientes. Os valores estão na escala do logito, como no capítulo anterior. O coeficiente do pré-natal caiu de 1,18 no modelo bruto para 0,60 no ajustado. O coeficiente da renda é negativo (-0,35), indicando que renda maior se associa a menor chance de baixo peso. Os coeficientes de escolaridade são pequenos e positivos.</p>
+<p>Para ler os resultados como OR, com intervalo de confiança:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">tidy</span><span class="op">(</span><span class="va">ajustado</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">term</span>, <span class="va">estimate</span>, <span class="va">conf.low</span>, <span class="va">conf.high</span>, <span class="va">p.value</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                    term   estimate  conf.low conf.high      p.value
+1            (Intercept) 0.09702296 0.0346156 0.2473968 2.943623e-06
+2 prenatal_inadequadoSim 1.82636585 0.8750008 4.2310495 1.302660e-01
+3               renda_sm 0.70655506 0.5413501 0.8995380 7.240334e-03
+4      escolaridadeMedio 1.25043373 0.6694235 2.3216110 4.793717e-01
+5   escolaridadeSuperior 1.26232211 0.4375297 3.2455364 6.451052e-01</code></pre>
+</div>
+</div>
+<p>Com <code>exponentiate = TRUE</code>, a coluna <code>estimate</code> passa a ser a OR, e <code>conf.low</code> e <code>conf.high</code> delimitam o intervalo de 95%. A OR ajustada do pré-natal é 1,83, com IC95% de 0,88 a 4,23 e p = 0,13. A renda tem OR de 0,71 (0,54–0,90; p = 0,007), e as duas categorias de escolaridade têm OR acima de 1, ambas sem significância estatística. A formatação brasileira desses números vem na tabela final, no fim da seção de interpretação.</p>
+<section id="comparando-o-modelo-bruto-com-o-ajustado" class="level3" data-number="8.4.1"><h3 data-number="8.4.1" class="anchored" data-anchor-id="comparando-o-modelo-bruto-com-o-ajustado">
+<span class="header-section-number">8.4.1</span> Comparando o modelo bruto com o ajustado</h3>
+<p>A comparação entre os modelos é o que conta a história do confundimento:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Formata números com vírgula decimal e duas casas</span></span>
+<span><span class="va">num</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">d</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/formatc.html">formatC</a></span><span class="op">(</span><span class="va">x</span>, format <span class="op">=</span> <span class="st">"f"</span>, digits <span class="op">=</span> <span class="va">d</span>, decimal.mark <span class="op">=</span> <span class="st">","</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">extrai</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">modelo</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">tidy</span><span class="op">(</span><span class="va">modelo</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">==</span> <span class="st">"prenatal_inadequadoSim"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">transmute</span><span class="op">(</span>OR <span class="op">=</span> <span class="va">estimate</span>, LI <span class="op">=</span> <span class="va">conf.low</span>, LS <span class="op">=</span> <span class="va">conf.high</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu">bind_rows</span><span class="op">(</span></span>
+<span>  Bruto <span class="op">=</span> <span class="fu">extrai</span><span class="op">(</span><span class="va">bruto</span><span class="op">)</span>,</span>
+<span>  `Ajustado por renda` <span class="op">=</span> <span class="fu">extrai</span><span class="op">(</span><span class="va">com_renda</span><span class="op">)</span>,</span>
+<span>  `Ajustado por renda e escolaridade` <span class="op">=</span> <span class="fu">extrai</span><span class="op">(</span><span class="va">ajustado</span><span class="op">)</span>,</span>
+<span>  .id <span class="op">=</span> <span class="st">"Modelo"</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span><span class="va">Modelo</span>, OR <span class="op">=</span> <span class="fu">num</span><span class="op">(</span><span class="va">OR</span><span class="op">)</span>,</span>
+<span>            `IC95%` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="fu">num</span><span class="op">(</span><span class="va">LI</span><span class="op">)</span>, <span class="st">" a "</span>, <span class="fu">num</span><span class="op">(</span><span class="va">LS</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span>align <span class="op">=</span> <span class="st">"lcc"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: center;">OR</th>
+<th style="text-align: center;">IC95%</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bruto</td>
+<td style="text-align: center;">3,26</td>
+<td style="text-align: center;">1,66 a 7,17</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ajustado por renda</td>
+<td style="text-align: center;">1,86</td>
+<td style="text-align: center;">0,89 a 4,31</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ajustado por renda e escolaridade</td>
+<td style="text-align: center;">1,83</td>
+<td style="text-align: center;">0,88 a 4,23</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>A OR do pré-natal cai de 3,26 para 1,83 quando renda e escolaridade entram no modelo. Só a renda já a leva para 1,86, o que mostra que quase todo o confundimento vem dela. A escolaridade acrescenta pouco à estimativa.</p>
+<p>A escolaridade tem uma história própria na análise bruta:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">so_escolaridade</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">escolaridade</span>, data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">tidy</span><span class="op">(</span><span class="va">so_escolaridade</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">!=</span> <span class="st">"(Intercept)"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span>Escolaridade <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Média (vs. fundamental)"</span>,</span>
+<span>                             <span class="st">"Superior (vs. fundamental)"</span><span class="op">)</span>,</span>
+<span>            OR <span class="op">=</span> <span class="fu">num</span><span class="op">(</span><span class="va">estimate</span><span class="op">)</span>,</span>
+<span>            `IC95%` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="fu">num</span><span class="op">(</span><span class="va">conf.low</span><span class="op">)</span>, <span class="st">" a "</span>, <span class="fu">num</span><span class="op">(</span><span class="va">conf.high</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>            p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html">ifelse</a></span><span class="op">(</span><span class="va">p.value</span> <span class="op">&lt;</span> <span class="fl">0.001</span>, <span class="st">"&lt; 0,001"</span>, <span class="fu">num</span><span class="op">(</span><span class="va">p.value</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span>align <span class="op">=</span> <span class="st">"lccc"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">Escolaridade</th>
+<th style="text-align: center;">OR</th>
+<th style="text-align: center;">IC95%</th>
+<th style="text-align: center;">p</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Média (vs.&nbsp;fundamental)</td>
+<td style="text-align: center;">0,78</td>
+<td style="text-align: center;">0,44 a 1,37</td>
+<td style="text-align: center;">0,386</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Superior (vs.&nbsp;fundamental)</td>
+<td style="text-align: center;">0,39</td>
+<td style="text-align: center;">0,15 a 0,85</td>
+<td style="text-align: center;">0,028</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Sem ajuste, a escolaridade superior parece protetora: OR de 0,39 (0,15–0,85), com p = 0,028. No modelo ajustado por renda, a OR sobe para 1,26 e deixa de ser significativa. A explicação está na renda média de cada grupo: 1,7 salário mínimo entre as mulheres com escolaridade fundamental, 3,2 entre as de escolaridade média e 5,8 entre as de escolaridade superior. A escolaridade carrega a renda junto com ela, e a análise bruta atribui à escolaridade um efeito que é, em boa parte, da renda.</p>
+</section><section id="quantas-variáveis-cabem-em-59-eventos" class="level3" data-number="8.4.2"><h3 data-number="8.4.2" class="anchored" data-anchor-id="quantas-variáveis-cabem-em-59-eventos">
+<span class="header-section-number">8.4.2</span> Quantas variáveis cabem em 59 eventos?</h3>
+<p>Antes de acrescentar qualquer variável, vale conferir a capacidade do modelo. A regra prática é ter pelo menos dez eventos por variável:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">n_eventos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">baixo_peso</span> <span class="op">==</span> <span class="st">"Sim"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>eventos <span class="op">=</span> <span class="va">n_eventos</span>,</span>
+<span>  maximo_de_variaveis <span class="op">=</span> <span class="va">n_eventos</span> <span class="op">/</span> <span class="fl">10</span>,</span>
+<span>  eventos_por_variavel <span class="op">=</span> <span class="va">n_eventos</span> <span class="op">/</span> <span class="fl">4</span>,</span>
+<span>  eventos_por_parametro <span class="op">=</span> <span class="va">n_eventos</span> <span class="op">/</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              eventos   maximo_de_variaveis  eventos_por_variavel eventos_por_parametro 
+                59.00                  5.90                 14.75                 11.80 </code></pre>
+</div>
+</div>
+<p>Com 59 casos de baixo peso, cabem cerca de cinco variáveis (59/10 = 5,9). O modelo ajustado usa quatro termos além do intercepto, o que dá 14,8 eventos por variável e 11,8 por parâmetro estimado. O modelo está dentro do limite, mas sem folga: cada variável nova consome informação que a coorte tem em quantidade limitada.</p>
+</section><section id="comparando-modelos-com-o-aic" class="level3" data-number="8.4.3"><h3 data-number="8.4.3" class="anchored" data-anchor-id="comparando-modelos-com-o-aic">
+<span class="header-section-number">8.4.3</span> Comparando modelos com o AIC</h3>
+<p>O AIC do Capítulo 6 serve para comparar modelos ajustados aos mesmos dados:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>Bruto <span class="op">=</span> <span class="va">bruto</span>,</span>
+<span>     `Ajustado por renda` <span class="op">=</span> <span class="va">com_renda</span>,</span>
+<span>     `Ajustado por renda e escolaridade` <span class="op">=</span> <span class="va">ajustado</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">imap_dfr</span><span class="op">(</span><span class="op">~</span> <span class="fu">glance</span><span class="op">(</span><span class="va">.x</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>             <span class="fu">transmute</span><span class="op">(</span>Parametros <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html">attr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">.x</span><span class="op">)</span>, <span class="st">"df"</span><span class="op">)</span>,</span>
+<span>                       Deviance <span class="op">=</span> <span class="fu">num</span><span class="op">(</span><span class="va">deviance</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>                       AIC <span class="op">=</span> <span class="fu">num</span><span class="op">(</span><span class="va">AIC</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>           .id <span class="op">=</span> <span class="st">"Modelo"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span>align <span class="op">=</span> <span class="st">"lrrr"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">Modelo</th>
+<th style="text-align: right;">Parametros</th>
+<th style="text-align: right;">Deviance</th>
+<th style="text-align: right;">AIC</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Bruto</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">422,7</td>
+<td style="text-align: right;">426,7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ajustado por renda</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">413,0</td>
+<td style="text-align: right;">419,0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ajustado por renda e escolaridade</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">412,5</td>
+<td style="text-align: right;">422,5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>O AIC cai de 426,7 no modelo bruto para 419,0 no modelo com renda, e sobe para 422,5 quando a escolaridade entra. Pelo AIC, o melhor modelo é o que inclui apenas renda: as duas dummies de escolaridade não melhoram o ajuste o suficiente para compensar a penalidade por dois parâmetros a mais.</p>
+</section><section id="testando-o-ganho-de-cada-bloco-a-razão-de-verossimilhanças" class="level3" data-number="8.4.4"><h3 data-number="8.4.4" class="anchored" data-anchor-id="testando-o-ganho-de-cada-bloco-a-razão-de-verossimilhanças">
+<span class="header-section-number">8.4.4</span> Testando o ganho de cada bloco: a razão de verossimilhanças</h3>
+<p>O teste da razão de verossimilhanças compara a deviance dos modelos aninhados, como vimos no Capítulo 6:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html">anova</a></span><span class="op">(</span><span class="va">bruto</span>, <span class="va">ajustado</span>, test <span class="op">=</span> <span class="st">"LRT"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Deviance Table
+
+Model 1: baixo_peso ~ prenatal_inadequado
+Model 2: baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade
+  Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)  
+1       898     422.68                       
+2       895     412.47  3   10.211  0.01686 *
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>A deviance cai de 422,68 para 412,47, uma diferença de 10,21 com 3 graus de liberdade e p = 0,017. O modelo com renda e escolaridade ajusta significativamente melhor que o bruto.</p>
+<p>Separando o ganho de cada bloco:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html">anova</a></span><span class="op">(</span><span class="va">bruto</span>, <span class="va">com_renda</span>, <span class="va">ajustado</span>, test <span class="op">=</span> <span class="st">"LRT"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Deviance Table
+
+Model 1: baixo_peso ~ prenatal_inadequado
+Model 2: baixo_peso ~ prenatal_inadequado + renda_sm
+Model 3: baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade
+  Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)   
+1       898     422.68                        
+2       897     413.00  1   9.6838 0.001859 **
+3       895     412.47  2   0.5271 0.768304   
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>A renda responde por quase todo o ganho: 9,68 com 1 grau de liberdade (p = 0,002). A escolaridade acrescenta 0,53 com 2 graus de liberdade (p = 0,768), compatível com ruído amostral.</p>
+</section><section id="discriminação-a-curva-roc-e-a-auc" class="level3" data-number="8.4.5"><h3 data-number="8.4.5" class="anchored" data-anchor-id="discriminação-a-curva-roc-e-a-auc">
+<span class="header-section-number">8.4.5</span> Discriminação: a curva ROC e a AUC</h3>
+<p>O AIC mede ajuste; a <strong>AUC</strong> mede outra coisa, a capacidade de o modelo ordenar os bebês por risco. A área sob a curva ROC (<em>receiver operating characteristic</em>) é a probabilidade de o modelo atribuir probabilidade maior a um bebê que teve baixo peso do que a um bebê que não teve. O valor 0,5 corresponde ao acaso; 1,0, à separação perfeita.</p>
+<p>A AUC pode ser calculada à mão, sem pacote extra, pela fórmula dos postos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">auc</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">probabilidade</span>, <span class="va">desfecho</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">as.integer</a></span><span class="op">(</span><span class="va">desfecho</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span>          <span class="co"># desfecho como 0/1</span></span>
+<span>  <span class="va">postos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rank.html">rank</a></span><span class="op">(</span><span class="va">probabilidade</span><span class="op">)</span></span>
+<span>  <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">postos</span><span class="op">[</span><span class="va">y</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span></span>
+<span>    <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>simples <span class="op">=</span> <span class="fu">auc</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">bruto</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span>, <span class="va">dados</span><span class="op">$</span><span class="va">baixo_peso</span><span class="op">)</span>,</span>
+<span>  multiplo <span class="op">=</span> <span class="fu">auc</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">ajustado</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span>, <span class="va">dados</span><span class="op">$</span><span class="va">baixo_peso</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  simples  multiplo 
+0.6086277 0.6659243 </code></pre>
+</div>
+</div>
+<p>A AUC passa de 0,61 no modelo simples para 0,67 no múltiplo. O ganho é real, mas a discriminação continua modesta: o modelo separa casos e não casos melhor do que uma moeda, e muito pior do que um bom teste diagnóstico.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roc_dados</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">modelo</span>, <span class="va">rotulo</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">modelo</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span></span>
+<span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">as.integer</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">baixo_peso</span> <span class="op">==</span> <span class="st">"Sim"</span><span class="op">)</span></span>
+<span>  <span class="va">ordem</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html">order</a></span><span class="op">(</span><span class="va">p</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu">tibble</span><span class="op">(</span>modelo <span class="op">=</span> <span class="va">rotulo</span>,</span>
+<span>         falso_positivo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html">cumsum</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">y</span><span class="op">[</span><span class="va">ordem</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">y</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>         sensibilidade <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html">cumsum</a></span><span class="op">(</span><span class="va">y</span><span class="op">[</span><span class="va">ordem</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="fu">bind_rows</span><span class="op">(</span><span class="fu">roc_dados</span><span class="op">(</span><span class="va">bruto</span>, <span class="st">"Simples (AUC 0,61)"</span><span class="op">)</span>,</span>
+<span>          <span class="fu">roc_dados</span><span class="op">(</span><span class="va">ajustado</span>, <span class="st">"Múltiplo (AUC 0,67)"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">falso_positivo</span>, y <span class="op">=</span> <span class="va">sensibilidade</span>, colour <span class="op">=</span> <span class="va">modelo</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_abline</span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>,</span>
+<span>              colour <span class="op">=</span> <span class="st">"grey55"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_step</span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_colour_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#123E5A"</span>, <span class="st">"#2C7A6B"</span><span class="op">)</span>, name <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_x_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="va"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="va"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"1 - especificidade (falso positivo)"</span>,</span>
+<span>       y <span class="op">=</span> <span class="st">"Sensibilidade"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">tema</span> <span class="op">+</span> <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="08_regressao_logistica_multipla_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Curvas ROC dos modelos simples e múltiplo. A área sob cada curva é a AUC: 0,61 e 0,67.</figcaption></figure>
+</div>
+</div>
+</div>
+<p>A curva do modelo múltiplo fica acima da curva do modelo simples em quase toda a extensão. Cada ponto da curva corresponde a um ponto de corte diferente para classificar um bebê como caso. A escolha do corte depende do uso: para triagem, interessa sensibilidade alta; para confirmação, especificidade alta.</p>
+</section><section id="testando-interação" class="level3" data-number="8.4.6"><h3 data-number="8.4.6" class="anchored" data-anchor-id="testando-interação">
+<span class="header-section-number">8.4.6</span> Testando interação</h3>
+<p>O modelo de efeitos principais supõe que a OR do pré-natal é a mesma em todas as faixas de renda. O operador <code>*</code> inclui os dois efeitos principais e o produto entre eles, que testa essa suposição:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">interacao</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span> <span class="op">*</span> <span class="va">renda_sm</span>,</span>
+<span>                 data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">tidy</span><span class="op">(</span><span class="va">interacao</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">!=</span> <span class="st">"(Intercept)"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span>Termo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Pré-natal inadequado (efeito principal)"</span>,</span>
+<span>                      <span class="st">"Renda (por salário mínimo)"</span>,</span>
+<span>                      <span class="st">"Pré-natal inadequado × renda"</span><span class="op">)</span>,</span>
+<span>            OR <span class="op">=</span> <span class="fu">num</span><span class="op">(</span><span class="va">estimate</span><span class="op">)</span>,</span>
+<span>            `IC95%` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="fu">num</span><span class="op">(</span><span class="va">conf.low</span><span class="op">)</span>, <span class="st">" a "</span>, <span class="fu">num</span><span class="op">(</span><span class="va">conf.high</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>            p <span class="op">=</span> <span class="fu">num</span><span class="op">(</span><span class="va">p.value</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span>align <span class="op">=</span> <span class="st">"lccc"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: left;">Termo</th>
+<th style="text-align: center;">OR</th>
+<th style="text-align: center;">IC95%</th>
+<th style="text-align: center;">p</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pré-natal inadequado (efeito principal)</td>
+<td style="text-align: center;">1,77</td>
+<td style="text-align: center;">0,43 a 8,03</td>
+<td style="text-align: center;">0,443</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Renda (por salário mínimo)</td>
+<td style="text-align: center;">0,73</td>
+<td style="text-align: center;">0,49 a 0,99</td>
+<td style="text-align: center;">0,079</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pré-natal inadequado × renda</td>
+<td style="text-align: center;">1,02</td>
+<td style="text-align: center;">0,67 a 1,63</td>
+<td style="text-align: center;">0,938</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>O termo de interação tem OR de 1,02 (0,67–1,63; p = 0,94). Não há evidência de que a OR do pré-natal mude com a renda, e o modelo de efeitos principais é suficiente para descrever os dados.</p>
+<p>O efeito principal do pré-natal nesse modelo (1,77) se refere a renda igual a zero, um valor fora da faixa observada. Por isso ele não deve ser lido como “a OR do pré-natal”. Centralizar a renda na média move o efeito principal para a renda média da coorte, onde ele tem interpretação.</p>
+</section></section><section id="interpretando-a-saída" class="level2" data-number="8.5"><h2 data-number="8.5" class="anchored" data-anchor-id="interpretando-a-saída">
+<span class="header-section-number">8.5</span> Interpretando a saída</h2>
+<section id="o-que-a-or-ajustada-quer-dizer" class="level3" data-number="8.5.1"><h3 data-number="8.5.1" class="anchored" data-anchor-id="o-que-a-or-ajustada-quer-dizer">
+<span class="header-section-number">8.5.1</span> O que a OR ajustada quer dizer</h3>
+<p>A OR ajustada do pré-natal é 1,83 (IC95% 0,88–4,23; p = 0,13). Em linguagem epidemiológica: <strong>entre mulheres com a mesma renda familiar e a mesma escolaridade</strong>, a chance de baixo peso é 83% maior quando o pré-natal é inadequado. O número é menor que os 3,26 da análise bruta, e a diferença tem nome: confundimento por renda e escolaridade.</p>
+<p>A queda de 3,26 para 1,83 corresponde a uma redução de 44% na OR bruta, compatível com confundimento por essas duas variáveis. O que sobra pode ser efeito do pré-natal, pode ser confundimento por variáveis que a base não mede, como acesso geográfico ao serviço ou qualidade do atendimento, e pode ser uma combinação dos dois. O modelo não distingue essas possibilidades.</p>
+<p>O intervalo de 0,88 a 4,23 agora inclui o 1. Isso não autoriza dizer que “não há efeito”. O intervalo é largo e compatível tanto com ausência de associação quanto com um aumento de mais de quatro vezes na chance. A conclusão honesta é que a coorte não tem precisão suficiente para decidir entre essas possibilidades.</p>
+<p>Significância estatística e relevância epidemiológica voltam a se separar aqui. Um aumento de 83% na chance, se real, seria relevante para o serviço de saúde, mas o p-valor de 0,13 não permite sustentar que ele exista.</p>
+</section><section id="o-que-a-renda-e-a-escolaridade-dizem" class="level3" data-number="8.5.2"><h3 data-number="8.5.2" class="anchored" data-anchor-id="o-que-a-renda-e-a-escolaridade-dizem">
+<span class="header-section-number">8.5.2</span> O que a renda e a escolaridade dizem</h3>
+<p>A renda tem OR de 0,71 (0,54–0,90; p = 0,007): cada salário mínimo adicional reduz a chance de baixo peso em cerca de 29%, mantendo pré-natal e escolaridade constantes. Essa é a associação mais bem estimada do modelo, e a única com significância estatística.</p>
+<p>A escolaridade tem OR de 1,25 para o nível médio (0,67–2,32; p = 0,479) e 1,26 para o superior (0,44–3,25; p = 0,645). Depois de ajustar pela renda, a escolaridade não se associa ao desfecho nesta amostra. A comparação com a análise bruta, em que a escolaridade superior tinha OR de 0,39, mostra como uma variável pode parecer protetora apenas porque carrega a renda junto.</p>
+</section><section id="aic-e-lrt-contam-a-mesma-história" class="level3" data-number="8.5.3"><h3 data-number="8.5.3" class="anchored" data-anchor-id="aic-e-lrt-contam-a-mesma-história">
+<span class="header-section-number">8.5.3</span> AIC e LRT contam a mesma história</h3>
+<p>O AIC prefere o modelo com pré-natal e renda (419,0) ao modelo completo (422,5). O teste da razão de verossimilhanças confirma: as duas dummies de escolaridade acrescentam 0,53 à deviance, com 2 graus de liberdade e p = 0,768.</p>
+<p>A decisão sobre manter a escolaridade no modelo não é automática. O DAG do Capítulo 4 a apontava como confundidor, e o modelo principal costuma seguir o DAG. O modelo sem escolaridade entra como análise de sensibilidade, e a conclusão não muda: a OR do pré-natal fica em 1,86 (0,89–4,31) com renda apenas, e em 1,83 (0,88–4,23) com as duas variáveis.</p>
+</section><section id="discriminação-e-calibração" class="level3" data-number="8.5.4"><h3 data-number="8.5.4" class="anchored" data-anchor-id="discriminação-e-calibração">
+<span class="header-section-number">8.5.4</span> Discriminação e calibração</h3>
+<p>A AUC de 0,67 indica discriminação modesta, típica de desfechos raros e multifatoriais em modelos com poucos preditores. Discriminação não é a mesma coisa que <strong>calibração</strong>, a concordância entre a probabilidade prevista e a proporção observada. Um modelo pode ordenar bem os indivíduos e ainda assim prever probabilidades sistematicamente altas ou baixas. Para avaliar calibração, comparamos as probabilidades previstas com as proporções observadas em grupos de risco, por exemplo dividindo a amostra em decis de risco e plotando previsto contra observado.</p>
+</section><section id="um-gráfico-que-resume-a-comparação" class="level3" data-number="8.5.5"><h3 data-number="8.5.5" class="anchored" data-anchor-id="um-gráfico-que-resume-a-comparação">
+<span class="header-section-number">8.5.5</span> Um gráfico que resume a comparação</h3>
+<p>O gráfico de floresta reúne as ORs brutas e ajustadas em uma única figura:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">linha</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">modelo</span>, <span class="va">termo</span>, <span class="va">rotulo</span>, <span class="va">tipo</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">tidy</span><span class="op">(</span><span class="va">modelo</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">==</span> <span class="va">termo</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">transmute</span><span class="op">(</span>variavel <span class="op">=</span> <span class="va">rotulo</span>, modelo <span class="op">=</span> <span class="va">tipo</span>,</span>
+<span>              OR <span class="op">=</span> <span class="va">estimate</span>, li <span class="op">=</span> <span class="va">conf.low</span>, ls <span class="op">=</span> <span class="va">conf.high</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">so_renda</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">renda_sm</span>, data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">bind_rows</span><span class="op">(</span></span>
+<span>  <span class="fu">linha</span><span class="op">(</span><span class="va">bruto</span>, <span class="st">"prenatal_inadequadoSim"</span>, <span class="st">"Pré-natal inadequado"</span>, <span class="st">"Bruto"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">linha</span><span class="op">(</span><span class="va">ajustado</span>, <span class="st">"prenatal_inadequadoSim"</span>, <span class="st">"Pré-natal inadequado"</span>, <span class="st">"Ajustado"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">linha</span><span class="op">(</span><span class="va">so_renda</span>, <span class="st">"renda_sm"</span>, <span class="st">"Renda (por SM)"</span>, <span class="st">"Bruto"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">linha</span><span class="op">(</span><span class="va">ajustado</span>, <span class="st">"renda_sm"</span>, <span class="st">"Renda (por SM)"</span>, <span class="st">"Ajustado"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">linha</span><span class="op">(</span><span class="va">ajustado</span>, <span class="st">"escolaridadeMedio"</span>, <span class="st">"Escolaridade média"</span>, <span class="st">"Ajustado"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">linha</span><span class="op">(</span><span class="va">ajustado</span>, <span class="st">"escolaridadeSuperior"</span>, <span class="st">"Escolaridade superior"</span>, <span class="st">"Ajustado"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>variavel <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">variavel</span>,</span>
+<span>                           levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Pré-natal inadequado"</span>,</span>
+<span>                                          <span class="st">"Renda (por SM)"</span>,</span>
+<span>                                          <span class="st">"Escolaridade média"</span>,</span>
+<span>                                          <span class="st">"Escolaridade superior"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">OR</span>, y <span class="op">=</span> <span class="va">variavel</span>, colour <span class="op">=</span> <span class="va">modelo</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">1</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, colour <span class="op">=</span> <span class="st">"grey55"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_pointrange</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">li</span>, xmax <span class="op">=</span> <span class="va">ls</span><span class="op">)</span>,</span>
+<span>                  position <span class="op">=</span> <span class="fu">position_dodge</span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_x_log10</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_colour_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>Bruto <span class="op">=</span> <span class="st">"#B4553F"</span>, Ajustado <span class="op">=</span> <span class="st">"#123E5A"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"OR (escala logarítmica)"</span>, y <span class="op">=</span> <span class="cn">NULL</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">tema</span> <span class="op">+</span> <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="08_regressao_logistica_multipla_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>OR brutas e ajustadas para baixo peso ao nascer. Escala logarítmica; a linha tracejada marca OR = 1.</figcaption></figure>
+</div>
+</div>
+</div>
+<p>A figura mostra a OR do pré-natal se deslocando para a esquerda, em direção ao 1, quando o modelo passa de bruto para ajustado. A renda também se desloca, mas pouco: de 0,69 no modelo bruto para 0,71 no ajustado, porque parte da associação bruta dela com o desfecho é explicada pelo pré-natal.</p>
+</section><section id="a-tabela-final" class="level3" data-number="8.5.6"><h3 data-number="8.5.6" class="anchored" data-anchor-id="a-tabela-final">
+<span class="header-section-number">8.5.6</span> A tabela final</h3>
+<p>Uma tabela com OR, intervalo e p-valor de cada termo é o que a dissertação precisa:</p>
+<div class="cell" data-tbl-cap="Baixo peso ao nascer: modelo logístico múltiplo ajustado por renda e escolaridade (n = 900; 59 eventos).">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">tidy</span><span class="op">(</span><span class="va">ajustado</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">term</span> <span class="op">!=</span> <span class="st">"(Intercept)"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">transmute</span><span class="op">(</span>Variável <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Pré-natal inadequado (Sim vs. Não)"</span>,</span>
+<span>                         <span class="st">"Renda familiar (por salário mínimo)"</span>,</span>
+<span>                         <span class="st">"Escolaridade média (vs. fundamental)"</span>,</span>
+<span>                         <span class="st">"Escolaridade superior (vs. fundamental)"</span><span class="op">)</span>,</span>
+<span>            OR <span class="op">=</span> <span class="fu">num</span><span class="op">(</span><span class="va">estimate</span><span class="op">)</span>,</span>
+<span>            `IC95%` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="fu">num</span><span class="op">(</span><span class="va">conf.low</span><span class="op">)</span>, <span class="st">" a "</span>, <span class="fu">num</span><span class="op">(</span><span class="va">conf.high</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>            p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html">ifelse</a></span><span class="op">(</span><span class="va">p.value</span> <span class="op">&lt;</span> <span class="fl">0.001</span>, <span class="st">"&lt; 0,001"</span>, <span class="fu">num</span><span class="op">(</span><span class="va">p.value</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span>align <span class="op">=</span> <span class="st">"lccc"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Baixo peso ao nascer: modelo logístico múltiplo ajustado por renda e escolaridade (n = 900; 59 eventos).</caption>
+<thead><tr class="header">
+<th style="text-align: left;">Variável</th>
+<th style="text-align: center;">OR</th>
+<th style="text-align: center;">IC95%</th>
+<th style="text-align: center;">p</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pré-natal inadequado (Sim vs.&nbsp;Não)</td>
+<td style="text-align: center;">1,83</td>
+<td style="text-align: center;">0,88 a 4,23</td>
+<td style="text-align: center;">0,130</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Renda familiar (por salário mínimo)</td>
+<td style="text-align: center;">0,71</td>
+<td style="text-align: center;">0,54 a 0,90</td>
+<td style="text-align: center;">0,007</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Escolaridade média (vs.&nbsp;fundamental)</td>
+<td style="text-align: center;">1,25</td>
+<td style="text-align: center;">0,67 a 2,32</td>
+<td style="text-align: center;">0,479</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Escolaridade superior (vs.&nbsp;fundamental)</td>
+<td style="text-align: center;">1,26</td>
+<td style="text-align: center;">0,44 a 3,25</td>
+<td style="text-align: center;">0,645</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Três informações precisam acompanhar essa tabela no texto: o tamanho da amostra, o número de eventos e a categoria de referência de cada variável categórica. Sem elas, o leitor não consegue interpretar as ORs.</p>
+</section></section><section id="cuidados-pressupostos-e-erros-comuns" class="level2" data-number="8.6"><h2 data-number="8.6" class="anchored" data-anchor-id="cuidados-pressupostos-e-erros-comuns">
+<span class="header-section-number">8.6</span> Cuidados, pressupostos e erros comuns</h2>
+<p><strong>Poucos eventos para muitos parâmetros.</strong> Com 59 eventos, cada variável adicional custa informação. Modelos com mais de cinco variáveis nesta base produzem estimativas instáveis, intervalos otimistas e coeficientes que não se repetem em outra amostra.</p>
+<p><strong>Colinearidade.</strong> Variáveis muito correlacionadas entre si tornam os coeficientes instáveis e aumentam os erros padrão. Na nossa base, renda e número de consultas têm correlação de 0,64. Pior que isso: <code>consultas_prenatal</code> define <code>prenatal_inadequado</code> (até cinco consultas é inadequado, seis ou mais é adequado), e as duas não podem entrar juntas no modelo.</p>
+<p><strong>Seleção de variáveis por p-valor.</strong> Procedimentos passo a passo (<em>stepwise</em>) escolhem variáveis pelos dados, e não pelo conhecimento do tema. O resultado é um modelo com ORs distorcidas, intervalos de confiança estreitos demais e p-valores otimistas. O conjunto de ajuste deve vir do DAG, definido antes da análise.</p>
+<p><strong>Ajustar por mediadores.</strong> A prematuridade está no caminho entre o pré-natal e o peso. Ajustar por ela responde a outra pergunta (o efeito direto do pré-natal, sem passar pela idade gestacional) e não ao efeito total que interessa à maioria dos estudos.</p>
+<p><strong>Ler a OR ajustada como efeito causal.</strong> O modelo controla o que foi medido e incluído. Confundimento residual, erro de medida e viés de seleção continuam afetando a estimativa.</p>
+<p><strong>Ignorar a calibração.</strong> AUC alta não garante probabilidades corretas. Se o modelo vai ser usado para estimar risco individual, a calibração precisa ser verificada.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Erro comum</th>
+<th style="text-align: left;">O que fazer</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Comparar AIC de modelos com amostras diferentes</td>
+<td style="text-align: left;">Comparar apenas modelos ajustados aos mesmos dados</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Trocar a categoria de referência e estranhar a saída</td>
+<td style="text-align: left;">Declarar a referência no texto da tabela</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Testar interação com variável contínua sem centrar</td>
+<td style="text-align: left;">Centrar a variável antes de interpretar o efeito principal</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Concluir “sem efeito” porque o IC inclui o 1</td>
+<td style="text-align: left;">Descrever o intervalo e a precisão da estimativa</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Reportar só o modelo final</td>
+<td style="text-align: left;">Reportar também o bruto e a razão da escolha</td>
+</tr>
+</tbody>
+</table></section><section id="ligação-com-a-dissertação" class="level2" data-number="8.7"><h2 data-number="8.7" class="anchored" data-anchor-id="ligação-com-a-dissertação">
+<span class="header-section-number">8.7</span> Ligação com a dissertação</h2>
+<p>O modelo múltiplo é o coração da seção de resultados de um estudo observacional com desfecho binário. Na seção de métodos, três parágrafos resolvem a maior parte do trabalho: o modelo usado, o conjunto de ajuste e sua justificativa, e o tratamento das variáveis.</p>
+<blockquote class="blockquote">
+<p>Foi ajustado um modelo de regressão logística múltipla, tendo o baixo peso ao nascer (&lt; 2.500 g) como desfecho. As variáveis de ajuste foram definidas a partir do DAG construído com base na literatura (Figura X): renda familiar (em salários mínimos) e escolaridade materna (fundamental, médio e superior, sendo fundamental a referência). Com 59 eventos, o modelo respeitou a regra de pelo menos 10 eventos por variável. A qualidade do ajuste foi avaliada pelo AIC e pelo teste da razão de verossimilhanças, e a discriminação, pela área sob a curva ROC. As análises foram feitas no R, versão 4.x, com as funções <code><a href="https://rdrr.io/r/stats/glm.html">glm()</a></code> e <code><a href="https://generics.r-lib.org/reference/tidy.html">broom::tidy()</a></code>.</p>
+</blockquote>
+<p>Um parágrafo-modelo para os resultados:</p>
+<blockquote class="blockquote">
+<p>No modelo de regressão logística múltipla (n = 900; 59 eventos), a associação entre pré-natal inadequado e baixo peso ao nascer perdeu magnitude depois do ajuste por renda familiar e escolaridade materna: a OR caiu de 3,26 (IC95% 1,66–7,17) no modelo bruto para 1,83 (IC95% 0,88–4,23; p = 0,13). Cada salário mínimo adicional de renda associou-se a menor chance de baixo peso (OR = 0,71; IC95% 0,54–0,90; p = 0,007), enquanto a escolaridade média (OR = 1,25; IC95% 0,67–2,32) e a superior (OR = 1,26; IC95% 0,44–3,25) não se associaram ao desfecho. O modelo múltiplo apresentou melhor ajuste que o bruto (χ² = 10,2; 3 gl; p = 0,017) e discriminação modesta (AUC = 0,67). A queda da OR sugere que parte da associação bruta é explicada por renda e escolaridade; o intervalo de confiança largo, decorrente do número limitado de eventos, limita a precisão da estimativa ajustada.</p>
+</blockquote>
+<p>Repare que o parágrafo não diz que o pré-natal “deixou de importar”. Ele descreve a mudança, reporta a estimativa com a incerteza e discute o que os dados permitem concluir.</p>
+</section><section id="exercícios" class="level2" data-number="8.8"><h2 data-number="8.8" class="anchored" data-anchor-id="exercícios">
+<span class="header-section-number">8.8</span> Exercícios</h2>
+<ol type="1">
+<li>Ajuste <code>baixo_peso ~ prenatal_inadequado + tabagismo</code>. A OR do pré-natal muda muito em relação à bruta? Explique o resultado com base na associação entre tabagismo e pré-natal.</li>
+<li>Troque <code>escolaridade</code> por <code>consultas_prenatal</code> no modelo. O que acontece com a OR do pré-natal e com a da renda? Por que esse modelo é problemático?</li>
+<li>Compare o AIC do modelo com pré-natal e renda (419,0) com o do modelo completo (422,5). Qual você escolheria e como justificaria a escolha na dissertação?</li>
+<li>Calcule a AUC de um modelo com apenas <code>renda_sm</code> e compare com 0,67. O pré-natal acrescenta capacidade de discriminação?</li>
+<li>Centralize a renda na média (<code>renda_c = renda_sm - mean(renda_sm)</code>) e reajuste o modelo com interação. Como o efeito principal do pré-natal muda? Por quê?</li>
+<li>Repita a análise para <code>mortalidade_neonatal</code> (22 eventos). Quantas variáveis a regra dos 10 eventos por variável permite? O que isso muda no seu plano de análise?</li>
+</ol>
+<section id="resumo-do-capítulo" class="level3 resumo-capitulo" data-number="8.8.1"><h3 data-number="8.8.1" class="anchored" data-anchor-id="resumo-do-capítulo">
+<span class="header-section-number">8.8.1</span> Resumo do capítulo</h3>
+<ul>
+<li>O modelo múltiplo estima a OR de cada variável <strong>mantendo as demais constantes</strong>, o que permite comparar grupos com as mesmas características.</li>
+<li>Ajustar por confundidores pode aumentar ou reduzir a OR bruta; aqui ela caiu de 3,26 para 1,83, e a renda respondeu por quase toda a mudança.</li>
+<li>Com 59 eventos, cabem cerca de cinco variáveis; o modelo usado tem 14,8 eventos por variável, e a escolha das variáveis vem do DAG, não do p-valor.</li>
+<li>AIC (426,7 → 419,0 → 422,5) e LRT (χ² = 10,2; 3 gl; p = 0,017) mostram que a renda melhora o ajuste e a escolaridade acrescenta pouco.</li>
+<li>A AUC subiu de 0,61 para 0,67: discriminação modesta, compatível com desfecho raro e poucos preditores.</li>
+<li>Sem evidência de interação (OR = 1,02; p = 0,94), o modelo de efeitos principais descreve os dados.</li>
+</ul></section></section><section id="para-saber-mais" class="level2" data-number="8.9"><h2 data-number="8.9" class="anchored" data-anchor-id="para-saber-mais">
+<span class="header-section-number">8.9</span> Para saber mais</h2>
+<ul>
+<li>Hosmer, D. W.; Lemeshow, S.; Sturdivant, R. X. (2013). <em>Applied Logistic Regression</em> (3ª ed.). Wiley. Capítulos 4 e 5.</li>
+<li>Harrell, F. E. (2015). <em>Regression Modeling Strategies</em> (2ª ed.). Springer. Capítulos 4 e 10.</li>
+<li>Steyerberg, E. W. (2019). <em>Clinical Prediction Models</em> (2ª ed.). Springer. Capítulo 3, sobre eventos por variável.</li>
+<li>Rothman, K. J.; Greenland, S.; Lash, T. L. (2008). <em>Modern Epidemiology</em> (3ª ed.). Lippincott. Capítulo 14.</li>
+</ul>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./07_regressao_logistica_simples.html" class="pagination-link" aria-label="Regressão logística simples">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./09_sintese.html" class="pagination-link" aria-label="Da análise à dissertação">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/wtassinari/edit/main/08_regressao_logistica_multipla.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Material didático — uso interno</p>
+</div>
+  </div>
+</footer>
+
+
+</body></html>

@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>2&nbsp; Correlação entre variáveis – Estatística Aplicada à Epidemiologia II</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./03_regressao_linear_simples.html" rel="next">
+<link href="./01_apresentacao.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a8a6ca4c8ce1454daca6d4a47298b5b0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+</head>
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02_correlacao.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Estatística Aplicada à Epidemiologia II</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/wtassinari" title="Código fonte" class="quarto-navigation-tool px-1" aria-label="Código fonte"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_apresentacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Apresentação da disciplina</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_correlacao.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_regressao_linear_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regressão linear simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">DAGs: o modelo conceitual dos determinantes do desfecho</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_regressao_linear_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Regressão linear múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_maxima_verossimilhanca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Como o R estima os modelos: máxima verossimilhança</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_regressao_logistica_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_regressao_logistica_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_sintese.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span></span></a>
+  </div>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Índice</h2>
+   
+  <ul>
+<li><a href="#qual-problema-queremos-investigar" id="toc-qual-problema-queremos-investigar" class="nav-link active" data-scroll-target="#qual-problema-queremos-investigar"><span class="header-section-number">2.1</span> Qual problema queremos investigar?</a></li>
+  <li><a href="#por-que-a-correla%C3%A7%C3%A3o-vem-antes-dos-modelos" id="toc-por-que-a-correlação-vem-antes-dos-modelos" class="nav-link" data-scroll-target="#por-que-a-correla%C3%A7%C3%A3o-vem-antes-dos-modelos"><span class="header-section-number">2.2</span> Por que a correlação vem antes dos modelos</a></li>
+  <li><a href="#o-que-a-correla%C3%A7%C3%A3o-mede" id="toc-o-que-a-correlação-mede" class="nav-link" data-scroll-target="#o-que-a-correla%C3%A7%C3%A3o-mede"><span class="header-section-number">2.3</span> O que a correlação mede</a></li>
+  <li><a href="#a-f%C3%B3rmula-de-pearson-sem-susto" id="toc-a-fórmula-de-pearson-sem-susto" class="nav-link" data-scroll-target="#a-f%C3%B3rmula-de-pearson-sem-susto"><span class="header-section-number">2.4</span> A fórmula de Pearson, sem susto</a></li>
+  <li><a href="#o-coeficiente-de-determina%C3%A7%C3%A3o-r2" id="toc-o-coeficiente-de-determinação-r2" class="nav-link" data-scroll-target="#o-coeficiente-de-determina%C3%A7%C3%A3o-r2"><span class="header-section-number">2.5</span> O coeficiente de determinação: <span class="math inline">\(r^2\)</span></a></li>
+  <li><a href="#pearson-ou-spearman" id="toc-pearson-ou-spearman" class="nav-link" data-scroll-target="#pearson-ou-spearman"><span class="header-section-number">2.6</span> Pearson ou Spearman?</a></li>
+  <li>
+<a href="#como-fazer-no-r" id="toc-como-fazer-no-r" class="nav-link" data-scroll-target="#como-fazer-no-r"><span class="header-section-number">2.7</span> Como fazer no R</a>
+  <ul class="collapse">
+<li><a href="#v%C3%A1rias-vari%C3%A1veis-de-uma-vez" id="toc-várias-variáveis-de-uma-vez" class="nav-link" data-scroll-target="#v%C3%A1rias-vari%C3%A1veis-de-uma-vez"><span class="header-section-number">2.7.1</span> Várias variáveis de uma vez</a></li>
+  </ul>
+</li>
+  <li><a href="#interpretando-a-sa%C3%ADda-do-cor.test" id="toc-interpretando-a-saída-do-cor.test" class="nav-link" data-scroll-target="#interpretando-a-sa%C3%ADda-do-cor.test"><span class="header-section-number">2.8</span> Interpretando a saída do <code>cor.test()</code></a></li>
+  <li>
+<a href="#tr%C3%AAs-armadilhas-que-voc%C3%AA-vai-encontrar" id="toc-três-armadilhas-que-você-vai-encontrar" class="nav-link" data-scroll-target="#tr%C3%AAs-armadilhas-que-voc%C3%AA-vai-encontrar"><span class="header-section-number">2.9</span> Três armadilhas que você vai encontrar</a>
+  <ul class="collapse">
+<li><a href="#correla%C3%A7%C3%A3o-n%C3%A3o-%C3%A9-causalidade" id="toc-correlação-não-é-causalidade" class="nav-link" data-scroll-target="#correla%C3%A7%C3%A3o-n%C3%A3o-%C3%A9-causalidade"><span class="header-section-number">2.9.1</span> Correlação não é causalidade</a></li>
+  <li><a href="#o-quarteto-de-anscombe-o-mesmo-r-realidades-diferentes" id="toc-o-quarteto-de-anscombe-o-mesmo-r-realidades-diferentes" class="nav-link" data-scroll-target="#o-quarteto-de-anscombe-o-mesmo-r-realidades-diferentes"><span class="header-section-number">2.9.2</span> O quarteto de Anscombe: o mesmo <span class="math inline">\(r\)</span>, realidades diferentes</a></li>
+  <li><a href="#outliers-faixa-restrita-e-n%C3%A3o-linearidade" id="toc-outliers-faixa-restrita-e-não-linearidade" class="nav-link" data-scroll-target="#outliers-faixa-restrita-e-n%C3%A3o-linearidade"><span class="header-section-number">2.9.3</span> Outliers, faixa restrita e não linearidade</a></li>
+  </ul>
+</li>
+  <li><a href="#como-relatar-o-resultado" id="toc-como-relatar-o-resultado" class="nav-link" data-scroll-target="#como-relatar-o-resultado"><span class="header-section-number">2.10</span> Como relatar o resultado</a></li>
+  <li><a href="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o" id="toc-ligação-com-a-dissertação" class="nav-link" data-scroll-target="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o"><span class="header-section-number">2.11</span> Ligação com a dissertação</a></li>
+  <li>
+<a href="#exerc%C3%ADcios" id="toc-exercícios" class="nav-link" data-scroll-target="#exerc%C3%ADcios"><span class="header-section-number">2.12</span> Exercícios</a>
+  <ul class="collapse">
+<li><a href="#resumo-do-cap%C3%ADtulo" id="toc-resumo-do-capítulo" class="nav-link" data-scroll-target="#resumo-do-cap%C3%ADtulo"><span class="header-section-number">2.12.1</span> Resumo do capítulo</a></li>
+  </ul>
+</li>
+  <li><a href="#para-saber-mais" id="toc-para-saber-mais" class="nav-link" data-scroll-target="#para-saber-mais"><span class="header-section-number">2.13</span> Para saber mais</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/wtassinari/edit/main/02_correlacao.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title">
+<span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span>
+</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="qual-problema-queremos-investigar" class="level2" data-number="2.1"><h2 data-number="2.1" class="anchored" data-anchor-id="qual-problema-queremos-investigar">
+<span class="header-section-number">2.1</span> Qual problema queremos investigar?</h2>
+<p>Em uma maternidade pública, a equipe de vigilância em saúde observa que alguns recém-nascidos chegam com peso muito abaixo do esperado. Uma das primeiras perguntas que surgem é simples: <strong>bebês nascidos mais cedo nascem mais leves?</strong> E, se sim, <strong>quão forte é essa relação</strong>?</p>
+<p>Essa pergunta é o ponto de partida natural de qualquer análise bivariada. Antes de construir modelos, antes de ajustar confundidores, precisamos saber se existe sinal para investigar — e de que magnitude.</p>
+<div class="pergunta">
+<p><strong>Pergunta de pesquisa:</strong> na coorte de nascimentos estudada, o peso ao nascer se associa à idade gestacional? Qual é a direção e a força dessa associação?</p>
+</div>
+<p>O instrumento mais direto para responder é o <strong>coeficiente de correlação</strong>. Neste capítulo, vamos entender o que ele mede, como calculá-lo no R, como interpretá-lo — e, sobretudo, <strong>o que ele não permite concluir</strong>.</p>
+</section><section id="por-que-a-correlação-vem-antes-dos-modelos" class="level2" data-number="2.2"><h2 data-number="2.2" class="anchored" data-anchor-id="por-que-a-correlação-vem-antes-dos-modelos">
+<span class="header-section-number">2.2</span> Por que a correlação vem antes dos modelos</h2>
+<p>A correlação é a forma mais simples de resumir a relação entre duas variáveis numéricas. Ela tem três virtudes didáticas:</p>
+<ul>
+<li>
+<strong>É intuitiva:</strong> descreve se as variáveis “caminham juntas” e quão perto isso está de uma linha reta.</li>
+<li>
+<strong>É a base da regressão:</strong> o <span class="math inline">\(R^2\)</span> da regressão linear simples é exatamente o quadrado do coeficiente de correlação de Pearson. Entender a correlação é entender o que o modelo vai quantificar.</li>
+<li>
+<strong>Expõe os limites da análise bivariada:</strong> ao estudá-la, você percebe por que precisamos de modelos múltiplos e de um raciocínio causal (Capítulo 4).</li>
+</ul></section><section id="o-que-a-correlação-mede" class="level2" data-number="2.3"><h2 data-number="2.3" class="anchored" data-anchor-id="o-que-a-correlação-mede">
+<span class="header-section-number">2.3</span> O que a correlação mede</h2>
+<p>Um gráfico de dispersão (<em>scatter plot</em>) mostra a relação entre duas variáveis: cada ponto é uma observação, com o valor de <span class="math inline">\(x\)</span> no eixo horizontal e o de <span class="math inline">\(y\)</span> no vertical.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="va">dados</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">idade_gest</span>, y <span class="op">=</span> <span class="va">peso_nasc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.45</span>, colour <span class="op">=</span> <span class="st">"#123E5A"</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Idade gestacional (semanas)"</span>, y <span class="op">=</span> <span class="st">"Peso ao nascer (g)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">tema</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="02_correlacao_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Dispersão entre idade gestacional e peso ao nascer na coorte (n = 900).</figcaption></figure>
+</div>
+</div>
+</div>
+<p>O padrão é claro: à medida que a idade gestacional aumenta, o peso tende a aumentar. Mas há muita dispersão — dois bebês com a mesma idade gestacional podem diferir em centenas de gramas.</p>
+<p>O coeficiente de correlação resume esse padrão em um único número entre <span class="math inline">\(-1\)</span> e <span class="math inline">\(+1\)</span>, descrevendo três coisas:</p>
+<p><strong>Direção.</strong> Valores positivos indicam que as duas variáveis crescem juntas; valores negativos, que uma cresce quando a outra diminui.</p>
+<p><strong>Força.</strong> Quanto mais próximo de <span class="math inline">\(\pm 1\)</span>, mais os pontos se aproximam de uma reta. Quanto mais próximo de zero, mais dispersa é a nuvem de pontos.</p>
+<p><strong>Forma (linear).</strong> O coeficiente mede associação <strong>linear</strong>. Uma relação em U ou em curva pode ter coeficiente próximo de zero, mesmo sendo forte.</p>
+</section><section id="a-fórmula-de-pearson-sem-susto" class="level2" data-number="2.4"><h2 data-number="2.4" class="anchored" data-anchor-id="a-fórmula-de-pearson-sem-susto">
+<span class="header-section-number">2.4</span> A fórmula de Pearson, sem susto</h2>
+<p>O coeficiente de correlação de Pearson é calculado assim:</p>
+<p><span class="math display">\[
+r = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sqrt{\sum_{i=1}^{n}(x_i - \bar{x})^2}\;\sqrt{\sum_{i=1}^{n}(y_i - \bar{y})^2}}
+\]</span></p>
+<p>Vamos por partes:</p>
+<ul>
+<li>
+<span class="math inline">\(x_i\)</span> e <span class="math inline">\(y_i\)</span> são os valores das duas variáveis para a observação <span class="math inline">\(i\)</span> (aqui, a idade gestacional e o peso de cada bebê).</li>
+<li>
+<span class="math inline">\(\bar{x}\)</span> e <span class="math inline">\(\bar{y}\)</span> são as médias de cada variável.</li>
+<li>
+<span class="math inline">\((x_i - \bar{x})\)</span> é o quanto aquela observação está <strong>acima ou abaixo da média</strong> em <span class="math inline">\(x\)</span>.</li>
+<li>O produto <span class="math inline">\((x_i - \bar{x})(y_i - \bar{y})\)</span> é <strong>positivo</strong> quando a observação está acima da média nas duas variáveis (ou abaixo nas duas) e <strong>negativo</strong> quando está acima em uma e abaixo na outra.</li>
+<li>A soma desses produtos (a chamada <strong>covariância</strong>) indica a direção geral: se os desvios caminham juntos, a soma é positiva.</li>
+<li>O denominador apenas <strong>padroniza</strong> o resultado, colocando-o na escala de <span class="math inline">\(-1\)</span> a <span class="math inline">\(+1\)</span>, independentemente das unidades de medida (gramas, semanas, salários mínimos).</li>
+</ul>
+<div class="pergunta">
+<p><strong>A ideia em uma frase:</strong> o coeficiente pergunta “quando uma variável está acima da sua média, a outra também tende a estar?” — e quantifica essa tendência.</p>
+</div>
+<p>Você não precisa calcular nada disso à mão. O R faz a conta; o que importa é entender o que o número significa.</p>
+</section><section id="o-coeficiente-de-determinação-r2" class="level2" data-number="2.5"><h2 data-number="2.5" class="anchored" data-anchor-id="o-coeficiente-de-determinação-r2">
+<span class="header-section-number">2.5</span> O coeficiente de determinação: <span class="math inline">\(r^2\)</span>
+</h2>
+<p>Elevar <span class="math inline">\(r\)</span> ao quadrado responde a outra pergunta: <strong>que fração da variação de uma variável é acompanhada pela outra?</strong></p>
+<p>Se <span class="math inline">\(r = 0{,}60\)</span>, então <span class="math inline">\(r^2 = 0{,}36\)</span>: cerca de 36% da variabilidade do peso ao nascer está associada à idade gestacional. Os outros 64% dependem de outros fatores — genética, nutrição materna, tabagismo, condições do parto.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>“Explicar” não é “causar”
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Quando dizemos que a idade gestacional “explica” 36% da variação do peso, estamos falando de <strong>variação compartilhada</strong>, não de mecanismo causal. É uma medida descritiva da sobreposição entre as duas variáveis.</p>
+</div>
+</div>
+</section><section id="pearson-ou-spearman" class="level2" data-number="2.6"><h2 data-number="2.6" class="anchored" data-anchor-id="pearson-ou-spearman">
+<span class="header-section-number">2.6</span> Pearson ou Spearman?</h2>
+<p>O coeficiente de <strong>Spearman</strong> (<span class="math inline">\(\rho\)</span>) aplica a mesma lógica aos <strong>postos</strong> das observações, e não aos valores. Ele é útil quando:</p>
+<ul>
+<li>as variáveis são <strong>ordinais</strong> (escolaridade, escala de dor, estágio da doença);</li>
+<li>a distribuição é muito <strong>assimétrica</strong> (como a renda);</li>
+<li>existem <strong>outliers</strong> que distorcem o Pearson;</li>
+<li>a relação é <strong>monotônica</strong>, mas não linear.</li>
+</ul>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Coeficiente</th>
+<th style="text-align: left;">O que mede</th>
+<th style="text-align: left;">Quando usar</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pearson (<span class="math inline">\(r\)</span>)</td>
+<td style="text-align: left;">Associação linear entre os valores</td>
+<td style="text-align: left;">Variáveis numéricas, relação aproximadamente linear, sem outliers extremos</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Spearman (<span class="math inline">\(\rho\)</span>)</td>
+<td style="text-align: left;">Associação monotônica entre os postos</td>
+<td style="text-align: left;">Variáveis ordinais, distribuições assimétricas, presença de outliers</td>
+</tr>
+</tbody>
+</table></section><section id="como-fazer-no-r" class="level2" data-number="2.7"><h2 data-number="2.7" class="anchored" data-anchor-id="como-fazer-no-r">
+<span class="header-section-number">2.7</span> Como fazer no R</h2>
+<p>Com a base carregada, os comandos são curtos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Coeficiente de Pearson</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">peso_nasc</span>, <span class="va">dados</span><span class="op">$</span><span class="va">idade_gest</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6004314</code></pre>
+</div>
+</div>
+<p>O valor é aproximadamente 0,60. Para obter também o teste de hipótese e o intervalo de confiança:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html">cor.test</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">peso_nasc</span>, <span class="va">dados</span><span class="op">$</span><span class="va">idade_gest</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's product-moment correlation
+
+data:  dados$peso_nasc and dados$idade_gest
+t = 22.5, df = 898, p-value &lt; 2.2e-16
+alternative hypothesis: true correlation is not equal to 0
+95 percent confidence interval:
+ 0.5569359 0.6406426
+sample estimates:
+      cor 
+0.6004314 </code></pre>
+</div>
+</div>
+<p>Para o coeficiente de Spearman:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">peso_nasc</span>, <span class="va">dados</span><span class="op">$</span><span class="va">idade_gest</span>, method <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.5005099</code></pre>
+</div>
+</div>
+<section id="várias-variáveis-de-uma-vez" class="level3" data-number="2.7.1"><h3 data-number="2.7.1" class="anchored" data-anchor-id="várias-variáveis-de-uma-vez">
+<span class="header-section-number">2.7.1</span> Várias variáveis de uma vez</h3>
+<p>Quando você quer explorar várias variáveis numéricas, a matriz de correlações ajuda:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">dados</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">peso_nasc</span>, <span class="va">idade_gest</span>, <span class="va">renda_sm</span>, <span class="va">consultas_prenatal</span>, <span class="va">idade_mae</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">corrplot</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"color"</span>, addCoef.col <span class="op">=</span> <span class="st">"black"</span>,</span>
+<span>           tl.col <span class="op">=</span> <span class="st">"black"</span>, tl.srt <span class="op">=</span> <span class="fl">35</span>, number.cex <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="02_correlacao_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Matriz de correlações entre cinco variáveis da coorte.</figcaption></figure>
+</div>
+</div>
+</div>
+</section></section><section id="interpretando-a-saída-do-cor.test" class="level2" data-number="2.8"><h2 data-number="2.8" class="anchored" data-anchor-id="interpretando-a-saída-do-cor.test">
+<span class="header-section-number">2.8</span> Interpretando a saída do <code>cor.test()</code>
+</h2>
+<p>A saída completa tem cinco informações que você vai usar:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html">cor.test</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">peso_nasc</span>, <span class="va">dados</span><span class="op">$</span><span class="va">idade_gest</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">tidy</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 8
+  estimate statistic  p.value parameter conf.low conf.high method    alternative
+     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;     &lt;int&gt;    &lt;dbl&gt;     &lt;dbl&gt; &lt;chr&gt;     &lt;chr&gt;      
+1    0.600      22.5 2.90e-89       898    0.557     0.641 Pearson'… two.sided  </code></pre>
+</div>
+</div>
+<ul>
+<li>
+<strong>estimate (0,60):</strong> a força e a direção da associação linear.</li>
+<li>
+<strong>statistic (t):</strong> o valor da estatística de teste, calculado a partir de <span class="math inline">\(r\)</span> e do tamanho da amostra.</li>
+<li>
+<strong>p.value:</strong> a probabilidade de observar um coeficiente tão distante de zero se, na população, não houvesse associação.</li>
+<li>
+<strong>conf.low e conf.high:</strong> o intervalo de confiança de 95% para o coeficiente na população.</li>
+<li>
+<strong>method:</strong> o método utilizado (Pearson, por padrão).</li>
+</ul>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>O que o p-valor não diz
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>O p-valor <strong>não</strong> mede a força da associação nem a relevância dela para a Saúde Pública. Com amostras grandes, coeficientes pequenos podem ter p-valores minúsculos. Reporte sempre o coeficiente, o intervalo de confiança <strong>e</strong> o p-valor — nessa ordem de importância.</p>
+</div>
+</div>
+</section><section id="três-armadilhas-que-você-vai-encontrar" class="level2" data-number="2.9"><h2 data-number="2.9" class="anchored" data-anchor-id="três-armadilhas-que-você-vai-encontrar">
+<span class="header-section-number">2.9</span> Três armadilhas que você vai encontrar</h2>
+<section id="correlação-não-é-causalidade" class="level3" data-number="2.9.1"><h3 data-number="2.9.1" class="anchored" data-anchor-id="correlação-não-é-causalidade">
+<span class="header-section-number">2.9.1</span> Correlação não é causalidade</h3>
+<p>Na nossa coorte, renda familiar e número de consultas de pré-natal têm correlação de aproximadamente 0,64. Isso é compatível com várias histórias causais diferentes:</p>
+<ul>
+<li>
+<strong>Renda → consultas:</strong> famílias com mais recursos conseguem comparecer às consultas com mais frequência.</li>
+<li>
+<strong>Consultas → renda:</strong> pouco plausível, mas possível se o acompanhamento gerar benefícios.</li>
+<li>
+<strong>Terceiro fator:</strong> escolaridade, acesso geográfico e vínculo com a unidade afetam as duas variáveis.</li>
+</ul>
+<p>A correlação é compatível com todas elas e não permite escolher entre elas. Para isso, precisamos de um desenho de estudo adequado, de controle de confundimento e de um modelo causal explícito — o assunto do Capítulo 4 (DAGs).</p>
+</section><section id="o-quarteto-de-anscombe-o-mesmo-r-realidades-diferentes" class="level3" data-number="2.9.2"><h3 data-number="2.9.2" class="anchored" data-anchor-id="o-quarteto-de-anscombe-o-mesmo-r-realidades-diferentes">
+<span class="header-section-number">2.9.2</span> O quarteto de Anscombe: o mesmo <span class="math inline">\(r\)</span>, realidades diferentes</h3>
+<p>Quatro conjuntos de dados podem ter exatamente a mesma correlação (0,82) e a mesma reta de regressão, e ainda assim descreverem situações completamente distintas: uma relação linear, uma curva, um outlier que “puxa” a reta e uma observação alavanca.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="../images/fig_anscombe.png" class="img-fluid figure-img"></p>
+<figcaption>Quarteto de Anscombe: mesma correlação, formas completamente diferentes.</figcaption></figure>
+</div>
+<p>A lição é simples e vale para toda a disciplina: <strong>olhe sempre o gráfico antes de confiar no número</strong>.</p>
+</section><section id="outliers-faixa-restrita-e-não-linearidade" class="level3" data-number="2.9.3"><h3 data-number="2.9.3" class="anchored" data-anchor-id="outliers-faixa-restrita-e-não-linearidade">
+<span class="header-section-number">2.9.3</span> Outliers, faixa restrita e não linearidade</h3>
+<ul>
+<li>
+<strong>Outliers:</strong> um único valor extremo pode criar ou destruir uma correlação.</li>
+<li>
+<strong>Restrição de faixa:</strong> se você estudar apenas bebês a termo, a correlação entre idade gestacional e peso cai (de 0,60 para cerca de 0,41), não porque a relação desapareceu, mas porque a variação da exposição ficou menor.</li>
+<li>
+<strong>Não linearidade:</strong> relações em U têm coeficiente próximo de zero apesar de fortes.</li>
+<li>
+<strong>Agregação:</strong> correlações calculadas com médias de municípios não valem para indivíduos (falácia ecológica).</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">dados</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">idade_gest</span>, y <span class="op">=</span> <span class="va">peso_nasc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.35</span>, colour <span class="op">=</span> <span class="st">"#123E5A"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_smooth</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, se <span class="op">=</span> <span class="cn">FALSE</span>, colour <span class="op">=</span> <span class="st">"#B4553F"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"Toda a base (r = "</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">peso_nasc</span>, <span class="va">dados</span><span class="op">$</span><span class="va">idade_gest</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, <span class="st">")"</span><span class="op">)</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"Idade gestacional"</span>, y <span class="op">=</span> <span class="st">"Peso (g)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">tema</span></span>
+<span><span class="va">dados</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">prematuro</span> <span class="op">==</span> <span class="st">"Nao"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">idade_gest</span>, y <span class="op">=</span> <span class="va">peso_nasc</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.35</span>, colour <span class="op">=</span> <span class="st">"#2C7A6B"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_smooth</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, se <span class="op">=</span> <span class="cn">FALSE</span>, colour <span class="op">=</span> <span class="st">"#B4553F"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"Apenas a termo (r = "</span>,</span>
+<span>                      <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">dados</span>, <span class="va">prematuro</span> <span class="op">==</span> <span class="st">"Nao"</span><span class="op">)</span><span class="op">$</span><span class="va">peso_nasc</span>,</span>
+<span>                                <span class="fu"><a href="https://rdrr.io/r/stats/filter.html">filter</a></span><span class="op">(</span><span class="va">dados</span>, <span class="va">prematuro</span> <span class="op">==</span> <span class="st">"Nao"</span><span class="op">)</span><span class="op">$</span><span class="va">idade_gest</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, <span class="st">")"</span><span class="op">)</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"Idade gestacional"</span>, y <span class="op">=</span> <span class="st">"Peso (g)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">tema</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="02_correlacao_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Restrição de faixa: a mesma relação, com e sem os prematuros.</figcaption></figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="02_correlacao_files/figure-html/unnamed-chunk-7-2.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Restrição de faixa: a mesma relação, com e sem os prematuros.</figcaption></figure>
+</div>
+</div>
+</div>
+</div>
+</section></section><section id="como-relatar-o-resultado" class="level2" data-number="2.10"><h2 data-number="2.10" class="anchored" data-anchor-id="como-relatar-o-resultado">
+<span class="header-section-number">2.10</span> Como relatar o resultado</h2>
+<p>Um bom parágrafo de correlação informa a população e o tamanho da amostra, o coeficiente com o intervalo de confiança, a interpretação da direção e da força e uma frase sobre os limites da análise.</p>
+<blockquote class="blockquote">
+<p>Na coorte estudada (n = 900), o peso ao nascer apresentou correlação linear positiva de forte magnitude com a idade gestacional (<span class="math inline">\(r = 0{,}60\)</span>; IC95% 0,56–0,64; <span class="math inline">\(p &lt; 0{,}001\)</span>), indicando que recém-nascidos mais prematuros tenderam a apresentar menor peso. A idade gestacional respondeu por cerca de 36% da variação do peso (<span class="math inline">\(r^2 = 0{,}36\)</span>), sugerindo que outros fatores — como tabagismo materno e condições socioeconômicas — também contribuem para o desfecho. Como se trata de análise bivariada, não é possível separar o efeito da idade gestacional do de outros determinantes.</p>
+</blockquote>
+</section><section id="ligação-com-a-dissertação" class="level2" data-number="2.11"><h2 data-number="2.11" class="anchored" data-anchor-id="ligação-com-a-dissertação">
+<span class="header-section-number">2.11</span> Ligação com a dissertação</h2>
+<p>A correlação é útil em três momentos do seu projeto:</p>
+<ul>
+<li>
+<strong>Análise exploratória:</strong> para identificar associações promissoras antes de modelar.</li>
+<li>
+<strong>Verificação de multicolinearidade:</strong> duas variáveis muito correlacionadas não devem entrar juntas em um modelo múltiplo (Capítulo 5).</li>
+<li>
+<strong>Comunicação inicial:</strong> gráficos de dispersão são excelentes figuras para a seção de resultados preliminares.</li>
+</ul>
+<p>O que ela <strong>não</strong> faz: substituir um modelo, estimar efeitos ajustados ou sustentar afirmações causais.</p>
+</section><section id="exercícios" class="level2" data-number="2.12"><h2 data-number="2.12" class="anchored" data-anchor-id="exercícios">
+<span class="header-section-number">2.12</span> Exercícios</h2>
+<ol type="1">
+<li>Calcule a correlação entre <code>peso_nasc</code> e <code>consultas_prenatal</code>. Interprete o sinal e a magnitude.</li>
+<li>Compare Pearson e Spearman para <code>renda_sm</code> e <code>consultas_prenatal</code>. Por que os valores diferem?</li>
+<li>Faça o gráfico de dispersão de <code>peso_nasc</code> × <code>renda_sm</code>. A relação parece linear?</li>
+<li>Recalcule a correlação peso × idade gestacional apenas entre bebês a termo. O que aconteceu com <span class="math inline">\(r\)</span>?</li>
+<li>Escreva um parágrafo interpretando o resultado do exercício 1, como se fosse para sua dissertação.</li>
+</ol>
+<section id="resumo-do-capítulo" class="level3 resumo-capitulo" data-number="2.12.1"><h3 data-number="2.12.1" class="anchored" data-anchor-id="resumo-do-capítulo">
+<span class="header-section-number">2.12.1</span> Resumo do capítulo</h3>
+<ul>
+<li>A correlação mede <strong>direção</strong> e <strong>força</strong> de uma associação <strong>linear</strong> entre duas variáveis numéricas.</li>
+<li>
+<span class="math inline">\(r\)</span> varia de <span class="math inline">\(-1\)</span> a <span class="math inline">\(+1\)</span>; <span class="math inline">\(r^2\)</span> informa a fração de variação compartilhada.</li>
+<li>Spearman é a alternativa para relações monotônicas não lineares, variáveis ordinais e outliers.</li>
+<li>Sempre examine o gráfico de dispersão antes de interpretar o coeficiente.</li>
+<li>Correlação não estabelece causalidade.</li>
+</ul></section></section><section id="para-saber-mais" class="level2" data-number="2.13"><h2 data-number="2.13" class="anchored" data-anchor-id="para-saber-mais">
+<span class="header-section-number">2.13</span> Para saber mais</h2>
+<ul>
+<li>Anscombe, F. J. (1973). Graphs in statistical analysis. <em>The American Statistician</em>, 27(1), 17–21.</li>
+<li>Healy, K. (2019). <em>Data Visualization: A Practical Introduction</em>. Princeton University Press.</li>
+<li>Rothman, K. J.; Greenland, S.; Lash, T. L. (2008). <em>Modern Epidemiology</em> (3ª ed.). Lippincott.</li>
+<li>Manual de R para Epidemiologistas (tradução para português): <a href="https://epirhandbook.com/pt/index.pt.html" class="uri">https://epirhandbook.com/pt/index.pt.html</a>
+</li>
+</ul>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./01_apresentacao.html" class="pagination-link" aria-label="Apresentação da disciplina">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Apresentação da disciplina</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./03_regressao_linear_simples.html" class="pagination-link" aria-label="Regressão linear simples">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regressão linear simples</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/wtassinari/edit/main/02_correlacao.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Material didático — uso interno</p>
+</div>
+  </div>
+</footer>
+
+
+</body></html>
