@@ -6,7 +6,11 @@ project:
 book:
   title: "Estatística Aplicada à Epidemiologia II"
   subtitle: "Correlação, modelos de regressão e aplicações em Epidemiologia com R"
-  author: "Wagner Tassinari · ENSP/Fiocruz"
+  author:
+    - name: "Wagner Tassinari"
+      affiliation: "INI/Fiocruz"
+    - name: "Marcel Quintana"
+      affiliation: "INI/Fiocruz"
   date: "2026"
   date-format: "YYYY"
   chapters:
