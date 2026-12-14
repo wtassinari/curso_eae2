@@ -56,7 +56,7 @@ Os slides resumem o essencial de cada aula; o **ebook** é o material de leitura
 
 ### [Abrir o ebook completo](ebook/index.html)
 
-Nove capítulos, do primeiro modelo à redação do capítulo de resultados da dissertação.
+Onze capítulos, do primeiro modelo à redação do capítulo de resultados da dissertação.
 
 <div class="links">
 [Abrir](ebook/index.html) · [Fonte do ebook](https://github.com/wtassinari)
@@ -88,12 +88,12 @@ Como o curso funciona, a base de dados que vamos usar e o que é um modelo estat
 
 <span class="num">Módulo 2</span>
 
-### [Correlação entre variáveis](02_correlacao.qmd)
+### [ANOVA: do teste t à análise de variância](02_anova.qmd)
 
-Direção, força e limites do coeficiente de correlação — e por que ele não prova causalidade.
+Do teste t à comparação de três ou mais médias: decomposição da variância, teste F e pós-teste de Tukey.
 
 <div class="links">
-[Slides](02_correlacao.qmd) · [Lista](listas/02_correlacao_lista.qmd) · [Gabarito](gabaritos/02_correlacao_gabarito.qmd)
+[Slides](02_anova.qmd) · [Lista](listas/02_anova_lista.qmd) · [Gabarito](gabaritos/02_anova_gabarito.qmd)
 </div>
 
 </div>
@@ -102,12 +102,12 @@ Direção, força e limites do coeficiente de correlação — e por que ele nã
 
 <span class="num">Módulo 3</span>
 
-### [Regressão linear simples](03_regressao_linear_simples.qmd)
+### [Correlação entre variáveis](03_correlacao.qmd)
 
-Da reta de mínimos quadrados à interpretação de coeficientes, intervalos de confiança e resíduos.
+Direção, força e limites do coeficiente de correlação — e por que ele não prova causalidade.
 
 <div class="links">
-[Slides](03_regressao_linear_simples.qmd) · [Lista](listas/03_regressao_linear_simples_lista.qmd) · [Gabarito](gabaritos/03_regressao_linear_simples_gabarito.qmd)
+[Slides](03_correlacao.qmd) · [Lista](listas/03_correlacao_lista.qmd) · [Gabarito](gabaritos/03_correlacao_gabarito.qmd)
 </div>
 
 </div>
@@ -116,12 +116,12 @@ Da reta de mínimos quadrados à interpretação de coeficientes, intervalos de 
 
 <span class="num">Módulo 4</span>
 
-### [DAGs: o modelo conceitual dos determinantes](04_dags.qmd)
+### [Regressão linear simples](04_regressao_linear_simples.qmd)
 
-Como representar as suposições causais do estudo e decidir, com `dagitty`, quais variáveis ajustar.
+Da reta de mínimos quadrados à interpretação de coeficientes, intervalos de confiança e resíduos.
 
 <div class="links">
-[Slides](04_dags.qmd) · [Lista](listas/04_dags_lista.qmd) · [Gabarito](gabaritos/04_dags_gabarito.qmd)
+[Slides](04_regressao_linear_simples.qmd) · [Lista](listas/04_regressao_linear_simples_lista.qmd) · [Gabarito](gabaritos/04_regressao_linear_simples_gabarito.qmd)
 </div>
 
 </div>
@@ -130,12 +130,12 @@ Como representar as suposições causais do estudo e decidir, com `dagitty`, qua
 
 <span class="num">Módulo 5</span>
 
-### [Regressão linear múltipla](05_regressao_linear_multipla.qmd)
+### [DAGs: o modelo conceitual dos determinantes](05_dags.qmd)
 
-O que muda quando controlamos confundidores: coeficientes ajustados, colinearidade e interação.
+Como representar as suposições causais do estudo e decidir, com `dagitty`, quais variáveis ajustar.
 
 <div class="links">
-[Slides](05_regressao_linear_multipla.qmd) · [Lista](listas/05_regressao_linear_multipla_lista.qmd) · [Gabarito](gabaritos/05_regressao_linear_multipla_gabarito.qmd)
+[Slides](05_dags.qmd) · [Lista](listas/05_dags_lista.qmd) · [Gabarito](gabaritos/05_dags_gabarito.qmd)
 </div>
 
 </div>
@@ -144,12 +144,12 @@ O que muda quando controlamos confundidores: coeficientes ajustados, colinearida
 
 <span class="num">Módulo 6</span>
 
-### [Como o R estima os modelos](06_maxima_verossimilhanca.qmd)
+### [Regressão linear múltipla](06_regressao_linear_multipla.qmd)
 
-Máxima verossimilhança em linguagem intuitiva: como o software escolhe os coeficientes que você vê na saída.
+O que muda quando controlamos confundidores: coeficientes ajustados, colinearidade e interação.
 
 <div class="links">
-[Slides](06_maxima_verossimilhanca.qmd) · [Lista](listas/06_maxima_verossimilhanca_lista.qmd) · [Gabarito](gabaritos/06_maxima_verossimilhanca_gabarito.qmd)
+[Slides](06_regressao_linear_multipla.qmd) · [Lista](listas/06_regressao_linear_multipla_lista.qmd) · [Gabarito](gabaritos/06_regressao_linear_multipla_gabarito.qmd)
 </div>
 
 </div>
@@ -158,12 +158,12 @@ Máxima verossimilhança em linguagem intuitiva: como o software escolhe os coef
 
 <span class="num">Módulo 7</span>
 
-### [Regressão logística simples](07_regressao_logistica_simples.qmd)
+### [Qui-quadrado e teste exato de Fisher](07_qui_quadrado.qmd)
 
-Por que o desfecho binário pede outro modelo, e como interpretar razões de chances (OR).
+Comparação de proporções: tabelas de contingência, correção de Yates, teste exato de Fisher e a ponte para o odds ratio.
 
 <div class="links">
-[Slides](07_regressao_logistica_simples.qmd) · [Lista](listas/07_regressao_logistica_simples_lista.qmd) · [Gabarito](gabaritos/07_regressao_logistica_simples_gabarito.qmd)
+[Slides](07_qui_quadrado.qmd) · [Lista](listas/07_qui_quadrado_lista.qmd) · [Gabarito](gabaritos/07_qui_quadrado_gabarito.qmd)
 </div>
 
 </div>
@@ -172,12 +172,12 @@ Por que o desfecho binário pede outro modelo, e como interpretar razões de cha
 
 <span class="num">Módulo 8</span>
 
-### [Regressão logística múltipla](08_regressao_logistica_multipla.qmd)
+### [Introdução à máxima verossimilhança](08_maxima_verossimilhanca.qmd)
 
-OR ajustados, avaliação do modelo (AUC, calibração) e apresentação dos resultados.
+Como o software escolhe os coeficientes que você vê na saída: verossimilhança, log-verossimilhança e deviance.
 
 <div class="links">
-[Slides](08_regressao_logistica_multipla.qmd) · [Lista](listas/08_regressao_logistica_multipla_lista.qmd) · [Gabarito](gabaritos/08_regressao_logistica_multipla_gabarito.qmd)
+[Slides](08_maxima_verossimilhanca.qmd) · [Lista](listas/08_maxima_verossimilhanca_lista.qmd) · [Gabarito](gabaritos/08_maxima_verossimilhanca_gabarito.qmd)
 </div>
 
 </div>
@@ -186,12 +186,40 @@ OR ajustados, avaliação do modelo (AUC, calibração) e apresentação dos res
 
 <span class="num">Módulo 9</span>
 
-### [Da análise à dissertação](09_sintese.qmd)
+### [Regressão logística simples](09_regressao_logistica_simples.qmd)
+
+Por que o desfecho binário pede outro modelo, e como interpretar razões de chances (OR).
+
+<div class="links">
+[Slides](09_regressao_logistica_simples.qmd) · [Lista](listas/09_regressao_logistica_simples_lista.qmd) · [Gabarito](gabaritos/09_regressao_logistica_simples_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 10</span>
+
+### [Regressão logística múltipla](10_regressao_logistica_multipla.qmd)
+
+OR ajustados, avaliação do modelo (AUC, calibração) e apresentação dos resultados.
+
+<div class="links">
+[Slides](10_regressao_logistica_multipla.qmd) · [Lista](listas/10_regressao_logistica_multipla_lista.qmd) · [Gabarito](gabaritos/10_regressao_logistica_multipla_gabarito.qmd)
+</div>
+
+</div>
+
+<div class="card-mod">
+
+<span class="num">Módulo 11</span>
+
+### [Da análise à dissertação](11_sintese.qmd)
 
 O roteiro completo de uma análise, como reportar os resultados e os erros mais comuns.
 
 <div class="links">
-[Slides](09_sintese.qmd) · [Lista](listas/09_sintese_lista.qmd) · [Gabarito](gabaritos/09_sintese_gabarito.qmd)
+[Slides](11_sintese.qmd) · [Lista](listas/11_sintese_lista.qmd) · [Gabarito](gabaritos/11_sintese_gabarito.qmd)
 </div>
 
 </div>

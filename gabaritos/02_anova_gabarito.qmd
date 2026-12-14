@@ -1,0 +1,218 @@
+---
+title: "Gabarito — ANOVA"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 2 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: false
+    code-tools: true
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(car)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor),
+         escolaridade = factor(escolaridade,
+                               levels = c("Fundamental", "Medio", "Superior"),
+                               labels = c("Fundamental", "Médio", "Superior")))
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+O objetivo não é "acertar o número", mas **reproduzir a análise e saber justificar cada escolha**. Compare sua saída com a daqui: valores levemente diferentes podem ocorrer se você tratar os níveis do fator em outra ordem.
+:::
+
+## Questão 1 — Do teste t à ANOVA
+
+```{r}
+#| echo: true
+t.test(peso_nasc ~ tabagismo, data = dados)
+summary(aov(peso_nasc ~ tabagismo, data = dados))
+t.test(peso_nasc ~ tabagismo, data = dados)$statistic^2
+```
+
+**Respostas esperadas**
+
+a) Não fumantes: 3.300 g; fumantes: 3.110 g; diferença de **190 g** a menos entre fumantes; $t = 4{,}63$; $p < 0{,}001$.
+
+b) $F(1,\;898) = 19{,}50$; $p = 1{,}1\times10^{-5}$.
+
+c) $t^2 = 21{,}4$, **diferente** de $F = 19{,}5$. A razão é que o `t.test()` usa por padrão a versão de **Welch**, que não assume variâncias iguais e ajusta os graus de liberdade (aqui, 245 em vez de 898). A identidade $F = t^2$ vale para o teste t **clássico** (pooled).
+
+d) Com `var.equal = TRUE`, o teste t clássico produz $t = -4{,}42$ e $t^2 = 19{,}5 = F$. A identidade se confirma.
+
+::: {.callout-note}
+**Comentário para a aula:** este exercício mostra que "teste t" e "ANOVA" só são idênticos quando usam a mesma suposição sobre as variâncias. É um bom lembrete de que o nome do teste não basta: é preciso saber qual versão está rodando.
+:::
+
+## Questão 2 — A tabela ANOVA por dentro
+
+```{r}
+#| echo: true
+modelo <- aov(peso_nasc ~ escolaridade, data = dados)
+anova(modelo)
+
+sum((dados$peso_nasc - mean(dados$peso_nasc))^2)
+
+ss <- anova(modelo)[["Sum Sq"]]
+ss[1] / sum(ss)
+```
+
+**Respostas esperadas**
+
+a) Escolaridade: gl = 2; SQ = 5.146.943; QM = 2.573.471. Resíduo: gl = 897; SQ = 219.606.903; QM = 244.824. Total: gl = 899; SQ = 224.753.845.
+
+b) 5.146.943 + 219.606.903 = 224.753.845 — a identidade se confirma exatamente.
+
+c) $\eta^2 = 0{,}023$: a escolaridade explica cerca de **2,3%** da variação do peso. É pouco, mas não desprezível para um desfecho com tantos determinantes.
+
+## Questão 3 — Lendo o F
+
+```{r}
+#| echo: true
+qf(0.95, 3, 116)
+```
+
+**Respostas esperadas**
+
+a) $F$ crítico = 2,68.
+
+b) $F = 2{,}10 < 2{,}68$: **não** é significativo ao nível de 5%. Não há evidência de que as médias dos quatro grupos difiram.
+
+c) Não é possível concluir que as médias sejam **iguais** — apenas que a amostra não forneceu evidência de diferença. Com 30 pessoas por grupo, o poder para detectar diferenças pequenas é limitado.
+
+## Questão 4 — O pós-teste de Tukey
+
+```{r}
+#| echo: true
+tk <- TukeyHSD(modelo)
+tk
+```
+
+```{r}
+#| echo: true
+#| fig-height: 4
+plot(tk, las = 1)
+```
+
+**Respostas esperadas**
+
+a) Médio − Fundamental: 78 g (−10 a 166); Superior − Fundamental: 201 g (98 a 304); Superior − Médio: 123 g (22 a 225).
+
+b) **Superior × Fundamental** ($p < 0{,}001$) e **Superior × Médio** ($p = 0{,}013$) diferem. O par **Médio × Fundamental** tem intervalo que inclui o zero (−10 a 166; $p = 0{,}094$): sem evidência de diferença após o ajuste.
+
+c) No gráfico, cada linha horizontal é um par. Os pares significativos são os cuja linha **não cruza** a vertical do zero.
+
+## Questão 5 — Pressupostos
+
+```{r}
+#| echo: true
+#| fig-height: 3.8
+dados |>
+  ggplot(aes(x = escolaridade, y = peso_nasc, fill = escolaridade)) +
+  geom_boxplot(alpha = 0.55, width = 0.55, show.legend = FALSE) +
+  scale_fill_manual(values = c("#123E5A", "#2C7A6B", "#B4553F")) +
+  labs(x = NULL, y = "Peso ao nascer (g)") +
+  theme_minimal(base_size = 14)
+
+leveneTest(peso_nasc ~ escolaridade, data = dados)
+```
+
+```{r}
+#| echo: true
+#| fig-height: 4
+par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+plot(modelo, which = 1)
+plot(modelo, which = 2)
+par(mfrow = c(1, 1))
+```
+
+**Respostas esperadas**
+
+a) As caixas têm alturas parecidas (472, 522 e 483 g de desvio-padrão) e estão deslocadas verticalmente.
+
+b) Levene: $p = 0{,}26$. Nada sugere heterocedasticidade.
+
+c) O gráfico de resíduos × ajustados mostra nuvem sem funil nem curva; o Q-Q acompanha a diagonal, com leve afastamento nas caudas — esperado em amostras grandes.
+
+d) Os pressupostos estão **atendidos**: a ANOVA clássica é adequada.
+
+## Questão 6 — Quando os pressupostos falham
+
+```{r}
+#| echo: true
+oneway.test(peso_nasc ~ escolaridade, data = dados)
+kruskal.test(peso_nasc ~ escolaridade, data = dados)
+```
+
+**Respostas esperadas**
+
+a) Welch: $F = 11{,}22$; $p = 1{,}7\times10^{-5}$.
+
+b) Kruskal–Wallis: $p = 1{,}8\times10^{-5}$.
+
+c) ANOVA: $p = 3{,}1\times10^{-5}$; Welch: $p = 1{,}7\times10^{-5}$; Kruskal–Wallis: $p = 1{,}8\times10^{-5}$. Os três concordam — o que reforça a conclusão. Isso é o que se espera quando os pressupostos estão razoavelmente atendidos.
+
+## Questão 7 — Escolhendo o teste
+
+**Respostas esperadas**
+
+a) A ANOVA clássica **não** é adequada: distribuição muito assimétrica (viola a normalidade dos resíduos) e desvios-padrão que variam quase seis vezes entre grupos (viola a homocedasticidade), com amostras pequenas.
+
+b) Recomendação: **Kruskal–Wallis**, que compara postos e não supõe normalidade, ou **ANOVA de Welch** se a interpretação em médias for essencial. Reportar os dois e verificar se concordam é uma boa prática.
+
+c) Além do p-valor: medianas (ou médias) por grupo, tamanho de efeito (por exemplo, epsilon quadrado para Kruskal–Wallis), tamanho da amostra por grupo e a justificativa da escolha do teste.
+
+## Questão 8 — Multiplicidade
+
+```{r}
+#| echo: true
+choose(5, 2)
+1 - 0.95^choose(5, 2)
+```
+
+**Respostas esperadas**
+
+a) 10 comparações.
+
+b) $1 - 0{,}95^{10} = 0{,}40$: cerca de **40%** de chance de pelo menos um falso positivo.
+
+c) A ANOVA testa uma única hipótese global com um único $\alpha$; o Tukey compara os pares ajustando o p-valor e o intervalo para o conjunto de comparações, de modo que o risco global permanece próximo de 5%.
+
+## Questão 9 — ANOVA é regressão
+
+```{r}
+#| echo: true
+summary(lm(peso_nasc ~ escolaridade, data = dados))
+```
+
+**Respostas esperadas**
+
+a) Intercepto = 3.189 g: média do grupo de referência (Fundamental). Coeficiente "Médio" = +78 g; "Superior" = +201 g: diferenças em relação ao Fundamental.
+
+b) $R^2 = 0{,}0229 = \eta^2$ da Questão 2. É a mesma conta escrita de outra forma.
+
+c) No `lm()`, o contraste Médio − Fundamental tem $p = 0{,}038$; no Tukey, $p = 0{,}094$. A diferença é o **ajuste para multiplicidade**: o Tukey considera que três comparações foram feitas ao mesmo tempo, o que aumenta o p-valor de cada uma. Reportar o $p = 0{,}038$ sem mencionar as outras comparações seria enganoso.
+
+## Questão 10 — Do resultado ao parágrafo
+
+**Parágrafo-modelo**
+
+> Na coorte estudada (n = 900), o peso médio ao nascer diferiu entre os grupos de escolaridade materna (3.189 g no Fundamental; 3.267 g no Médio; 3.391 g no Superior; ANOVA: $F(2,\;897) = 10{,}51$; $p < 0{,}001$). O pós-teste de Tukey mostrou que o grupo de escolaridade superior apresentou peso médio superior ao Fundamental (201 g; IC95% 98–304; $p < 0{,}001$) e ao Médio (123 g; IC95% 22–225; $p = 0{,}013$); a diferença entre Fundamental e Médio não foi estatisticamente significativa após o ajuste (78 g; IC95% −10 a 166; $p = 0{,}094$). A escolaridade explicou cerca de 2% da variação do peso ($\eta^2 = 0{,}023$), sugerindo que outros determinantes, como idade gestacional, tabagismo e renda, respondem pela maior parte da variabilidade. Por se tratar de análise bivariada, não é possível separar o efeito da escolaridade do de outros fatores socioeconômicos correlacionados.
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+| Critério | Peso |
+|:---|:---:|
+| Código correto e reprodutível | 25% |
+| Tabela ANOVA e cálculo de SQ/gl/QM | 20% |
+| Uso e leitura do Tukey | 20% |
+| Verificação dos pressupostos e alternativas | 20% |
+| Interpretação e parágrafo de resultados | 15% |
+:::

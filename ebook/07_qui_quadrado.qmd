@@ -1,0 +1,531 @@
+# Qui-quadrado e teste exato de Fisher
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("../dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor),
+         escolaridade = factor(escolaridade,
+                               levels = c("Fundamental", "Medio", "Superior"),
+                               labels = c("Fundamental", "Médio", "Superior")))
+
+tema <- theme_minimal(base_size = 14) +
+  theme(panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", colour = "#123E5A"))
+```
+
+## Qual problema queremos investigar?
+
+O pré-natal é uma das principais estratégias de prevenção de desfechos adversos ao nascer. Em uma maternidade pública, a equipe de vigilância observa que bebês de mães com acompanhamento pré-natal considerado inadequado parecem nascer com mais frequência abaixo de 2.500 g. A pergunta que orienta a análise é: **essa diferença é real ou poderia ser fruto do acaso?**
+
+<div class="pergunta">
+
+**Pergunta de pesquisa:** na coorte estudada, a proporção de baixo peso ao nascer difere entre bebês de mães com pré-natal adequado e inadequado?
+
+</div>
+
+Aqui, ao contrário dos capítulos anteriores, **as duas variáveis são categóricas**: o pré-natal é adequado ou inadequado; o baixo peso, sim ou não. Não há média a comparar — o que se compara são **proporções**. O instrumento clássico para essa situação é o teste de **qui-quadrado** ($\chi^2$), e seus complementos para amostras pequenas: a **correção de Yates** e o **teste exato de Fisher**.
+
+## Do contínuo ao categórico
+
+Vale situar o teste na sequência do curso:
+
+| Pergunta | Desfecho | Exposição | Instrumento |
+|:--|:--|:--|:--|
+| A média difere entre dois grupos? | contínuo | categórica (2 níveis) | teste t |
+| A média difere entre três ou mais grupos? | contínuo | categórica (3+ níveis) | ANOVA |
+| A **proporção** difere entre grupos? | binário | categórica | **qui-quadrado** |
+
+A lógica subjacente é a mesma nos três casos: comparar o que **observamos** com o que **esperaríamos** se não houvesse associação entre exposição e desfecho. O que muda é a unidade de medida — médias e desvios, no primeiro caso; contagens e proporções, neste.
+
+## A tabela de contingência
+
+O ponto de partida é sempre a **tabela de contingência** (ou tabela de dupla entrada), que cruza as categorias das duas variáveis:
+
+```{r}
+#| echo: true
+tabela <- table(dados$prenatal_inadequado, dados$baixo_peso)
+tabela
+addmargins(tabela)
+```
+
+A tabela fica assim:
+
+| Pré-natal | Baixo peso: não | Baixo peso: sim | Total |
+|:--|--:|--:|--:|
+| Adequado | 311 | 9 | 320 |
+| Inadequado | 530 | 50 | 580 |
+| **Total** | **841** | **59** | **900** |
+
+As proporções de baixo peso em cada grupo são:
+
+```{r}
+#| echo: true
+prop.table(tabela, margin = 1) |> round(3)
+```
+
+- Pré-natal adequado: 9/320 = **2,8%**.
+- Pré-natal inadequado: 50/580 = **8,6%**.
+
+A diferença bruta é de **5,8 pontos percentuais**. A pergunta do teste é se essa diferença é grande o bastante para não ser atribuída ao acaso.
+
+::: {.callout-tip}
+## Sempre olhe as marginais
+As marginais (totais de linha e coluna) dizem muito sobre o desenho. Aqui, 64% da amostra tem pré-natal inadequado — uma proporção alta, típica de população atendida em serviço público. E apenas 6,6% dos bebês nasceram com baixo peso: um desfecho relativamente raro, o que terá consequências para a escolha do teste.
+:::
+
+## O que se esperaria sem associação
+
+A pergunta central do qui-quadrado é: **quantos casos esperaríamos em cada célula se as duas variáveis não tivessem relação nenhuma?**
+
+Se pré-natal e baixo peso fossem independentes, a proporção de baixo peso seria a mesma nos dois grupos — e igual à proporção geral da amostra: 59/900 = 6,6%. Aplicando essa proporção aos totais de cada linha, obtemos as **frequências esperadas**:
+
+$$
+E_{ij} = \frac{\text{total da linha } i \;\times\; \text{total da coluna } j}{n}
+$$
+
+- Célula "adequado × baixo peso": $E = \dfrac{320 \times 59}{900} = 21$.
+- Célula "inadequado × baixo peso": $E = \dfrac{580 \times 59}{900} = 38$.
+- Célula "adequado × sem baixo peso": $E = \dfrac{320 \times 841}{900} = 299$.
+- Célula "inadequado × sem baixo peso": $E = \dfrac{580 \times 841}{900} = 542$.
+
+No R:
+
+```{r}
+#| echo: true
+round(chisq.test(tabela)$expected, 1)
+```
+
+A tabela de esperados é o "mundo sem associação" compatível com os totais observados. Compare com o mundo real:
+
+| Pré-natal | Baixo peso: não (O / E) | Baixo peso: sim (O / E) |
+|:--|:--|:--|
+| Adequado | 311 / 299 | 9 / 21 |
+| Inadequado | 530 / 542 | 50 / 38 |
+
+A célula que mais chama atenção é a de mães com pré-natal inadequado que tiveram bebês de baixo peso: **50 observados contra 38 esperados**. No grupo adequado, o número observado (9) é **menor** que o esperado (21). O qui-quadrado transforma essas discrepâncias em um único número.
+
+```{r}
+#| fig-cap: "Observado, esperado e a contribuição de cada célula para o qui-quadrado."
+#| echo: false
+knitr::include_graphics("../images/fig_qui_quadrado_esperado.png")
+```
+
+## A estatística qui-quadrado
+
+A estatística de Pearson soma, para todas as células, o quadrado da discrepância dividido pelo valor esperado:
+
+$$
+\chi^2 = \sum_{i}\sum_{j} \frac{(O_{ij} - E_{ij})^2}{E_{ij}}
+$$
+
+Cada elemento da fórmula tem um papel:
+
+- $O_{ij}$ é a frequência observada na célula da linha $i$ e coluna $j$; $E_{ij}$, a frequência esperada.
+- O numerador mede a discrepância bruta; elevar ao quadrado garante que discrepâncias em qualquer direção contribuam positivamente.
+- Dividir por $E_{ij}$ impede que células com contagens grandes dominem a soma — uma diferença de 10 casos pesa muito em uma célula com 20 esperados e pouco em uma com 2.000.
+- $\chi^2 = 0$ quando observado e esperado coincidem; quanto maior, mais distante do "mundo sem associação".
+
+Na nossa tabela:
+
+$$
+\chi^2 = \frac{(311-299)^2}{299} + \frac{(9-21)^2}{21} + \frac{(530-542)^2}{542} + \frac{(50-38)^2}{38}
+= 0{,}48 + 6{,}84 + 0{,}27 + 3{,}77 = 11{,}36
+$$
+
+Repare que uma única célula — inadequado × baixo peso — contribui com 6,84 dos 11,36, ou cerca de 60% do total. É ela que sustenta a associação.
+
+### Graus de liberdade
+
+Os graus de liberdade de uma tabela com $r$ linhas e $c$ colunas são:
+
+$$
+gl = (r-1)(c-1)
+$$
+
+Numa tabela 2×2, $gl = 1$. Em uma tabela 3×2 (escolaridade × baixo peso), $gl = 2$. A lógica: fixadas as marginais, apenas $(r-1)(c-1)$ células podem variar livremente — as demais ficam determinadas.
+
+## A distribuição qui-quadrado e o p-valor
+
+Sob a hipótese nula de independência, a estatística $\chi^2$ segue aproximadamente uma distribuição qui-quadrado com $gl$ graus de liberdade. O p-valor é a probabilidade de observar um valor tão grande quanto o obtido, ou maior, nessa distribuição.
+
+```{r}
+#| fig-cap: "Distribuições qui-quadrado com 1, 2 e 4 graus de liberdade e a cauda associada ao valor observado."
+#| echo: false
+knitr::include_graphics("../images/fig_qui_quadrado_distribuicao.png")
+```
+
+- Com $gl = 1$, o valor crítico a 5% é 3,84. Nosso 11,36 está muito além.
+- O p-valor é $0{,}00075$ — a chance de um $\chi^2$ tão grande, se não houvesse associação, é de 7,5 em 10.000.
+
+::: {.callout-note}
+## O p-valor do qui-quadrado
+Ele responde "qual a probabilidade de uma discrepância assim grande se as variáveis fossem independentes?". Não responde "qual a força da associação" nem "qual o efeito de intervir no pré-natal". Essas perguntas pedem medidas de efeito — e é para lá que vamos na Seção 9.
+:::
+
+## Como fazer no R
+
+```{r}
+#| echo: true
+tabela <- table(dados$prenatal_inadequado, dados$baixo_peso)
+chisq.test(tabela)
+```
+
+A saída traz três números:
+
+- `X-squared`: a estatística $\chi^2$.
+- `df`: os graus de liberdade.
+- `p-value`: a probabilidade associada.
+
+::: {.callout-important}
+## A pegadinha do padrão
+Em tabelas **2×2**, o R usa `correct = TRUE` por padrão — ou seja, aplica a **correção de Yates** sem avisar. Muitos artigos reportam "qui-quadrado de Pearson" tendo usado, na verdade, o valor corrigido. Compare sempre as duas versões:
+
+```{r}
+#| echo: true
+chisq.test(tabela, correct = FALSE)
+```
+:::
+
+## Interpretando a saída
+
+```{r}
+#| echo: true
+bind_rows(
+  tidy(chisq.test(tabela, correct = FALSE)) |> mutate(versao = "Pearson"),
+  tidy(chisq.test(tabela, correct = TRUE))  |> mutate(versao = "Yates"),
+  tidy(fisher.test(tabela))                 |> mutate(versao = "Fisher")
+) |>
+  select(versao, statistic, p.value) |>
+  mutate(across(c(statistic, p.value), ~ round(.x, 5)))
+```
+
+| Versão | $\chi^2$ | p-valor | Decisão a 5% |
+|:--|--:|--:|:--|
+| Pearson (sem correção) | 11,36 | 0,00075 | rejeita $H_0$ |
+| Yates | 10,43 | 0,00124 | rejeita $H_0$ |
+| Fisher (exato) | — | 0,00061 | rejeita $H_0$ |
+
+As três versões concordam: existe associação entre pré-natal inadequado e baixo peso. Quando concordam, o resultado é robusto e a redação fica fácil. Quando discordam — como veremos a seguir —, a discordância é a informação mais importante da tabela.
+
+## A correção de Yates
+
+### O problema que ela tenta resolver
+
+A distribuição $\chi^2$ é **contínua**; as contagens de uma tabela são **discretas**. Com números pequenos, a aproximação contínua superestima a chance de encontrar significância: a probabilidade real de um falso positivo pode ficar acima dos 5% nominais.
+
+Em 1934, Frank Yates propôs uma correção que aproxima as duas coisas, reduzindo cada discrepância em 0,5 antes de elevar ao quadrado:
+
+$$
+\chi^2_{Yates} = \sum \frac{\left(|O_{ij} - E_{ij}| - 0{,}5\right)^2}{E_{ij}}
+$$
+
+O efeito é sempre na mesma direção: o $\chi^2$ fica menor, o p-valor fica maior, o teste fica mais **conservador**. A correção só se aplica a tabelas **2×2** — em tabelas maiores, o número de graus de liberdade já reduz o problema.
+
+### Quando a correção importa
+
+Na nossa tabela principal, Yates muda pouco: $\chi^2$ de 11,36 para 10,43 e p de 0,00075 para 0,00124. A conclusão permanece.
+
+Há casos, porém, em que a correção muda a decisão. Considere a associação entre pré-natal inadequado e **mortalidade neonatal**:
+
+```{r}
+#| echo: true
+obito <- table(dados$prenatal_inadequado, dados$mortalidade_neonatal)
+obito
+
+chisq.test(obito, correct = FALSE)$p.value   # sem correção
+chisq.test(obito, correct = TRUE)$p.value    # com Yates
+fisher.test(obito)$p.value                   # exato
+```
+
+| Pré-natal | Óbito: não | Óbito: sim | Total |
+|:--|--:|--:|--:|
+| Adequado | 317 | 3 | 320 |
+| Inadequado | 561 | 19 | 580 |
+
+- Sem correção: $p = 0{,}030$ — rejeita $H_0$.
+- Com Yates: $p = 0{,}051$ — **não** rejeita.
+- Fisher exato: $p = 0{,}040$ — rejeita.
+
+Aqui, o p-valor atravessa o limiar de 5% por causa da correção. Note também que o menor esperado é 7,8 — perto do limite de 5, mas acima dele.
+
+### O que a literatura recomenda
+
+O uso da correção é um debate antigo, e não há consenso absoluto. O que há é um conjunto de práticas defensáveis:
+
+- **Esperados todos ≥ 5:** o qui-quadrado de Pearson **sem** correção é adequado. Reporte que foi essa a versão usada.
+- **Algum esperado < 5:** use o **teste exato de Fisher**; ele não depende de aproximação.
+- **Zona de dúvida:** reporte as duas versões (com e sem Yates) e o Fisher. Se as três concordam, a conclusão é sólida; se discordam, a redação deve dizer isso.
+- **Sempre declare o método:** "qui-quadrado de Pearson" e "qui-quadrado com correção de Yates" são testes diferentes e não devem ser confundidos.
+
+<div class="pergunta">
+
+Na dúvida, a pergunta certa não é "qual teste dá p < 0,05?", e sim "qual teste corresponde ao desenho e ao tamanho da minha amostra?". A resposta deve estar escrita no método, não escondida na saída do R.
+
+</div>
+
+## O teste exato de Fisher
+
+### Como ele funciona
+
+O teste de Fisher responde a uma pergunta ligeiramente diferente: **qual a probabilidade de observar uma tabela tão ou mais extrema que a nossa, mantendo fixos os totais de linha e de coluna?**
+
+O raciocínio é o de uma urna: dado que 59 bebês nasceram com baixo peso e que 580 mães tiveram pré-natal inadequado, qual a chance de que 50 desses 59 casos caíssem justamente no grupo inadequado? A distribuição usada é a **hipergeométrica** — sorteio sem reposição — e o p-valor é a soma das probabilidades de todas as tabelas tão extremas quanto a observada, nos dois sentidos.
+
+Como não há aproximação contínua envolvida, o teste é **exato** para qualquer tamanho de célula. A desvantagem é computacional: com tabelas grandes, o número de tabelas possíveis explode (o R usa algoritmos eficientes, mas o custo cresce).
+
+### Fisher no R
+
+```{r}
+#| echo: true
+fisher.test(tabela)
+```
+
+- p-valor: 0,00061 — ligeiramente menor que o de Pearson (0,00075), porque a aproximação $\chi^2$ é um pouco conservadora em tabelas com células grandes.
+- O teste devolve também a **razão de chances** (3,26) e seu intervalo de confiança (1,56–7,64) — um bônus em relação ao qui-quadrado, que só informa se há associação.
+
+### Fisher em tabelas maiores
+
+```{r}
+#| echo: true
+#| eval: false
+# Para tabelas r x c, o p-valor é obtido por simulação
+fisher.test(tabela_3x2, simulate.p.value = TRUE, B = 10000)
+```
+
+O Fisher "clássico" é para tabelas 2×2. Para tabelas maiores, o R pode **simular** o p-valor, gerando milhares de tabelas com as mesmas marginais e contando quantas são tão extremas quanto a observada. O resultado é aproximado e depende do número de replicações (`B`) e da semente — ambos devem ser reportados.
+
+Na prática, para tabelas $r \times c$ com esperados adequados, o qui-quadrado é suficiente. Fisher simulado é útil quando há células muito pequenas.
+
+## Do qui-quadrado ao odds ratio
+
+O teste diz **se** existe associação. A próxima pergunta é **de que tamanho** — e, para isso, o qui-quadrado não serve: ele cresce com o tamanho da amostra e não tem escala interpretável.
+
+### Chance não é risco
+
+A primeira distinção necessária é entre **risco** (probabilidade) e **chance** (*odds*):
+
+- **Risco:** número de casos dividido pelo total do grupo. No grupo inadequado: 50/580 = 8,6%.
+- **Chance:** número de casos dividido pelo número de não casos. No grupo inadequado: 50/530 = 0,094.
+
+As duas medidas descrevem a mesma realidade em escalas diferentes. A chance varia de 0 a infinito; o risco, de 0 a 1.
+
+### Calculando a razão de chances
+
+A **razão de chances** (*odds ratio*, OR) é a razão entre as chances dos dois grupos:
+
+$$
+\text{OR} = \frac{\text{odds}_{\text{exposto}}}{\text{odds}_{\text{não exposto}}}
+= \frac{a/b}{c/d}
+= \frac{a \times d}{b \times c}
+$$
+
+em que $a$ e $b$ são, respectivamente, casos e não casos entre expostos, e $c$ e $d$, casos e não casos entre não expostos. Na nossa tabela:
+
+| | Baixo peso: sim | Baixo peso: não |
+|:--|--:|--:|
+| Pré-natal inadequado (exposto) | $a = 50$ | $b = 530$ |
+| Pré-natal adequado (não exposto) | $c = 9$ | $d = 311$ |
+
+$$
+\text{OR} = \frac{50 \times 311}{530 \times 9} = \frac{15.550}{4.770} = 3{,}26
+$$
+
+A leitura é: **a chance de baixo peso é 3,26 vezes maior entre mães com pré-natal inadequado**.
+
+A interpretação de referência é sempre o valor 1:
+
+- OR = 1: sem associação (as chances são iguais).
+- OR > 1: a exposição se associa a **maior** chance do desfecho.
+- OR < 1: a exposição se associa a **menor** chance (fator de proteção).
+
+```{r}
+#| echo: true
+# OR a partir da tabela
+(tabela[2, 2] / tabela[2, 1]) / (tabela[1, 2] / tabela[1, 1])
+```
+
+### O intervalo de confiança da OR
+
+Como toda estimativa, a OR vem de uma amostra e tem incerteza. O intervalo pode ser calculado por duas aproximações:
+
+```{r}
+#| echo: true
+# Aproximação de Woolf: log(OR) ± 1,96 * erro-padrão
+exp(log(50 * 311 / (530 * 9)) + c(-1, 1) * 1.96 *
+      sqrt(1/50 + 1/530 + 1/9 + 1/311))
+
+# Intervalo exato (condicional), devolvido pelo Fisher
+fisher.test(tabela)$conf.int
+```
+
+- Woolf: 1,58 a 6,72.
+- Fisher: 1,56 a 7,64.
+
+O intervalo **não inclui 1**: a associação é estatisticamente significativa, o que é coerente com o qui-quadrado. O intervalo é largo — de 1,6 a 6,7 — porque o número de casos de baixo peso é pequeno (59). Essa largura é informação valiosa: diz o quanto a estimativa é imprecisa.
+
+### OR ou risco relativo?
+
+O **risco relativo** (RR) compara riscos, não chances:
+
+$$
+\text{RR} = \frac{8{,}6\%}{2{,}8\%} = 3{,}07
+$$
+
+Aqui, RR = 3,07 e OR = 3,26 — próximos, mas não iguais. A relação entre os dois depende da frequência do desfecho:
+
+- **Desfecho raro** (tipicamente < 10% no grupo de referência): OR ≈ RR. É o caso desta tabela.
+- **Desfecho frequente:** a OR se afasta do RR e **exagera** o efeito. Com risco basal de 30% e RR = 2, a OR seria 4,7.
+- **Estudo de caso-controle:** o RR **não pode** ser estimado, porque a proporção de casos é fixada pelo desenho. A OR, sim — e é por isso que ela é a medida padrão em epidemiologia.
+
+### Por que a OR é a moeda da regressão logística
+
+Há uma razão mais profunda para a OR ocupar esse lugar: o modelo logístico é construído exatamente sobre o log da chance:
+
+$$
+\text{logit}(p) = \log\left(\frac{p}{1-p}\right) = \beta_0 + \beta_1 x
+$$
+
+Ao exponenciar o coeficiente, $\exp(\beta_1)$ é uma razão de chances. O que você calculou à mão nesta tabela é o caso mais simples do que o `glm()` fará no Capítulo 9 — com a diferença de que o modelo permite **ajustar por confundidores** e estimar uma OR para exposições contínuas, não só para categorias.
+
+<div class="pergunta">
+
+A ponte é direta: o qui-quadrado testa a associação **bruta**; a OR mede o tamanho dela; a regressão logística estima a OR **ajustada**. E o método que o R usa para chegar lá é a máxima verossimilhança — o assunto do próximo capítulo.
+
+</div>
+
+## Tabelas maiores que 2×2
+
+O qui-quadrado não se limita a tabelas 2×2. Com a escolaridade em três categorias:
+
+```{r}
+#| echo: true
+tabela_3x2 <- table(dados$escolaridade, dados$baixo_peso)
+tabela_3x2
+chisq.test(tabela_3x2)
+```
+
+| Escolaridade | Baixo peso: não | Baixo peso: sim | % baixo peso |
+|:--|--:|--:|--:|
+| Fundamental | 306 | 28 | 8,4% |
+| Médio | 337 | 24 | 6,6% |
+| Superior | 198 | 7 | 3,4% |
+
+- $\chi^2 = 5{,}13$; $gl = (3-1)(2-1) = 2$; $p = 0{,}077$.
+- Não há evidência de associação ao nível de 5% — embora o gradiente (8,4% → 6,6% → 3,4%) seja sugestivo.
+
+::: {.callout-note}
+## Gradiente sem significância
+Um padrão monotônico com p = 0,077 em 900 pessoas é um achado ambíguo. A ANOVA do Capítulo 2 mostrou que a escolaridade se associa ao peso **contínuo** ($p < 0{,}001$), mas não ao ponto de corte de 2.500 g. Isso é comum: dicotomizar um desfecho contínuo joga informação fora e reduz o poder. Antes de concluir "não há associação", vale testar a tendência linear ou usar o desfecho contínuo.
+:::
+
+Em tabelas $r \times c$, o qui-quadrado testa a hipótese global de independência, mas não diz **onde** está a associação. Se o resultado for significativo, um pós-teste — como a comparação de resíduos padronizados ou partições da tabela — ajuda a localizar as células que mais contribuem.
+
+## Pressupostos e a regra dos esperados
+
+O qui-quadrado é uma aproximação: a distribuição teórica substitui a distribuição real das contagens. A aproximação é boa quando os esperados são suficientemente grandes. A regra clássica (Cochran, 1954) é:
+
+- **Nenhuma** célula com esperado abaixo de 1.
+- **No máximo 20%** das células com esperado abaixo de 5.
+- Em tabelas 2×2, isso significa **todos** os esperados ≥ 5 (já que 20% de 4 células é menos de uma).
+
+```{r}
+#| echo: true
+round(chisq.test(tabela)$expected, 1)
+round(chisq.test(obito)$expected, 1)
+```
+
+Na tabela principal, o menor esperado é 21 — folgado. Na tabela de óbito neonatal, é 7,8: aceitável, mas perto do limite. Em tabelas pequenas de hospital — 12 casos, 3 óbitos —, a checagem muda a escolha do teste.
+
+Outros pressupostos:
+
+- **Independência das observações:** cada bebê entra uma vez. Dados pareados (mesmo indivíduo antes e depois) exigem **McNemar** (`mcnemar.test()`), não o qui-quadrado.
+- **Categorias mutuamente exclusivas:** um bebê não pode estar em duas categorias de peso.
+- **Amostra aleatória da população de interesse:** o p-valor se refere à população de onde a amostra veio.
+
+## Tamanho do efeito: além do p-valor
+
+Um p-valor pequeno com n = 900 pode acompanhar uma associação fraca. Por isso, reporte sempre uma medida de magnitude:
+
+| Medida | O que informa | Na nossa tabela |
+|:--|:--|:--|
+| Diferença de proporções | quantos pontos percentuais | 5,8 pp (IC95% 2,9–8,7) |
+| Razão de chances (OR) | quantas vezes a chance é maior | 3,26 (IC95% 1,58–6,72) |
+| V de Cramér | força da associação, de 0 a 1 | 0,11 (fraca a moderada) |
+
+O **V de Cramér** generaliza o coeficiente de correlação para tabelas de qualquer dimensão:
+
+$$
+V = \sqrt{\frac{\chi^2}{n \times (\min(r,c) - 1)}}
+$$
+
+```{r}
+#| echo: true
+chi2 <- chisq.test(tabela, correct = FALSE)$statistic
+sqrt(as.numeric(chi2) / (sum(tabela) * (min(dim(tabela)) - 1)))
+```
+
+Faixas usuais: até 0,10, associação desprezível; 0,10–0,30, fraca; 0,30–0,50, moderada; acima de 0,50, forte. O V = 0,11 indica uma associação **fraca**: o pré-natal inadequado está associado ao baixo peso, mas explica pouco da variação do desfecho.
+
+## Armadilhas comuns
+
+**Confundir p com força.** "p < 0,001" não significa "associação forte". Com 900 pessoas, até associações modestas produzem p minúsculos.
+
+**Ignorar o desenho.** Em estudo de caso-controle, as marginais são fixadas pelo pesquisador; a OR continua válida, mas a diferença de proporções não estima risco populacional.
+
+**Dados pareados analisados como independentes.** Se os mesmos indivíduos foram medidos duas vezes, o qui-quadrado subestima o erro e infla a significância. Use McNemar.
+
+**Categorias agrupadas por conveniência.** Juntar "não sei" com "não" pode apagar justamente a diferença de interesse. Agrupe apenas com justificativa teórica.
+
+**Múltiplas comparações.** Testar a mesma exposição contra muitos desfechos sem ajuste infla o erro tipo I — o mesmo problema do Capítulo 2, agora com tabelas.
+
+**Correção de Yates escondida.** Reportar "qui-quadrado de Pearson" quando o R aplicou Yates é um erro de método, ainda que pequeno numericamente.
+
+## Como relatar o resultado
+
+> Entre os 900 recém-nascidos da coorte, a proporção de baixo peso ao nascer foi maior entre os bebês de mães com pré-natal inadequado (8,6%) do que entre os de mães com pré-natal adequado (2,8%), uma diferença de 5,8 pontos percentuais (IC95% 2,9–8,7). A associação foi estatisticamente significativa (qui-quadrado de Pearson: $\chi^2 = 11{,}36$; $gl = 1$; $p < 0{,}001$; teste exato de Fisher: $p = 0{,}0006$), com razão de chances de 3,26 (IC95% 1,58–6,72). A força da associação é modesta (V de Cramér = 0,11), e o desenho observacional não permite atribuir ao pré-natal inadequado uma relação causal com o baixo peso, que pode compartilhar determinantes socioeconômicos com o acesso ao serviço.
+
+O parágrafo traz, na ordem: população e n; proporções por grupo; diferença com IC; o teste, **declarando a versão**; a medida de efeito com IC; a força da associação; e uma limitação.
+
+## Ligação com a dissertação
+
+O qui-quadrado é a análise bivariada mais comum em estudos com desfechos categóricos. Ele aparece em três momentos:
+
+- **Tabela 1 do artigo:** comparação das características entre expostos e não expostos, ou entre casos e controles.
+- **Análise bruta:** a associação entre exposição principal e desfecho, antes de qualquer ajuste.
+- **Análise de sensibilidade:** recategorização do desfecho ou da exposição para verificar a robustez.
+
+O que ele **não** faz: estimar efeito ajustado, controlar confundimento ou lidar com exposições contínuas. Para isso, o próximo passo é a regressão logística — que também produz OR, mas com ajuste.
+
+## Exercícios
+
+1. Monte a tabela `tabagismo` × `baixo_peso` e calcule o qui-quadrado com e sem correção de Yates. A decisão muda?
+2. Faça o mesmo com `sexo` × `baixo_peso` e compare com o teste t do Capítulo 2 (`t.test(peso_nasc ~ sexo)`). Qual pergunta cada teste responde?
+3. Calcule a OR de baixo peso para tabagismo e seu IC95% com `fisher.test()`. Interprete o resultado em uma frase.
+4. Use `escolaridade` × `baixo_peso` (3×2): calcule $\chi^2$, os graus de liberdade e o V de Cramér. Há associação?
+5. Construa a tabela `mortalidade_neonatal` × `prenatal_inadequado`. Rode as três versões do teste e discuta por que os p-valores diferem tanto.
+6. Escreva o parágrafo de resultados do exercício 4 no formato de dissertação.
+
+<div class="resumo-capitulo">
+
+### Resumo do capítulo
+
+- O **qui-quadrado** compara frequências observadas com as esperadas sob independência.
+- $\chi^2 = \sum (O-E)^2/E$, com $gl = (r-1)(c-1)$; p pequeno indica associação.
+- A **correção de Yates** torna o teste 2×2 mais conservador; o R a aplica por padrão e isso precisa ser declarado.
+- Com esperados abaixo de 5, use o **teste exato de Fisher**.
+- O **odds ratio** mede o tamanho da associação: OR = $ad/bc$; é a medida que a regressão logística estima.
+- p-valor não é força: reporte diferença de proporções, OR e V de Cramér.
+
+</div>
+
+## Para saber mais
+
+- Pearson, K. (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. *Philosophical Magazine*, 50(302), 157–175.
+- Yates, F. (1934). Contingency tables involving small numbers and the $\chi^2$ test. *Journal of the Royal Statistical Society*, Supplement 1(2), 217–235.
+- Fisher, R. A. (1935). The logic of inductive inference. *Journal of the Royal Statistical Society*, 98(1), 39–82.
+- Cochran, W. G. (1954). Some methods for strengthening the common $\chi^2$ tests. *Biometrics*, 10(4), 417–451.
+- Agresti, A. (2019). *An Introduction to Categorical Data Analysis* (3ª ed.). Wiley.
+- Manual de R para Epidemiologistas (tradução para português): <https://epirhandbook.com/pt/index.pt.html>

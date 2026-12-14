@@ -1,0 +1,171 @@
+---
+title: "Lista de exercícios — Regressão linear múltipla"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 6"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    code-fold: false
+    embed-resources: false
+---
+
+::: {.callout-note}
+## Como entregar
+Resolva **todas** as questões em um único script `.R` comentado. Para cada modelo, entregue: o código, a saída do R e **um parágrafo interpretando os coeficientes em linguagem epidemiológica**. Entregue o script e um arquivo `.docx` ou `.pdf` com as respostas. Nas questões que pedem tabela, use `broom::tidy()` e `knitr::kable()`.
+:::
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (coorte simulada de nascimentos, n = 900). Para carregar:
+
+```r
+library(tidyverse)
+library(broom)
+library(car)
+
+dados <- read_csv("dados/coorte_nascimentos.csv") |>
+  mutate(across(where(is.character), factor))
+```
+
+**Lembrete do módulo:** em uma regressão múltipla, cada coeficiente descreve a mudança média no desfecho para uma unidade a mais na variável, **mantendo as demais variáveis constantes**.
+
+---
+
+## Questão 1 — Por que ajustar?
+
+No módulo, vimos que a diferença bruta de peso ao nascer entre filhos de fumantes e de não fumantes é de cerca de −191 g. Antes de ajustar, é preciso entender de onde vem essa diferença.
+
+a) Faça uma tabela com o número de nascimentos e as médias de `peso_nasc`, `renda_sm` e `idade_gest` em cada categoria de `tabagismo`.
+
+b) Calcule a diferença bruta de peso médio (fumantes menos não fumantes).
+
+c) Renda e idade gestacional se distribuem de forma parecida entre os dois grupos? Qual delas se comporta como **confundidora** da associação entre tabagismo e peso? Justifique usando os dois critérios: associação com a exposição e associação com o desfecho.
+
+d) Você espera que a diferença fique mais próxima ou mais distante de zero depois de ajustar por renda? E depois de ajustar por idade gestacional? Explique o raciocínio antes de rodar o modelo.
+
+---
+
+## Questão 2 — "Mantendo as demais variáveis constantes"
+
+a) Ajuste o modelo `lm(peso_nasc ~ idade_gest + tabagismo + renda_sm)`.
+
+b) Explique, em duas ou três frases, o que significa "mantendo as demais variáveis constantes" e por que o par de mães comparado pelo coeficiente não precisa existir na base.
+
+c) Use `predict()` para duas mães com 39 semanas de gestação e renda de 3 salários mínimos, uma fumante e outra não. Qual é a diferença de peso prevista? Ela coincide com o coeficiente do tabagismo?
+
+d) Agora aumente a renda da mãe não fumante de 3 para 4 salários mínimos e recalcule a previsão. Quantos gramas o modelo prevê a mais? O que essa conta mostra sobre o significado do coeficiente da renda?
+
+---
+
+## Questão 3 — Montagem do modelo
+
+a) Escreva a equação estimada do modelo da Questão 2, com os valores dos quatro coeficientes.
+
+b) Quantos parâmetros o modelo estima? Quantos graus de liberdade residuais sobram, com n = 900?
+
+c) Na saída do R aparece o termo `tabagismoSim`, e não apenas `tabagismo`. Por que? O que aconteceria com a interpretação se `Sim` fosse a categoria de referência?
+
+d) Interprete o intercepto. Por que ele é uma extrapolação e não uma previsão realista?
+
+e) O que muda na fórmula se você escrever `peso_nasc ~ idade_gest * tabagismo + renda_sm` em vez de `+`? Ainda não ajuste o modelo: apenas descreva a diferença.
+
+---
+
+## Questão 4 — Coeficientes brutos e ajustados
+
+a) Monte uma tabela com o coeficiente **bruto** (modelo com uma variável por vez), o coeficiente **ajustado** (modelo da Questão 2) e a **mudança** em gramas, para idade gestacional, tabagismo e renda.
+
+b) Qual coeficiente mudou mais ao ajustar? Qual coeficiente mudou menos? Relacione as mudanças com a tabela da Questão 1.
+
+c) Ajuste agora o modelo `peso_nasc ~ idade_gest + renda_sm` (sem o tabagismo) e compare o coeficiente da renda com o do modelo de três variáveis. Por que ele muda?
+
+d) Escreva um parágrafo de resultados sobre o efeito do tabagismo, com estimativa ajustada, IC95% e valor de p.
+
+---
+
+## Questão 5 — R² e R² ajustado
+
+Ajuste três modelos: (1) apenas idade gestacional; (2) idade gestacional + tabagismo + renda; (3) os três anteriores + consultas de pré-natal.
+
+a) Faça uma tabela com o R² e o R² ajustado dos três modelos.
+
+b) O R² caiu em algum modelo? Por que o R² nunca diminui ao acrescentar uma variável?
+
+c) Por que o R² ajustado **pode** cair? O que ele desconta que o R² não desconta?
+
+d) Crie uma coluna de números aleatórios (`runif()`) e acrescente ao modelo de três variáveis. O que acontece com o R² e com o R² ajustado? O que isso demonstra?
+
+e) Um colega afirma: "o modelo com mais variáveis é melhor porque o R² é maior". Como você responderia?
+
+---
+
+## Questão 6 — Multicolinearidade
+
+a) Calcule a correlação entre `renda_sm` e `consultas_prenatal`. O que ela sugere?
+
+b) Ajuste `lm(peso_nasc ~ idade_gest + tabagismo + renda_sm + consultas_prenatal)` e calcule o VIF com `car::vif()`. Apresente os valores em uma tabela.
+
+c) Interprete os VIFs. A partir de que valor o VIF vira sinal de alerta? E de problema sério?
+
+d) O que acontece com os **erros-padrão** dos coeficientes quando há multicolinearidade? Use a relação $VIF = 1/(1 - R^2_j)$ para explicar.
+
+e) Se o VIF de renda e consultas passasse de 5, que decisões você poderia tomar?
+
+---
+
+## Questão 7 — Interação
+
+Ajuste `lm(peso_nasc ~ idade_gest + tabagismo * sexo + renda_sm)`.
+
+a) Escreva a equação com os termos do modelo. Quantos coeficientes aparecem e por que o modelo tem mais termos que o da Questão 2?
+
+b) Interprete o coeficiente de `tabagismoSim` e o do termo de interação. O coeficiente do tabagismo ainda é "o efeito do tabagismo" para toda a amostra?
+
+c) Calcule o efeito ajustado do tabagismo separadamente para meninas e para meninos.
+
+d) O termo de interação é significativo? Há evidência de modificação de efeito pelo sexo?
+
+e) Qual modelo você reportaria no artigo: com ou sem interação? Justifique.
+
+---
+
+## Questão 8 — DAG em vez de stepwise
+
+Considere como candidatas as variáveis `idade_gest`, `tabagismo`, `renda_sm`, `consultas_prenatal`, `idade_mae`, `escolaridade` e `sexo`.
+
+a) Rode uma seleção automática com `step()` a partir do modelo com todas as candidatas e informe quais variáveis permaneceram.
+
+b) O conjunto de ajuste definido a partir do DAG do Módulo 5 para a associação entre tabagismo e peso ao nascer reunia idade gestacional, renda e escolaridade: a renda e a escolaridade como confundidoras socioeconômicas, e a idade gestacional como determinante proximal do peso. Compare os dois conjuntos. Eles coincidem?
+
+c) Inclua `escolaridade` no modelo da Questão 2. Os coeficientes do tabagismo e da renda mudam? Compare os modelos com `anova()`. O termo é significativo?
+
+d) O que esse resultado ensina sobre usar o p-valor para decidir quais confundidores manter no modelo?
+
+e) Cite dois motivos para não usar `step()` como estratégia principal de escolha de variáveis em um artigo epidemiológico.
+
+---
+
+## Questão 9 — A tabela final
+
+a) Usando `tidy(..., conf.int = TRUE)` e `knitr::kable()`, monte a tabela do modelo da Questão 2 com quatro colunas: variável (com unidade), β em gramas, IC95% e valor de p. Traduza os nomes dos termos para português e remova o intercepto.
+
+b) Escreva o título da tabela (`caption`) informando desfecho, modelo ajustado e tamanho da amostra.
+
+c) Qual é a categoria de referência do tabagismo? Por que ela precisa estar clara no texto ou em nota de rodapé?
+
+d) O que um leitor precisa para entender o coeficiente da renda sem consultar o texto?
+
+---
+
+## Questão 10 — O modelo do seu projeto
+
+Pense na pergunta de pesquisa da sua dissertação ou do seu projeto de pesquisa.
+
+a) Descreva o desfecho, a exposição principal e a pergunta causal em uma frase.
+
+b) Desenhe (à mão ou no R) o DAG mínimo da pergunta e defina o **conjunto de ajuste**. Classifique cada variável candidata como confundidora, mediadora, colisora ou variável de precisão.
+
+c) Ajuste o modelo linear múltiplo com esse conjunto de ajuste na base da coorte (se seu desfecho não estiver na base, use `peso_nasc` como desfecho). Apresente a tabela no formato da Questão 9.
+
+d) Justifique por que você **não** incluiu os mediadores. O que o coeficiente estimado passa a representar nesse caso?
+
+e) Aponte duas limitações do ajuste por regressão para responder à sua pergunta.

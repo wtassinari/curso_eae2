@@ -1,0 +1,394 @@
+---
+title: "Regressão linear múltipla"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 6"
+author:
+  - name: "Wagner Tassinari"
+    affiliation: "Escola Nacional de Saúde Pública Sergio Arouca · Fiocruz"
+date: "2026"
+date-format: "YYYY"
+format:
+  revealjs:
+    chalkboard:
+      theme: whiteboard
+      buttons: true
+include-after-body:
+  text: |
+    <style>
+    .btn-inicio {
+      position: fixed; top: 12px; left: 14px; z-index: 1000;
+      font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff !important; background: rgba(18,62,90,.88);
+      padding: 8px 14px; border-radius: 999px; text-decoration: none !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: background .15s ease;
+    }
+    .btn-inicio:hover { background: #2C7A6B; }
+    @media print { .btn-inicio { display: none; } }
+    </style>
+    <a class="btn-inicio" href="index.html" title="Voltar à página inicial">&larr; Início</a>
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+
+tema <- theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", colour = "#123E5A"))
+```
+
+## Qual problema queremos investigar?
+
+<div class="pergunta">
+
+Em uma coorte de 900 nascimentos, **o tabagismo materno reduz o peso ao nascer** mesmo depois de considerar a idade gestacional e a renda da família?
+
+</div>
+
+Por que a regressão simples não responde sozinha:
+
+- Ela compara dois fatores por vez e ignora todo o restante.
+- Fumantes podem diferir das não fumantes em idade gestacional e renda.
+- Se essas diferenças também mexem no peso, o efeito medido fica contaminado.
+- A regressão múltipla separa o que é efeito do tabagismo do que é dos demais fatores.
+
+::: {.callout-note}
+## O que entra no modelo
+Idade gestacional, tabagismo e renda familiar — escolhidos pelo conhecimento do problema e pelo DAG (Módulo 5), não pela significância.
+:::
+
+## Por que a regressão simples não basta
+
+<div class="pergunta">
+
+O efeito bruto mistura o efeito real do tabagismo com o efeito dos **confundidores** — variáveis que influenciam a exposição e o desfecho ao mesmo tempo.
+
+</div>
+
+::: {.columns}
+::: {.column width="62%"}
+
+![Esquerda: o contraste bruto. Direita: a mesma relação dentro de faixas de renda.](images/fig_confundimento.png){width="100%"}
+
+:::
+::: {.column width="38%"}
+
+![A renda abre dois caminhos: um para o tabagismo, outro para o peso.](images/fig_dag_confundidor.png){width="100%"}
+
+:::
+:::
+
+<div class="miudo">
+
+Na coorte, a diferença bruta de peso entre fumantes e não fumantes é de **−191 g**. Parte dela vem do perfil das fumantes — menor renda familiar (2,5 vs. 3,4 salários mínimos) e outros fatores socioeconômicos. O modelo múltiplo estima o que sobra depois de descontar isso.
+
+</div>
+
+## A equação com várias variáveis
+
+$$
+\hat{y} = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_k x_k
+$$
+
+- $\hat{y}$: peso esperado (em gramas) para uma combinação de características.
+- $\beta_0$: valor esperado quando todas as $x$ valem zero — quase sempre uma extrapolação.
+- $\beta_j$: quanto $\hat{y}$ muda quando $x_j$ sobe uma unidade, com as demais fixas.
+- $x_1, \dots, x_k$: as variáveis explicativas — aqui, idade gestacional, tabagismo e renda.
+- $k$: o número de variáveis explicativas; neste modelo, $k = 3$.
+
+<div class="miudo">
+
+Em relação à regressão simples, a lógica é a mesma: só muda o número de eixos. A reta vira um plano — impossível de desenhar, fácil de calcular.
+
+</div>
+
+::: {.callout-note}
+## Tudo é estimado de uma vez
+O R calcula os $k+1$ coeficientes juntos, para que o conjunto descreva os dados com o menor erro possível. Um $\beta_j$ depende dos demais termos do modelo.
+:::
+
+
+
+## "Mantendo as demais variáveis constantes"
+
+Essa frase é o coração da interpretação múltipla: cada coeficiente compara pessoas **iguais em tudo o mais**.
+
+- Duas mães com a mesma idade gestacional e a mesma renda, uma fumante e outra não: **−166 g**.
+- Duas mães que diferem em um salário mínimo de renda, ambas não fumantes e na mesma idade gestacional: **+37 g**.
+- Nenhum desses pares precisa existir na amostra: o modelo os constrói ao descontar os outros fatores.
+
+```{r}
+#| echo: true
+# duas mães: 39 semanas, renda de 3 salários mínimos, uma fumante
+novas <- tibble(idade_gest = 39, renda_sm = 3,
+                tabagismo = factor(c("Nao", "Sim"), levels = c("Nao", "Sim")))
+predict(lm(peso_nasc ~ idade_gest + tabagismo + renda_sm, dados),
+        newdata = novas) |> round()
+```
+
+<div class="miudo">
+
+O modelo prevê 3.310 g e 3.144 g: a diferença são os 166 g do coeficiente. Suba a renda de 3 para 4 e o peso esperado cresce 37 g.
+
+</div>
+
+::: {.callout-important}
+## O coeficiente é uma comparação ajustada
+Sem o "tudo o mais constante", o número não tem sentido. Ele não descreve fumantes e não fumantes reais — descreve a diferença que restaria se os dois grupos tivessem a mesma idade gestacional e a mesma renda.
+:::
+
+## Ajustando o modelo no R
+
+::: {.columns}
+::: {.column width="44%"}
+
+```{r}
+#| echo: true
+#| results: hide
+modelo <- lm(peso_nasc ~ idade_gest + tabagismo + renda_sm,
+             data = dados)
+summary(modelo)
+```
+
+<div class="miudo">
+
+O `+` significa "e também", não soma de resultados. Cada termo entra como uma variável explicativa.
+
+</div>
+
+:::
+::: {.column width="56%"}
+
+```{r}
+#| echo: false
+summary(modelo)
+```
+
+:::
+:::
+
+## Lendo os coeficientes um a um
+
+```{r}
+#| echo: true
+tidy(modelo, conf.int = TRUE) |>
+  mutate(estimate = round(estimate, 1),
+         ic = sprintf("%.1f a %.1f", conf.low, conf.high),
+         p = if_else(p.value < 0.001, "< 0,001", sprintf("%.3f", p.value))) |>
+  select(term, estimate, ic, p) |>
+  as.data.frame()
+```
+
+- **Intercepto** (−3.175 g): peso esperado com 0 semanas e renda zero; extrapolação, só ancora a reta.
+- **Idade gestacional** (+163 g): cada semana a mais acrescenta 163 g, com tabagismo e renda fixos.
+- **Tabagismo** (−166 g): fumar reduz o peso esperado em 166 g, mantendo os demais fatores constantes.
+- **Renda** (+37 g): cada salário mínimo a mais acrescenta 37 g, mantendo os demais fatores constantes.
+
+<div class="miudo">
+
+Cada linha é uma comparação ajustada: leia sempre "com as demais variáveis fixas". Os nomes em `term` são como o R grava cada variável.
+
+</div>
+
+## Bruto x ajustado
+
+```{r}
+#| echo: true
+bruto <- c(coef(lm(peso_nasc ~ idade_gest, dados))[2],
+           coef(lm(peso_nasc ~ tabagismo, dados))[2],
+           coef(lm(peso_nasc ~ renda_sm, dados))[2])
+
+tibble(Variável = c("Idade gestacional (por semana)", "Tabagismo (sim vs. não)",
+                    "Renda (por salário mínimo)"),
+       `Bruto (g)` = round(bruto), `Ajustado (g)` = round(coef(modelo)[-1]),
+       `Mudança (g)` = `Ajustado (g)` - `Bruto (g)`) |>
+  knitr::kable(align = "lccc")
+```
+
+A lição:
+
+- O efeito do tabagismo passou de **−190,5 g** para **−165,5 g**.
+- Parte do efeito bruto era confundimento: as fumantes tinham menor renda familiar, associada a bebês mais leves por outros caminhos.
+- O ajuste **reduziu** a magnitude — não eliminou: o efeito continua claro e preciso.
+
+## R² e R² ajustado
+
+```{r}
+#| echo: true
+m1 <- lm(peso_nasc ~ idade_gest, dados)
+m2 <- lm(peso_nasc ~ idade_gest + tabagismo + renda_sm, dados)
+m3 <- lm(peso_nasc ~ idade_gest + tabagismo + renda_sm + consultas_prenatal, dados)
+
+tibble(modelo = c("idade gestacional", "+ tabagismo + renda", "+ consultas"),
+       R2 = map_dbl(list(m1, m2, m3), function(m) summary(m)$r.squared),
+       R2_ajustado = map_dbl(list(m1, m2, m3), function(m) summary(m)$adj.r.squared)) |>
+  mutate(across(where(is.numeric), \(x) sub(".", ",", sprintf("%.4f", x), fixed = TRUE)))
+```
+
+- O R² **nunca diminui** ao acrescentar variáveis — nem uma coluna de números aleatórios.
+- As consultas de pré-natal elevam o R² de 0,4128 para 0,4129: quase nada.
+- O R² ajustado **desconta** cada termo extra e cai de 0,4108 para 0,4102.
+
+::: {.callout-note}
+## Escolha pelo problema, não pelo R²
+R² alto não garante bom modelo, e R² baixo não invalida uma associação relevante. Escolha as variáveis pelo desenho do estudo e pelo DAG (Módulo 5).
+:::
+
+## Multicolinearidade
+
+**Multicolinearidade:** duas ou mais variáveis explicativas carregam quase a mesma informação.
+
+- Na coorte, renda e consultas de pré-natal têm $r = 0{,}64$: mais renda, mais consultas.
+- O modelo não consegue separar o efeito de cada uma: os erros-padrão inflam.
+- Sinal de alerta: **VIF** acima de 5 (acima de 10, problema sério).
+
+```{r}
+#| echo: true
+modelo4 <- lm(peso_nasc ~ idade_gest + tabagismo + renda_sm + consultas_prenatal,
+              dados)
+vif <- car::vif(modelo4)
+tibble(variavel = names(vif), VIF = round(vif, 2))
+```
+
+<div class="miudo">
+
+Aqui o VIF fica em torno de 1,7: existe redundância entre renda e consultas, mas o modelo ainda é estável. Se o VIF passasse de 5, ficaríamos com uma delas ou com um índice que resuma as duas.
+
+</div>
+
+## Interação (modificação de efeito)
+
+Interação: o efeito de uma variável **depende** do valor de outra. No R, o `*` inclui os dois efeitos principais e o produto.
+
+```{r}
+#| echo: true
+modelo_int <- lm(peso_nasc ~ idade_gest * sexo, dados)
+
+tidy(modelo_int, conf.int = TRUE) |>
+  mutate(term = c("(Intercepto)", "Idade gestacional", "Sexo masculino",
+                  "Idade gest. x sexo masculino"),
+         estimate = round(estimate, 1),
+         ic = sprintf("%.1f a %.1f", conf.low, conf.high),
+         p = if_else(p.value < 0.001, "< 0,001", sprintf("%.3f", p.value))) |>
+  select(term, estimate, ic, p) |>
+  as.data.frame()
+```
+
+- Meninas: cerca de **172 g** por semana de gestação.
+- Meninos: 172 − 9,9 = **162 g** por semana.
+- A diferença entre esses ganhos é o termo de interação: **−9,9 g/semana**.
+- IC95% de −38,6 a 18,8 e $p = 0{,}50$: **sem evidência** de modificação de efeito.
+
+<div class="miudo">
+
+Como a interação não foi significativa, o modelo sem interação é mais simples e igualmente adequado — o ganho por semana parece valer para os dois sexos.
+
+</div>
+
+## Por que não usar seleção stepwise cega
+
+- O `step()` testa muitas combinações e escolhe pelo p-valor ou pelo AIC.
+- Testar dezenas de modelos infla o risco de falso positivo: **p-hacking**.
+- Pequenas mudanças nos dados podem trocar o modelo escolhido: **instabilidade**.
+- A saída omite variáveis de desenho e confundidores necessários.
+- Escolha pelo **DAG** e pelo conhecimento clínico (Módulo 5), não pela significância.
+
+::: {.callout-tip}
+## Regra prática
+Liste os candidatos antes de olhar os dados. Ajuste os confundidores indicados pelo DAG, mantenha as variáveis de desenho e reporte o modelo completo.
+:::
+
+## Diagnóstico do modelo múltiplo
+
+```{r}
+#| echo: true
+#| fig-width: 12
+#| fig-height: 3.7
+par(mfrow = c(1, 4), mar = c(4, 4, 2, 1))
+plot(modelo)
+```
+
+::: {.columns}
+::: {.column width="50%"}
+
+- **Resíduos x ajustados:** nuvem sem forma, centrada em zero.
+- **Q-Q:** pontos sobre a reta: resíduos quase normais.
+
+:::
+::: {.column width="50%"}
+
+- **Escala-localização:** dispersão constante (homocedasticidade).
+- **Cook:** máximo de `r format(round(max(cooks.distance(modelo)), 3), decimal.mark = ",")` — bem abaixo de 1.
+
+:::
+:::
+
+<div class="miudo">
+
+Os quatro painéis são tranquilizadores: sem padrão curvo, sem funil e resíduos aproximadamente normais (Shapiro-Wilk, $p$ = `r format(round(shapiro.test(resid(modelo))$p.value, 2), decimal.mark = ",")`).
+
+</div>
+
+## Apresentando os resultados
+
+```{r}
+#| echo: true
+tidy(modelo, conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  mutate(Variável = c("Idade gestacional (por semana)",
+                      "Tabagismo materno (sim vs. não)",
+                      "Renda familiar (por salário mínimo)"),
+         `β (g)` = sprintf("%+.0f", estimate),
+         `IC95%` = sprintf("%.0f a %.0f", conf.low, conf.high),
+         p = if_else(p.value < 0.001, "< 0,001", sprintf("%.3f", p.value))) |>
+  select(Variável, `β (g)`, `IC95%`, p) |>
+  knitr::kable(align = "lccc",
+               caption = "Modelo: peso ao nascer ~ idade gestacional + tabagismo + renda (n = 900).")
+```
+
+Uma boa tabela precisa de:
+
+- **Desfecho e modelo** no título, com o tamanho da amostra.
+- **Estimativa** com unidade (g, semana, salário mínimo).
+- **IC95%** ao lado da estimativa, não escondido no texto.
+- **Valor de p** (ou só "< 0,001") e a variável de referência.
+
+## Como escrever o resultado
+
+<div class="pergunta">
+
+Na coorte de nascimentos estudada (n = 900), após ajuste para idade gestacional e renda familiar, o tabagismo materno associou-se a uma redução média de **166 g** no peso ao nascer (IC95% −232 a −99 g; $p < 0{,}001$). Cada semana adicional de gestação correspondeu a **+163 g** (IC95% 150 a 177 g) e cada salário mínimo adicional de renda a **+37 g** (IC95% 26 a 48 g). O modelo explicou cerca de **41%** da variação do peso (R² = 0,413; R² ajustado = 0,411; erro padrão residual de 384 g).
+
+</div>
+
+O parágrafo responde, em ordem:
+
+- **Quem** e **quantos** (coorte, n = 900).
+- **O que foi ajustado** (idade gestacional e renda).
+- **Efeito principal** com IC95% e p.
+- **Qualidade do ajuste** (R², erro residual) — sem exageros.
+
+## Exercícios
+
+1. Ajuste `lm(peso_nasc ~ idade_gest + renda_sm)` e compare com o modelo de três variáveis. O coeficiente da renda mudou? Quanto?
+2. Inclua `escolaridade` no modelo. Os coeficientes de tabagismo e renda se alteram? O que isso sugere?
+3. Calcule o VIF de um modelo que inclua renda e consultas de pré-natal. Há motivo para preocupação?
+4. Teste a interação `tabagismo * sexo`. O efeito do tabagismo difere entre meninos e meninas?
+5. Escreva um parágrafo com estimativa, IC95% e p do efeito do tabagismo, no formato do slide anterior.
+
+## Resumo do módulo
+
+- A regressão múltipla estima o efeito de cada variável **mantendo as demais constantes**.
+- O ajuste separa o efeito real do **confundimento**: o tabagismo foi de −190,5 g para −165,5 g.
+- **R²** sempre sobe ao acrescentar variáveis; o **R² ajustado** penaliza termos inúteis.
+- **Multicolinearidade** infla os erros-padrão: confira o VIF (aqui, cerca de 1,7).
+- **Interação** indica modificação de efeito; se não é significativa, use o modelo mais simples.
+
+<div class="pergunta">
+
+**Próximo módulo:** como testar a associação entre **duas variáveis categóricas** — o qui-quadrado, com e sem correção de Yates, e o teste exato de Fisher.
+
+</div>

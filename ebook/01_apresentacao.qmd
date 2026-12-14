@@ -22,21 +22,23 @@ Esta disciplina é a continuação de Estatística Aplicada à Epidemiologia I. 
 
 ## O que você vai aprender
 
-O percurso tem nove módulos. Os cinco primeiros tratam de desfechos **contínuos** (como o peso ao nascer, em gramas) e os três seguintes, de desfechos **binários** (como baixo peso, sim/não).
+O percurso tem onze módulos. Os seis primeiros tratam de desfechos **contínuos** (como o peso ao nascer, em gramas); o sétimo faz a ponte para os desfechos **categóricos**; e os três seguintes tratam de desfechos **binários** (como baixo peso, sim/não).
 
 | Módulo | Tema | Desfecho típico |
 |:--|:--|:--|
 | 1 | Apresentação da disciplina | — |
-| 2 | Correlação entre variáveis | contínuo × contínuo |
-| 3 | Regressão linear simples | contínuo |
-| 4 | DAGs: pensar a causalidade antes do modelo | qualquer |
-| 5 | Regressão linear múltipla | contínuo |
-| 6 | Máxima verossimilhança | qualquer |
-| 7 | Regressão logística simples | binário |
-| 8 | Regressão logística múltipla | binário |
-| 9 | Da análise à dissertação | qualquer |
+| 2 | ANOVA: do teste t à análise de variância | contínuo × categórico |
+| 3 | Correlação entre variáveis | contínuo × contínuo |
+| 4 | Regressão linear simples | contínuo |
+| 5 | DAGs: pensar a causalidade antes do modelo | qualquer |
+| 6 | Regressão linear múltipla | contínuo |
+| 7 | Qui-quadrado e teste exato de Fisher | binário × categórico |
+| 8 | Introdução à máxima verossimilhança | qualquer |
+| 9 | Regressão logística simples | binário |
+| 10 | Regressão logística múltipla | binário |
+| 11 | Da análise à dissertação | qualquer |
 
-A ordem não é arbitrária. A correlação mostra a associação bruta e seus limites. A regressão linear simples transforma essa associação em uma equação com interpretação em unidades de saúde (gramas por semana de gestação, por exemplo). Os DAGs entram antes da regressão múltipla porque é preciso decidir **quais** variáveis ajustar — e essa decisão é conceitual, não estatística. A máxima verossimilhança vem antes da regressão logística porque é ela que explica como o R encontra os coeficientes de um modelo para desfechos binários. E o último módulo organiza tudo em um plano de análise.
+A ordem não é arbitrária. A ANOVA retoma o teste t da EAE I e generaliza a comparação de médias para mais de dois grupos, mostrando como a variabilidade total se decompõe. A correlação mostra a associação bruta e seus limites. A regressão linear simples transforma essa associação em uma equação com interpretação em unidades de saúde (gramas por semana de gestação, por exemplo). Os DAGs entram antes da regressão múltipla porque é preciso decidir **quais** variáveis ajustar — e essa decisão é conceitual, não estatística. O qui-quadrado faz, para proporções, o papel que a ANOVA faz para médias. A máxima verossimilhança vem antes da regressão logística porque é ela que explica como o R encontra os coeficientes de um modelo para desfechos binários. E o último módulo organiza tudo em um plano de análise.
 
 ## As quatro perguntas de todo conteúdo
 
@@ -182,7 +184,7 @@ Uma sugestão de rotina de estudo: leia o capítulo antes da aula, rode todos os
 
 - Modelos estatísticos descrevem a relação entre desfechos e exposições, com um termo de erro que reconhece a variabilidade individual.
 - O tipo do desfecho define o modelo: contínuo pede regressão linear; binário, regressão logística.
-- A disciplina segue nove módulos, do mais simples ao mais complexo, com a mesma base de dados.
+- A disciplina segue onze módulos, do mais simples ao mais complexo, com a mesma base de dados.
 - Todo conteúdo responde a quatro perguntas: problema, método, como fazer no R e como interpretar.
 - Reprodutibilidade é parte do método: projeto organizado, código comentado e relatório que gera seus próprios números.
 

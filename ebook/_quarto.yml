@@ -16,14 +16,16 @@ book:
   chapters:
     - index.qmd
     - 01_apresentacao.qmd
-    - 02_correlacao.qmd
-    - 03_regressao_linear_simples.qmd
-    - 04_dags.qmd
-    - 05_regressao_linear_multipla.qmd
-    - 06_maxima_verossimilhanca.qmd
-    - 07_regressao_logistica_simples.qmd
-    - 08_regressao_logistica_multipla.qmd
-    - 09_sintese.qmd
+    - 02_anova.qmd
+    - 03_correlacao.qmd
+    - 04_regressao_linear_simples.qmd
+    - 05_dags.qmd
+    - 06_regressao_linear_multipla.qmd
+    - 07_qui_quadrado.qmd
+    - 08_maxima_verossimilhanca.qmd
+    - 09_regressao_logistica_simples.qmd
+    - 10_regressao_logistica_multipla.qmd
+    - 11_sintese.qmd
   sidebar:
     logo: ../images/logo_fiocruz.png
     logo-alt: "Fiocruz"

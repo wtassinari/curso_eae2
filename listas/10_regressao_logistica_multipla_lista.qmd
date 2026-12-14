@@ -1,0 +1,180 @@
+---
+title: "Lista de exercícios — Regressão logística múltipla"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 10"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    code-fold: false
+    embed-resources: false
+---
+
+::: {.callout-note}
+## Como entregar
+Resolva **todas** as questões em um único script `.R` comentado. Para cada análise, inclua o código, a saída do R e **um parágrafo interpretando o resultado** em linguagem epidemiológica. Entregue o script e um arquivo `.docx`/`.pdf` com as respostas.
+:::
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (coorte simulada de nascimentos, n = 900; 59 casos de baixo peso ao nascer). Para carregar:
+
+```r
+library(tidyverse)
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+**Modelo de referência:** em todo o módulo, a exposição de interesse é `prenatal_inadequado` e o desfecho é `baixo_peso`. A categoria de referência das variáveis categóricas é a primeira em ordem alfabética ("Nao" e "Fundamental").
+
+---
+
+## Questão 1 — Quando o ajuste é necessário
+
+a) Ajuste `glm(baixo_peso ~ renda_sm, family = binomial)` e verifique se a renda se associa ao **desfecho** (OR por salário mínimo e p-valor).
+
+b) Verifique se a renda se associa à **exposição**: compare a renda média das mulheres com pré-natal adequado e inadequado (use `group_by()` e `summarise()`).
+
+c) Desenhe o DAG mínimo com pré-natal, renda e baixo peso. O que é confundimento e por que a OR bruta de 3,26 mistura o efeito do pré-natal com o da renda?
+
+---
+
+## Questão 2 — Interpretando o OR ajustado
+
+Ajuste o modelo com duas variáveis:
+
+```r
+modelo_aj <- glm(baixo_peso ~ prenatal_inadequado + renda_sm, data = dados,
+                 family = binomial)
+tidy(modelo_aj, exponentiate = TRUE, conf.int = TRUE)
+```
+
+a) Interprete o OR do pré-natal inadequado com a expressão "mantendo a renda constante".
+
+b) Interprete o OR da renda, que é medido por salário mínimo.
+
+c) Por que é preferível escrever "ajustado por renda" em vez de "controlado por renda"?
+
+---
+
+## Questão 3 — Modelo com três variáveis
+
+Ajuste:
+
+```r
+modelo_mult <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,
+                   data = dados, family = binomial)
+```
+
+a) Quantos parâmetros o modelo estima? Por que escolaridade consome dois parâmetros?
+
+b) Quais são as duas dummies criadas para escolaridade e qual é a categoria de referência?
+
+c) Apresente os OR ajustados de todos os termos (exceto o intercepto), com IC95% e p-valor.
+
+d) O que se conclui sobre o papel da escolaridade nesse modelo?
+
+---
+
+## Questão 4 — Bruto x ajustado
+
+Compare a OR do pré-natal em três modelos: bruto, ajustado só por renda e ajustado por renda e escolaridade.
+
+a) Monte uma tabela com OR e IC95% dos três modelos.
+
+b) Calcule a queda percentual da OR entre o modelo bruto e o modelo completo. Como você interpreta essa queda?
+
+c) O confundimento é parcial ou total? O que muda no IC95% depois do ajuste?
+
+---
+
+## Questão 5 — Dez eventos por variável
+
+A base tem 59 casos de baixo peso.
+
+a) Pela regra de 10 eventos por variável (EPV), qual é o número máximo de variáveis de ajuste que o modelo admite?
+
+b) Quantos parâmetros o modelo da Questão 3 tem? Qual é o EPV desse modelo?
+
+c) Se você colocasse 7 variáveis no modelo, qual seria o EPV? Que problemas esperaria encontrar?
+
+---
+
+## Questão 6 — Teste da razão de verossimilhanças
+
+Compare o modelo bruto com o modelo múltiplo:
+
+```r
+modelo_bruto <- glm(baixo_peso ~ prenatal_inadequado, data = dados,
+                    family = binomial)
+anova(modelo_bruto, modelo_mult, test = "LRT")
+```
+
+a) Qual é a hipótese nula testada?
+
+b) Quais são a estatística $\chi^2$, os graus de liberdade e o p-valor?
+
+c) Qual é a conclusão sobre a inclusão de renda e escolaridade?
+
+d) Por que esse teste é preferível a olhar o p-valor de cada coeficiente isoladamente?
+
+---
+
+## Questão 7 — Comparando modelos pelo AIC
+
+a) Obtenha o AIC do modelo bruto e do modelo múltiplo. Qual é menor?
+
+b) O que o AIC mede? Por que menor é melhor?
+
+c) Por que não se pode comparar o AIC desse modelo logístico com o de uma regressão linear de `peso_nasc`?
+
+d) Ajuste o modelo só com pré-natal e renda. O AIC melhora em relação ao modelo completo? A escolaridade deve ser mantida?
+
+---
+
+## Questão 8 — Curva ROC e AUC
+
+a) Calcule a AUC do modelo bruto e do modelo múltiplo. Use a função vista em aula:
+
+```r
+auc <- function(prob, y) {
+  y <- as.integer(y) - 1
+  r <- rank(prob)
+  (sum(r[y == 1]) - sum(seq_len(sum(y)))) / (sum(y) * (length(y) - sum(y)))
+}
+```
+
+b) Interprete os dois valores. O modelo múltiplo discrimina bem?
+
+c) O que significa uma AUC de 0,5? E de 1,0?
+
+d) A AUC mede discriminação ou calibração? Qual é a diferença entre as duas?
+
+---
+
+## Questão 9 — Interação
+
+Ajuste o modelo com interação entre pré-natal e renda:
+
+```r
+modelo_int <- glm(baixo_peso ~ prenatal_inadequado * renda_sm, data = dados,
+                  family = binomial)
+```
+
+a) O que o operador `*` faz? O que o termo de interação mede?
+
+b) Apresente a OR do termo de interação, com IC95% e p-valor.
+
+c) Há evidência de que o efeito do pré-natal mude com a renda? Qual modelo você adotaria?
+
+d) Se houvesse interação, como você apresentaria os resultados? Escreva a ideia em duas frases.
+
+---
+
+## Questão 10 — A tabela do seu projeto
+
+Monte a tabela de resultados do modelo logístico múltiplo do **seu projeto**: a exposição principal mais os confundidores definidos no DAG.
+
+a) Inclua as colunas: variável, OR, IC95% e p-valor.
+
+b) Escreva a nota de rodapé informando n, número de eventos e a categoria de referência de cada variável categórica.
+
+c) Compare a OR bruta e a ajustada da exposição principal e escreva um parágrafo de resultados discutindo a precisão das estimativas.

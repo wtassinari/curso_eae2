@@ -205,7 +205,7 @@ dados |>
 
 a) Baixo peso: 6,6% (59 casos). Prematuro: 7,6% (68 casos). Mortalidade neonatal: 2,4% (22 casos).
 
-b) A **mortalidade neonatal**, com 22 eventos. Nos modelos logísticos (Módulos 7 e 8), a precisão dos coeficientes depende do número de **eventos**, não do número de observações: com 22 eventos, cabem no máximo duas variáveis pela regra de 10 eventos por variável.
+b) A **mortalidade neonatal**, com 22 eventos. Nos modelos logísticos (Módulos 9 e 10), a precisão dos coeficientes depende do número de **eventos**, não do número de observações: com 22 eventos, cabem no máximo duas variáveis pela regra de 10 eventos por variável.
 
 c) A precisão cairia muito: em 100 crianças, esperam-se cerca de 2 a 3 óbitos, e o intervalo de confiança de qualquer proporção ficaria muito largo. O desfecho raro exige base grande, ou estratégias como pareamento, análise de caso-controle ou modelos com correção para pequenas amostras.
 

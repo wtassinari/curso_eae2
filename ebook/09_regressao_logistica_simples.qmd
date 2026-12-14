@@ -1,0 +1,385 @@
+# Regressão logística simples
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("../dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+```{r}
+#| include: false
+options(width = 100)
+
+tema <- theme_minimal(base_size = 14) +
+  theme(panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", colour = "#123E5A"))
+```
+
+## Qual problema queremos resolver?
+
+Em uma maternidade pública que acompanha cerca de 900 nascimentos, a equipe de vigilância em saúde observa um grupo de recém-nascidos com peso abaixo de 2.500 g. O baixo peso ao nascer é um dos desfechos mais usados em epidemiologia perinatal, porque se associa a mortalidade neonatal, a internação prolongada e a atraso no desenvolvimento. A pergunta que a equipe faz é bem concreta: **o pré-natal inadequado aumenta a chance de o bebê nascer com baixo peso?**
+
+A base registra, para cada mulher, o número de consultas de pré-natal. O critério adotado segue a recomendação do Ministério da Saúde, de pelo menos seis consultas. Das 900 mulheres da coorte, 580 fizeram de zero a cinco consultas e foram classificadas com **pré-natal inadequado** (64,4%). O desfecho é binário: `baixo_peso` vale Sim ou Não, e 59 bebês (6,6%) nasceram abaixo de 2.500 g.
+
+<div class="pergunta">
+
+**Pergunta do capítulo:** a probabilidade de baixo peso ao nascer é maior entre bebês de mulheres com pré-natal inadequado? Quanto maior, e com que precisão conseguimos estimar essa diferença em uma coorte de 900 nascimentos?
+
+</div>
+
+A resposta tem duas partes. A primeira é a **magnitude** da associação: quanto a chance de baixo peso sobe quando o pré-natal é inadequado. A segunda é a **incerteza** dessa estimativa: o quanto o número mudaria se repetíssemos o estudo com outra amostra de 900 nascimentos. A regressão logística entrega as duas coisas ao mesmo tempo, na forma de uma razão de chances e de um intervalo de confiança.
+
+No Capítulo 8 vimos de onde vêm os coeficientes de um modelo. O R não adivinha: ele procura os valores que tornam os dados observados mais plausíveis, ou seja, maximiza a verossimilhança. Na regressão linear, essa busca equivale a minimizar a soma dos resíduos ao quadrado, e o comando é `lm()`. Com um desfecho 0/1, essa equivalência deixa de valer, e o R passa a maximizar a verossimilhança **binomial**, pelo comando `glm()`. Por isso o capítulo começa mostrando o que a reta não consegue fazer.
+
+## Por que uma reta não resolve
+
+A tentação natural é usar a regressão linear do Capítulo 4, tratando "Sim" como 1 e "Não" como 0. O modelo ajustaria uma reta que prevê a **média** de 0 e 1, que é a proporção de casos. Funciona como resumo, mas falha como modelo, por três motivos.
+
+**A reta não respeita os limites de uma probabilidade.** Com a renda familiar como preditor, a reta prevê valores entre $-0{,}08$ e $0{,}11$. O valor negativo equivale a $-8\%$ de chance, uma probabilidade impossível: a reta continua descendo porque nada a impede de cruzar o zero.
+
+**Os resíduos não podem ser normais.** Para cada bebê, o resíduo é $1 - \hat{p}$ se ele nasceu com baixo peso e $0 - \hat{p}$ se não nasceu. Só existem dois valores possíveis em cada nível de exposição, e a distribuição normal, que sustenta os testes da regressão linear, não tem como se aplicar.
+
+**A variância depende da média.** Em um desfecho binário, a variância é $p(1-p)$: máxima quando a proporção é 50% e próxima de zero nos extremos. Como a variância muda junto com a probabilidade prevista, a homocedasticidade exigida pela regressão linear nunca se cumpre.
+
+```{r}
+# Desfecho convertido em 0/1 apenas para permitir o ajuste da reta
+y <- as.numeric(dados$baixo_peso == "Sim")
+
+reta  <- lm(y ~ renda_sm, data = dados)
+curva <- glm(baixo_peso ~ renda_sm, data = dados, family = binomial)
+
+# Faixa de probabilidades previstas pelos dois modelos
+range(predict(reta))
+range(predict(curva, type = "response"))
+```
+
+O que precisamos é de uma curva que comece perto de 0%, suba suavemente e se aproxime de 100% sem nunca sair desse intervalo. A curva logística tem exatamente essa forma.
+
+```{r}
+#| fig-cap: "Reta de mínimos quadrados (tracejada) e curva logística (contínua) para a probabilidade de baixo peso segundo a renda. Os pontos são as proporções observadas em cada décimo da distribuição de renda; o eixo vertical está ampliado para mostrar a região em que os dados estão."
+#| fig-height: 4.2
+malha <- tibble(renda_sm = seq(min(dados$renda_sm), max(dados$renda_sm),
+                               length.out = 200)) |>
+  mutate(p_reta  = predict(reta,  newdata = tibble(renda_sm = renda_sm)),
+         p_curva = predict(curva, newdata = tibble(renda_sm = renda_sm),
+                           type = "response"))
+
+observado <- dados |>
+  mutate(decil = ntile(renda_sm, 10)) |>
+  group_by(decil) |>
+  summarise(renda_sm = mean(renda_sm), prop = mean(baixo_peso == "Sim"))
+
+ggplot(malha, aes(x = renda_sm)) +
+  geom_hline(yintercept = 0, colour = "grey75") +
+  geom_point(data = observado, aes(y = prop),
+             colour = "#2C7A6B", size = 2.4) +
+  geom_line(aes(y = p_reta), colour = "#B4553F",
+            linetype = "dashed", linewidth = 1) +
+  geom_line(aes(y = p_curva), colour = "#123E5A", linewidth = 1.3) +
+  coord_cartesian(ylim = c(-0.1, 0.25)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Renda familiar (salários mínimos)",
+       y = "Probabilidade de baixo peso") +
+  tema
+```
+
+Com um preditor binário, a reta se resume a ligar as duas proporções observadas. O problema fica visível quando o preditor é contínuo: a reta atravessa o zero, enquanto a curva se aproxima dos limites sem ultrapassá-los.
+
+## Probabilidade, chance e razão de chances
+
+Três palavras aparecem em qualquer artigo sobre desfechos binários, e elas não são sinônimas.
+
+**Probabilidade** é o número de casos dividido pelo total de pessoas do grupo. É a medida que usamos no dia a dia: "8,6% dos bebês nasceram com baixo peso".
+
+**Chance** (em inglês, *odds*) é o número de casos dividido pelo número de não casos. É a medida que aparece nas apostas e nos modelos logísticos: "a chance é de 0,094", isto é, cerca de 1 caso para cada 10,6 não casos.
+
+**Razão de chances** (*odds ratio*, OR) é a razão entre a chance do desfecho no grupo exposto e a chance no grupo não exposto.
+
+```{r}
+#| tbl-cap: "Distribuição dos 900 nascimentos segundo pré-natal e baixo peso."
+dados |>
+  count(prenatal_inadequado, baixo_peso, .drop = FALSE) |>
+  pivot_wider(names_from = baixo_peso, values_from = n) |>
+  rename(`Pré-natal` = prenatal_inadequado,
+         `Sem baixo peso` = Nao,
+         `Baixo peso` = Sim) |>
+  mutate(`Pré-natal` = ifelse(`Pré-natal` == "Sim", "Inadequado", "Adequado"),
+         Total = `Sem baixo peso` + `Baixo peso`) |>
+  knitr::kable(align = "lrrr")
+```
+
+A tabela mostra os quatro números que bastam para calcular a associação. Entre os 580 bebês de mulheres com pré-natal inadequado, 50 nasceram com baixo peso: probabilidade de $50/580 = 8{,}6\%$ e chance de $50/530 = 0{,}094$, ou 1 para cada 10,6. Entre os 320 bebês das demais mulheres, 9 nasceram com baixo peso: probabilidade de $9/320 = 2{,}8\%$ e chance de $9/311 = 0{,}029$, ou 1 para cada 34,6.
+
+A razão entre as duas chances é $0{,}094/0{,}029 = 3{,}26$. Esse é o número que a regressão logística vai estimar, e ele tem uma interpretação direta: a chance de baixo peso é 3,26 vezes maior entre os bebês de mulheres com pré-natal inadequado.
+
+<div class="pergunta">
+
+**Como ler uma OR:** o valor 1 significa chances iguais nos dois grupos, ou seja, ausência de associação. Valores acima de 1 indicam maior chance entre os expostos; valores entre 0 e 1, menor chance. A escala é multiplicativa: uma OR de 0,50 afasta-se de 1 tanto quanto uma OR de 2,00, só que na direção oposta.
+
+</div>
+
+## A curva logística e o logito
+
+A curva logística resolve o problema dos limites porque é construída a partir de uma transformação que "desamarra" a probabilidade. Essa transformação é o **logito**, o logaritmo da chance:
+
+$$
+\mathrm{logit}(p) = \ln\left(\frac{p}{1-p}\right)
+$$
+
+Na escala da probabilidade, os valores vão de 0% a 100% e as diferenças entre eles não são constantes: passar de 1% para 2% dobra a chance, enquanto passar de 90% para 91% a aumenta em cerca de 12%. O logito corrige isso. Uma probabilidade de 50% vira logito 0; 90% vira 2,2; 99% vira 4,6; e probabilidades próximas de zero viram logitos muito negativos. Nessa escala, os valores vão de menos infinito a mais infinito, e uma reta cabe sem esbarrar em nenhum limite.
+
+```{r}
+#| fig-cap: "Curva logística. Os dois pontos observados na coorte (2,8% e 8,6%) aparecem na escala do logito."
+#| fig-height: 4.2
+pontos <- dados |>
+  group_by(prenatal_inadequado) |>
+  summarise(p = mean(baixo_peso == "Sim")) |>
+  mutate(z = qlogis(p))
+
+tibble(z = seq(-5.5, 0, length.out = 200), p = plogis(z)) |>
+  ggplot(aes(x = z, y = p)) +
+  geom_line(colour = "#123E5A", linewidth = 1.3) +
+  geom_point(data = pontos, aes(x = z, y = p, colour = prenatal_inadequado),
+             size = 4) +
+  geom_text(data = pontos, aes(x = z, y = p,
+                               label = scales::percent(p, accuracy = 0.1,
+                                                       decimal.mark = ",")),
+            nudge_y = 0.035, colour = "#5A6B75") +
+  scale_colour_manual(values = c("#2C7A6B", "#B4553F"), name = NULL,
+                      labels = c("Pré-natal adequado", "Pré-natal inadequado")) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Logito z", y = "Probabilidade de baixo peso") +
+  tema + theme(legend.position = "top")
+```
+
+A figura mostra a lógica do modelo. Os dois pontos observados ficam nos logitos $-3{,}54$ e $-2{,}36$. A distância entre eles, 1,18, é o quanto o logito sobe quando o pré-natal passa de adequado para inadequado. Esse número é justamente o logaritmo de 3,26, e é ele que o R vai reportar como coeficiente.
+
+::: {.callout-note}
+## O que é uma função de ligação
+Em um modelo linear generalizado (GLM), a **função de ligação** (*link function*) conecta a média do desfecho aos preditores. Na regressão linear, a ligação é a identidade: a média é igual à reta. Na regressão logística, a ligação é o logito: a reta descreve o logaritmo da chance, e a probabilidade é recuperada pela curva logística. No R, `family = binomial` já define o logito como ligação padrão.
+:::
+
+## Matemática sem susto
+
+O modelo de regressão logística simples é escrito assim:
+
+$$
+\mathrm{logit}(p_i) = \ln\left(\frac{p_i}{1-p_i}\right) = \beta_0 + \beta_1 x_i
+$$
+
+Cada símbolo tem um papel:
+
+- $i$ identifica a observação, de 1 a 900 (um bebê da coorte).
+- $p_i$ é a probabilidade de baixo peso para o bebê $i$, um número entre 0 e 1.
+- $\dfrac{p_i}{1-p_i}$ é a chance de baixo peso para esse bebê.
+- $\ln$ é o logaritmo natural, na base $e \approx 2{,}718$.
+- $x_i$ é a exposição codificada como 0 ou 1: 0 para pré-natal adequado, 1 para inadequado.
+- $\beta_0$ é o **intercepto**: o logito da probabilidade para quem tem $x = 0$, ou seja, no grupo de referência (pré-natal adequado).
+- $\beta_1$ é o **coeficiente da exposição**: quanto o logito aumenta quando $x$ passa de 0 para 1.
+
+A equação descreve uma reta no logito, mas o que queremos é a probabilidade. Para voltar à escala original, aplicamos a **função logística inversa**:
+
+$$
+p_i = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x_i)}}
+$$
+
+O denominador nunca fica menor que 1, então $p_i$ nunca passa de 1 e nunca fica negativo. É essa estrutura que garante os limites que a reta não respeitava.
+
+O coeficiente $\beta_1$ se converte em razão de chances com uma exponenciação:
+
+$$
+OR = \frac{\text{chance}(x=1)}{\text{chance}(x=0)} = \frac{e^{\beta_0 + \beta_1}}{e^{\beta_0}} = e^{\beta_1}
+$$
+
+A conta é curta. A chance de quem tem $x = 1$ é $e^{\beta_0 + \beta_1}$, a de quem tem $x = 0$ é $e^{\beta_0}$, e o $e^{\beta_0}$ se cancela na divisão. Sobra $e^{\beta_1}$, que é a OR. Por isso a leitura prática é sempre: **exponencie o coeficiente antes de interpretar**.
+
+Os coeficientes são estimados por máxima verossimilhança, como vimos no Capítulo 8. Para um desfecho binário, a verossimilhança é o produto das probabilidades de cada resultado observado:
+
+$$
+L(\beta_0, \beta_1) = \prod_{i=1}^{n} p_i^{y_i}\,(1-p_i)^{1-y_i}
+$$
+
+Aqui $y_i$ é o desfecho observado do bebê $i$, valendo 1 se nasceu com baixo peso e 0 caso contrário. Quando $y_i = 1$, o termo do produto é $p_i$; quando $y_i = 0$, é $1 - p_i$. O R procura os valores de $\beta_0$ e $\beta_1$ que tornam esse produto o maior possível, trabalhando com o logaritmo da expressão e um algoritmo iterativo. Não existe fórmula fechada, e você não precisa calcular nada disso à mão: o que importa é saber que cada coeficiente é o valor mais plausível diante dos dados.
+
+## Como fazer no R
+
+O ajuste é uma linha de código. A diferença em relação à regressão linear está em `family = binomial`, que avisa ao R que o desfecho é binário e que a ligação é o logito.
+
+```{r}
+modelo1 <- glm(baixo_peso ~ prenatal_inadequado, data = dados,
+               family = binomial)
+
+summary(modelo1)$coefficients
+```
+
+A saída tem quatro colunas. `Estimate` é o coeficiente na escala do logito: $-3{,}54$ para o intercepto e $1{,}18$ para o pré-natal inadequado. `Std. Error` é o erro padrão, que mede a incerteza da estimativa. `z value` é o coeficiente dividido pelo erro padrão, e `Pr(>|z|)` é o p-valor associado a esse teste.
+
+O objeto `modelo1` também guarda informações que já apareceram no capítulo anterior. A **deviance residual** (422,68) mede o quanto falta para o modelo reproduzir os dados; a **deviance nula** (435,58) é a do modelo sem nenhum preditor. A diferença entre as duas é a informação que a exposição acrescenta, e é ela que o teste da razão de verossimilhanças vai usar no próximo capítulo.
+
+Para ler o resultado na escala que interessa à epidemiologia, exponencie os coeficientes e peça o intervalo de confiança:
+
+```{r}
+tidy(modelo1, exponentiate = TRUE, conf.int = TRUE) |>
+  select(term, estimate, conf.low, conf.high, p.value) |>
+  as.data.frame()
+```
+
+Com `exponentiate = TRUE`, a coluna `estimate` passa a ser a OR: **3,26** para o pré-natal inadequado, com IC95% de **1,66 a 7,17**. A conferência é direta: $e^{1{,}18} = 3{,}26$, e os limites do intervalo são $e^{0{,}51} = 1{,}66$ e $e^{1{,}97} = 7{,}17$. O intercepto exponenciado vale 0,03: é a chance prevista para o grupo de referência, e não um efeito. Como o evento é raro, esse valor fica próximo da probabilidade correspondente (2,8%).
+
+O p-valor vem do **teste de Wald**, que compara o coeficiente com o valor nulo (zero na escala do logito) usando a razão entre o coeficiente e seu erro padrão:
+
+```{r}
+wald <- summary(modelo1)$coefficients["prenatal_inadequadoSim", "z value"]
+
+c(z = wald,
+  wald_chi2 = wald^2,
+  p_valor = pchisq(wald^2, df = 1, lower.tail = FALSE))
+```
+
+O valor de $z$ é 3,20, e seu quadrado, 10,25, é a estatística de Wald com 1 grau de liberdade, que segue uma distribuição qui-quadrado. O p-valor é 0,001. O teste responde a uma pergunta específica: se a OR verdadeira fosse 1, qual seria a chance de observar um coeficiente tão longe de zero? Valores pequenos indicam que essa hipótese é pouco plausível.
+
+O modelo também serve para prever probabilidades. Basta pedir `type = "response"` para sair da escala do logito:
+
+```{r}
+novos <- tibble(prenatal_inadequado = factor(c("Nao", "Sim"),
+                                             levels = c("Nao", "Sim")))
+
+predict(modelo1, newdata = novos, type = "response") |>
+  round(3) |>
+  set_names(c("Adequado", "Inadequado"))
+```
+
+A probabilidade prevista é de 2,8% para pré-natal adequado e de 8,6% para inadequado, exatamente as proporções da tabela 2x2. Com uma única variável binária, o modelo apenas reproduz os dados observados. O ganho vem depois, quando outras variáveis entram no modelo.
+
+### Conferindo a conta da tabela 2x2
+
+O modelo não inventa a OR. Com uma exposição binária, o valor estimado é idêntico ao calculado à mão a partir das quatro células da tabela:
+
+```{r}
+tab <- table(prenatal = dados$prenatal_inadequado,
+             baixo_peso = dados$baixo_peso)
+tab
+
+or_manual <- (tab["Sim", "Sim"] / tab["Sim", "Nao"]) /
+             (tab["Nao", "Sim"] / tab["Nao", "Nao"])
+
+c(or_manual = unname(or_manual),
+  or_modelo = unname(exp(coef(modelo1)[2]))) |>
+  round(2)
+```
+
+A fórmula é $\frac{a/b}{c/d} = \frac{a \times d}{b \times c}$, em que $a$ e $b$ são os casos e não casos entre os expostos e $c$ e $d$, os mesmos números entre os não expostos. Aqui, $\frac{50/530}{9/311} = 3{,}26$, o mesmo valor que o `glm()` devolveu. Fazer essa conferência uma vez ajuda a entender que o modelo logístico é uma generalização da tabela 2x2, e não um método à parte.
+
+## Interpretando a saída
+
+### A magnitude: 3,26 vezes a chance
+
+A leitura começa pela OR, antes do p-valor. A chance de baixo peso entre bebês de mulheres com pré-natal inadequado é **3,26 vezes** a chance observada entre os demais. Em percentual, isso equivale a uma chance 226% maior. Traduzindo para probabilidades, que é como a equipe pensa o problema: a prevalência de baixo peso passa de 2,8% para 8,6% quando o pré-natal é inadequado.
+
+Dizer "a chance é 3,26 vezes a dos demais" é correto. Dizer "3,26 vezes mais risco" não é, e a diferença é explicada na próxima subseção.
+
+### A precisão: o intervalo de confiança
+
+O IC95% vai de 1,66 a 7,17. Se repetíssemos o estudo muitas vezes com amostras de 900 nascimentos, cerca de 95% dos intervalos calculados assim conteriam a OR verdadeira. Na prática, o intervalo informa o que os dados permitem afirmar: o aumento da chance é compatível com um valor entre 66% e mais de 600%.
+
+Esse intervalo é largo, e o alargamento tem consequência. A estimativa pontual de 3,26 sugere uma associação forte, mas o limite superior de 7,17 mostra que o efeito real pode ser bem maior do que o observado. Uma coorte de 900 nascimentos com 59 casos oferece pouca informação para estimar uma associação desse tamanho com precisão.
+
+### O p-valor e o que ele não diz
+
+O p-valor de 0,001 indica que, se não houvesse associação na população, seria muito improvável encontrar um coeficiente tão distante de zero. Ele não mede a força da associação nem a relevância dela para a saúde pública. Um p-valor pequeno pode acompanhar uma OR de 1,05 em uma amostra enorme, e um p-valor grande pode esconder uma associação importante estimada com poucos casos.
+
+No nosso exemplo, os dois critérios apontam na mesma direção: a associação é estatisticamente significativa e o limite inferior do intervalo (1,66) descreve um aumento de chance que teria consequências para o serviço. Significância estatística e relevância epidemiológica são perguntas diferentes, e as duas precisam de resposta.
+
+### OR não é risco relativo
+
+O risco relativo (RR) compara probabilidades, não chances:
+
+```{r}
+p_exp <- mean(dados$baixo_peso[dados$prenatal_inadequado == "Sim"] == "Sim")
+p_nao <- mean(dados$baixo_peso[dados$prenatal_inadequado == "Nao"] == "Sim")
+
+c(p_exposto = p_exp, p_nao_exposto = p_nao, RR = p_exp / p_nao)
+```
+
+Na coorte, o RR é **3,07** e a OR é **3,26**. Os dois números descrevem a mesma associação em escalas diferentes, e ficam próximos porque o desfecho é raro: apenas 6,6% dos bebês nasceram com baixo peso. Quando o desfecho é comum, acima de 10% a 15%, a OR se afasta do RR e tende a exagerar o efeito.
+
+Essa proximidade tem uma consequência prática. Em um estudo de coorte, você pode calcular as duas medidas. Em um estudo caso-controle, o RR não pode ser estimado diretamente, porque a proporção de casos é definida pelo pesquisador, mas a OR continua válida. É por isso que a regressão logística se tornou o padrão em epidemiologia, mesmo quando a medida de interesse é o risco.
+
+::: {.callout-important}
+## Três leituras erradas frequentes
+**Ler o coeficiente sem exponenciar.** O valor 1,18 da saída não é uma OR; é um logito. Sem `exponentiate = TRUE`, a interpretação fica errada.
+
+**Ler o intercepto como probabilidade.** O intercepto é um logito. Para obter a probabilidade do grupo de referência, exponencie e aplique a curva logística: $1/(1 + e^{3,54}) = 2{,}8\%$.
+
+**Ignorar a categoria de referência.** A OR de 3,26 compara inadequado com adequado. Se você trocar a referência com `relevel()`, o sinal do coeficiente muda, mas a associação é a mesma.
+:::
+
+## Cuidados, pressupostos e erros comuns
+
+A regressão logística tem pressupostos mais modestos que a linear, mas eles existem.
+
+**Independência das observações.** Cada nascimento entra uma vez, e os desfechos não podem estar agrupados por maternidade, bairro ou período sem que isso seja tratado. Dados agrupados exigem modelos com efeitos aleatórios ou erros-padrão robustos.
+
+**Forma correta do preditor na escala do logito.** A relação entre um preditor contínuo e o logito da probabilidade deve ser aproximadamente linear. Se não for, categorizar a variável ou incluir um termo quadrático resolve; ignorar o problema distorce o coeficiente.
+
+**Ausência de separação.** Quando uma variável prevê o desfecho perfeitamente, o coeficiente tende ao infinito e o erro-padrão explode. O R avisa com `fitted probabilities numerically 0 or 1 occurred`.
+
+**Eventos suficientes por variável.** Com 59 casos de baixo peso, o modelo pode acomodar no máximo cerca de cinco variáveis pela regra dos 10 eventos por variável. Modelos com mais parâmetros do que isso decoram a amostra e produzem estimativas otimistas.
+
+**Codificação e referência corretas.** A OR depende de como a exposição foi codificada. Uma variável contínua medida em salários mínimos produz uma OR por salário mínimo; medida em reais, produz outra, bem diferente.
+
+| Erro comum | O que fazer |
+|:--|:--|
+| Interpretar a OR como risco relativo | Calcular o RR separadamente ou usar modelo log-binomial |
+| Concluir causalidade a partir do modelo | Discutir o DAG e o desenho do estudo antes de interpretar |
+| Escolher variáveis pelo p-valor | Definir o conjunto de ajuste antes da análise |
+| Reportar só o p-valor | Reportar sempre OR, IC95% e p-valor, nessa ordem |
+| Ignorar a largura do intervalo | Discutir a precisão da estimativa nos resultados |
+
+Nenhum desses cuidados substitui o mais importante: o modelo descreve uma associação nos dados. A passagem dessa associação para uma afirmação causal depende do desenho do estudo e das suposições discutidas no Capítulo 5.
+
+## Ligação com a dissertação
+
+A regressão logística simples aparece na dissertação em dois momentos.
+
+No primeiro, ela é a **análise bruta**, aquela que mostra a associação de cada exposição com o desfecho sem ajuste. Essa análise costuma virar uma tabela com uma linha por variável, contendo OR, IC95% e p-valor. Ela serve para descrever o cenário, não para concluir.
+
+No segundo, ela é o ponto de partida do modelo múltiplo. Comparar a OR bruta com a OR ajustada é uma das formas mais diretas de mostrar o efeito do confundimento, e é o assunto do próximo capítulo.
+
+Um parágrafo-modelo para a seção de resultados:
+
+> Na coorte estudada (n = 900; 59 casos de baixo peso ao nascer), 64,4% das mulheres tiveram pré-natal inadequado. A prevalência de baixo peso foi de 8,6% entre os recém-nascidos desse grupo e de 2,8% entre os demais. Em modelo de regressão logística simples, o pré-natal inadequado associou-se a maior chance de baixo peso (OR = 3,26; IC95% 1,66–7,17; p = 0,001). O intervalo de confiança é largo, refletindo o número limitado de eventos na coorte.
+
+Repare na ordem das informações: medida, intervalo, p-valor, proporções observadas e uma frase sobre precisão. O leitor da dissertação precisa dos quatro primeiros elementos para julgar o achado.
+
+## Exercícios
+
+1. Ajuste `baixo_peso ~ renda_sm` e interprete a OR de 0,69 por salário mínimo. Qual é a OR associada a um aumento de cinco salários mínimos? (Dica: $0{,}69^5$.)
+2. Troque a exposição por `tabagismo` e compare OR, IC95% e p-valor com os do pré-natal. O tabagismo aparece como fator de risco nesta base?
+3. Calcule à mão a OR de `mortalidade_neonatal ~ baixo_peso` a partir da tabela 2x2 e compare com o resultado do `glm()`. Interprete o valor.
+4. Use `relevel()` para tornar "Sim" a categoria de referência do pré-natal. O que muda no intercepto e no coeficiente? A OR muda?
+5. Calcule a probabilidade prevista de baixo peso para uma mulher com pré-natal adequado usando apenas o intercepto e `plogis()`. O resultado confere com o da tabela 2x2?
+6. Escreva um parágrafo com o resultado do exercício 1 no formato da seção de resultados.
+
+<div class="resumo-capitulo">
+
+### Resumo do capítulo
+
+- A regressão logística modela a **probabilidade** de um desfecho binário, e não a média, por isso respeita os limites entre 0 e 1.
+- O modelo é uma reta no **logito**, o logaritmo da chance; a curva logística converte o logito de volta em probabilidade.
+- Os coeficientes vêm da máxima verossimilhança binomial, não dos mínimos quadrados.
+- O coeficiente exponenciado é a **OR**: 3,26 (IC95% 1,66–7,17) para o pré-natal inadequado nesta coorte.
+- O **IC95%** informa magnitude e precisão; o p-valor informa apenas se a OR difere de 1.
+- OR **não** é risco relativo: os dois se aproximam quando o desfecho é raro, como aqui (6,6%).
+
+</div>
+
+## Para saber mais
+
+- Hosmer, D. W.; Lemeshow, S.; Sturdivant, R. X. (2013). *Applied Logistic Regression* (3ª ed.). Wiley. Capítulos 1 e 3.
+- Agresti, A. (2019). *An Introduction to Categorical Data Analysis* (3ª ed.). Wiley. Capítulo 5.
+- Rothman, K. J.; Greenland, S.; Lash, T. L. (2008). *Modern Epidemiology* (3ª ed.). Lippincott. Capítulo 14.
+- Manual de R para Epidemiologistas (tradução para português): <https://epirhandbook.com/pt/index.pt.html>

@@ -1,0 +1,191 @@
+---
+title: "Lista de exercícios — Da análise à dissertação"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 11"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    code-fold: false
+    embed-resources: false
+---
+
+::: {.callout-note}
+## Como entregar
+Esta é a lista de fechamento do curso: as questões retomam os onze módulos. Resolva as questões computacionais em um script `.R` comentado, incluindo código, saída e interpretação. As questões conceituais pedem texto corrido, com no máximo um parágrafo por item. Entregue o script e um arquivo `.docx`/`.pdf` com as respostas.
+:::
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (coorte simulada de nascimentos, n = 900). Para carregar:
+
+```r
+library(tidyverse)
+library(broom)
+dados <- read_csv("dados/coorte_nascimentos.csv") |>
+  mutate(across(where(is.character), factor))
+```
+
+---
+
+## Questão 1 — Qual método para qual pergunta?
+
+Considere os cinco cenários abaixo:
+
+| Cenário | Desfecho e exposição |
+|:---|:---|
+| 1 | Peso ao nascer (g) e tabagismo materno, sem ajuste |
+| 2 | Peso ao nascer (g) e tabagismo, ajustado por idade gestacional e renda |
+| 3 | Baixo peso (sim/não) e inadequação do pré-natal, sem ajuste |
+| 4 | Baixo peso (sim/não) e inadequação do pré-natal, ajustado por renda e idade materna |
+| 5 | Número de consultas de pré-natal (contagem) e escolaridade materna |
+
+a) Monte uma tabela com quatro colunas (cenário, método, modelo/família e o que o coeficiente principal mede) e preencha-a para os cinco cenários.
+
+b) No cenário 4, por que a regressão logística é preferível a ajustar um modelo linear ao desfecho binário?
+
+c) No cenário 5, que cuidado é necessário antes de usar um modelo de Poisson?
+
+---
+
+## Questão 2 — Lendo uma tabela de resultados
+
+Um estudo transversal com 1.842 adultos avaliou a associação entre atividade física e hipertensão arterial. A tabela publicada foi:
+
+| Exposição | OR bruto (IC95%) | OR ajustado (IC95%) |
+|:---|:---|:---|
+| Sedentarismo | 1,62 (1,28–2,05) | 1,41 (1,09–1,82) |
+| Excesso de peso | 2,35 (1,84–3,01) | 1,98 (1,52–2,58) |
+| Tabagismo | 1,18 (0,89–1,57) | 1,09 (0,81–1,47) |
+| Escolaridade (por nível) | 0,78 (0,68–0,90) | 0,86 (0,74–1,00) |
+
+a) Interprete o OR ajustado do sedentarismo em uma frase, com o intervalo de confiança.
+
+b) Por que os OR ajustados são menores que os brutos? O que isso sugere sobre as covariáveis incluídas no modelo?
+
+c) O que se pode concluir sobre o tabagismo? E sobre a escolaridade (observe o limite superior do IC)?
+
+d) Que informações faltam na tabela para que o leitor possa avaliar o modelo?
+
+---
+
+## Questão 3 — Significância estatística x relevância epidemiológica
+
+Considere duas situações retiradas de estudos com desfechos binários:
+
+- Estudo A: exposição comum, OR = 1,12 (IC95% 1,03–1,22), n = 25.000.
+- Estudo B: exposição rara, OR = 2,50 (IC95% 0,90–6,90), n = 600.
+
+a) Em qual dos dois há evidência estatística de associação? Justifique pelo intervalo de confiança, não pelo p-valor.
+
+b) Qual dos dois achados é mais relevante do ponto de vista de saúde pública? O que seria preciso saber para responder?
+
+c) Por que é incorreto escrever "houve tendência de associação" para o estudo B? O que escrever no lugar?
+
+d) Dê um exemplo, na coorte de nascimentos, de associação estatisticamente significativa que poderia ter pouca relevância clínica.
+
+---
+
+## Questão 4 — A tabela do modelo final
+
+Ajuste o modelo logístico para `baixo_peso` com `prenatal_inadequado`, `renda_sm`, `tabagismo` e `idade_mae` e monte a tabela do modelo final com `broom`:
+
+```r
+m_final <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + tabagismo + idade_mae,
+               data = dados, family = binomial)
+```
+
+a) Use `tidy(m_final, exponentiate = TRUE, conf.int = TRUE)` e apresente a tabela com `knitr::kable()`, com os OR e os IC95% arredondados em duas casas.
+
+b) Quais colunas você **não** levaria para o artigo? Por quê?
+
+c) Por que o intercepto é omitido nas tabelas de resultados?
+
+d) Interprete o OR de `renda_sm`, lembrando que a variável está em salários mínimos.
+
+---
+
+## Questão 5 — Eventos por variável
+
+a) Conte quantos casos de `baixo_peso` e de `mortalidade_neonatal` iguais a `"Sim"` existem na base.
+
+b) Pela regra de 10 eventos por variável, quantas variáveis o modelo da Questão 4 poderia incluir? O modelo está dentro do limite?
+
+c) Repita o cálculo para um modelo de `mortalidade_neonatal` com `prenatal_inadequado`, `renda_sm` e `prematuro`. O que você faria nesse caso?
+
+d) Por que a regra se baseia no número de eventos e não no número de observações?
+
+---
+
+## Questão 6 — Checklist de reprodutibilidade
+
+Receba o script de um colega, resumido abaixo:
+
+```r
+setwd("C:/Users/joao/Desktop/análise final")
+dados <- read.csv("base_final_v3_ok.csv")
+dados <- dados[dados$peso > 2000, ]
+modelo <- glm(baixo ~ prena, data = dados, family = binomial)
+summary(modelo)
+```
+
+a) Liste pelo menos quatro problemas de reprodutibilidade do script.
+
+b) Reescreva o cabeçalho e as primeiras linhas do script de forma reprodutível (comentários com objetivo, entradas, saídas e versões).
+
+c) Por que a exclusão manual (`dados$peso > 2000`) feita assim é um problema, mesmo que a decisão em si seja defensável?
+
+---
+
+## Questão 7 — Cinco erros comuns
+
+Para cada afirmação de dissertação abaixo, identifique **o erro** e escreva **a correção**.
+
+| # | Afirmação |
+|:---|:---|
+| 1 | "O OR de 1,87 foi significativo, pois o p-valor foi de 0,116." |
+| 2 | "Como o IC95% incluiu o 1, há tendência de associação." |
+| 3 | "Ajustamos o modelo por todas as variáveis disponíveis na base, para evitar confundimento." |
+| 4 | "A associação é causal, pois o modelo foi ajustado por confundidores." |
+| 5 | "O R² de Nagelkerke foi 0,07, indicando que o modelo é inválido." |
+
+---
+
+## Questão 8 — Do modelo ao parágrafo
+
+Usando o modelo da Questão 4 e o modelo bruto (`baixo_peso ~ prenatal_inadequado`):
+
+a) Monte uma tabela comparando o OR bruto e o OR ajustado de `prenatal_inadequado`, com os respectivos IC95%.
+
+b) Escreva um parágrafo de resultados no estilo de uma dissertação, com população e n, OR bruto, OR ajustado, IC95% e a interpretação da mudança entre os dois.
+
+c) A atenuação do OR indica confundimento ou mediação? Como você decidiria, do ponto de vista conceitual?
+
+---
+
+## Questão 9 — Limitações e validade
+
+a) Liste quatro ameaças à validade que podem afetar uma análise como a desta coorte e diga, para cada uma, como você a discutiria na seção de limitações.
+
+b) Como a estrutura causal do DAG (Módulo 5) ajuda a justificar o conjunto de ajuste escolhido?
+
+c) O que você reportaria além do OR para que o leitor avaliasse o modelo: discriminação, calibração, número de eventos, dados faltantes?
+
+---
+
+## Questão 10 — Monte o plano de análise do seu projeto
+
+Esta é a entrega final do curso. Em uma página, descreva o plano de análise do **seu** projeto:
+
+| Item | O que descrever |
+|:---|:---|
+| Pergunta | A pergunta de pesquisa em uma frase |
+| Desfecho | Variável, tipo e número de eventos |
+| Exposição | Variável principal e como será tratada |
+| DAG / conjunto de ajuste | Confundidores a ajustar e por quê |
+| Modelo | Método, família e estratégia de seleção |
+| Apresentação | Tabelas e figuras previstas |
+
+a) Preencha o quadro.
+
+b) Justifique a escolha do modelo em relação ao tipo de desfecho.
+
+c) Aponte a principal fragilidade do plano e como você pretende lidar com ela.

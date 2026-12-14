@@ -1,6 +1,6 @@
 # Estatística Aplicada à Epidemiologia II
 
-Material didático da disciplina **Estatística Aplicada à Epidemiologia II**, da Escola Nacional de Saúde Pública Sergio Arouca (ENSP/Fiocruz), construído como projeto [Quarto](https://quarto.org) com saída HTML. O projeto reúne, para cada um dos nove módulos: **slides** de aula (reveal.js), o **capítulo do ebook** com a exposição detalhada, uma **lista de exercícios** e o **gabarito** com o código R executado.
+Material didático da disciplina **Estatística Aplicada à Epidemiologia II**, da Escola Nacional de Saúde Pública Sergio Arouca (ENSP/Fiocruz), construído como projeto [Quarto](https://quarto.org) com saída HTML. O projeto reúne, para cada um dos onze módulos: **slides** de aula (reveal.js), o **capítulo do ebook** com a exposição detalhada, uma **lista de exercícios** e o **gabarito** com o código R executado.
 
 ## Como abrir
 
@@ -15,19 +15,21 @@ cd _site && python3 -m http.server 8000
 # abra http://localhost:8000
 ```
 
-## Os nove módulos
+## Os onze módulos
 
 | Módulo | Tema | Desfecho típico |
 |:--|:--|:--|
 | 1 | Apresentação da disciplina | — |
-| 2 | Correlação entre variáveis | contínuo × contínuo |
-| 3 | Regressão linear simples | contínuo |
-| 4 | DAGs: o modelo conceitual dos determinantes do desfecho | qualquer |
-| 5 | Regressão linear múltipla | contínuo |
-| 6 | Máxima verossimilhança | qualquer |
-| 7 | Regressão logística simples | binário |
-| 8 | Regressão logística múltipla | binário |
-| 9 | Da análise à dissertação | qualquer |
+| 2 | ANOVA: do teste t à análise de variância | contínuo × categórico |
+| 3 | Correlação entre variáveis | contínuo × contínuo |
+| 4 | Regressão linear simples | contínuo |
+| 5 | DAGs: o modelo conceitual dos determinantes do desfecho | qualquer |
+| 6 | Regressão linear múltipla | contínuo |
+| 7 | Qui-quadrado e teste exato de Fisher | binário × categórico |
+| 8 | Introdução à máxima verossimilhança | qualquer |
+| 9 | Regressão logística simples | binário |
+| 10 | Regressão logística múltipla | binário |
+| 11 | Da análise à dissertação | qualquer |
 
 ## Estrutura de arquivos
 
@@ -35,7 +37,7 @@ cd _site && python3 -m http.server 8000
 slides_eae2/
 ├── _quarto.yml                  configuração do site (menus, tema, formato)
 ├── slides.scss                  tema visual dos slides e posição do logo
-├── index.qmd                    página inicial com os nove módulos
+├── index.qmd                    página inicial com os onze módulos
 ├── NN_slug.qmd                  slides de cada módulo
 ├── listas/                      listas de exercícios (NN_slug_lista.qmd)
 ├── gabaritos/                   gabaritos comentados (NN_slug_gabarito.qmd)

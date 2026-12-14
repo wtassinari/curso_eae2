@@ -1,0 +1,211 @@
+---
+title: "Lista de exercícios — Regressão linear simples"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 4"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    code-fold: false
+    embed-resources: false
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+::: {.callout-note}
+## Como entregar
+Resolva **todas** as questões em um único script `.R` comentado. Para cada análise, inclua: o código, a saída do R e **um parágrafo interpretando o resultado** em linguagem epidemiológica. Entregue o script e um arquivo `.docx`/`.pdf` com as respostas.
+:::
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (coorte simulada de nascimentos, n = 900). Para carregar:
+
+```r
+library(tidyverse)
+dados <- read_csv("dados/coorte_nascimentos.csv") |>
+  mutate(across(where(is.character), factor))
+```
+
+Sugestão de pares para as análises: `peso_nasc ~ idade_gest`, `peso_nasc ~ renda_sm` e `peso_nasc ~ tabagismo`. Mantenha o peso ao nascer em gramas e use `lm()` para todos os modelos.
+
+---
+
+## Questão 1 — Correlação não é regressão
+
+Para o par `peso_nasc` (desfecho) e `idade_gest` (exposição):
+
+a) Calcule o coeficiente de correlação de Pearson e ajuste o modelo `lm(peso_nasc ~ idade_gest, data = dados)`. Apresente os dois resultados.
+
+b) O que a correlação informa que a regressão também informa? E o que a inclinação da reta acrescenta que a correlação não diz?
+
+c) Um colega escreveu: *"Como r = 0,60, cada semana adicional de gestação aumenta o peso ao nascer em 0,60 g"*. A frase está correta? Reescreva-a usando o coeficiente da regressão.
+
+d) Se o peso fosse medido em quilogramas, o que aconteceria com o valor de r e com o valor da inclinação? Justifique sem rodar o código.
+
+---
+
+## Questão 2 — A equação da reta
+
+Usando o modelo ajustado na Questão 1:
+
+a) Escreva a equação estimada, substituindo $\beta_0$ e $\beta_1$ pelos valores da saída do R.
+
+b) Interprete o intercepto e a inclinação em uma frase cada.
+
+c) Calcule "à mão" o peso médio previsto para 40 semanas e confira com `predict()`. Os dois valores coincidem?
+
+d) É correto interpretar o intercepto como "o peso de um bebê nascido com 0 semanas de gestação"? Considere que a idade gestacional na base vai de 30,8 a 42 semanas. O que isso ensina sobre extrapolação?
+
+---
+
+## Questão 3 — Lendo a saída de `summary()`
+
+Ajuste `lm(peso_nasc ~ renda_sm, data = dados)` e complete a tabela a partir da saída de `summary()`:
+
+| Elemento da saída | Valor | O que significa |
+|:---|:---:|:---|
+| `Estimate` de `renda_sm` |  |  |
+| `Std. Error` de `renda_sm` |  |  |
+| `Pr(>|t|)` de `renda_sm` |  |  |
+| `Residual standard error` |  |  |
+| `Multiple R-squared` |  |  |
+
+a) Por que os graus de liberdade dos resíduos são 898, e não 900?
+
+b) O que o teste F no final da saída está testando neste modelo?
+
+c) Qual é a relação entre o `t value` do coeficiente de `renda_sm` e o teste F? Confira fazendo a conta.
+
+---
+
+## Questão 4 — Interpretando em unidades epidemiológicas
+
+a) Ajuste `lm(peso_nasc ~ tabagismo, data = dados)`. Interprete o intercepto e o coeficiente de `tabagismoSim` em gramas. Confirme a interpretação calculando as médias de peso por grupo com `group_by()` e `summarise()`.
+
+b) Ajuste `lm(peso_nasc ~ renda_sm, data = dados)` e interprete o coeficiente da renda. O que significa, em gramas, a diferença entre uma família com 1 e outra com 4 salários mínimos?
+
+c) Os dois coeficientes estão em gramas, mas respondem a perguntas diferentes. Qual deles é mais útil para uma equipe de pediatria que quer identificar gestantes de risco, e por quê?
+
+---
+
+## Questão 5 — Intervalo de confiança e p-valor
+
+Ajuste novamente `peso_nasc ~ renda_sm` e use `tidy(modelo, conf.int = TRUE)`.
+
+a) Interprete o IC95% do coeficiente da renda.
+
+b) O que exatamente significa o p-valor de aproximadamente $5 \times 10^{-12}$? É a probabilidade de a associação ser verdadeira?
+
+c) O IC95% inclui o zero? Qual é a relação entre essa resposta e o p-valor?
+
+d) Se o estudo tivesse 90 gestantes em vez de 900, o que aconteceria com a largura do IC95%? Estime o novo intervalo supondo que a estimativa pontual e a variabilidade não mudassem. A conclusão mudaria?
+
+---
+
+## Questão 6 — R² e erro padrão residual
+
+Ajuste os três modelos abaixo e monte uma tabela com `glance()` contendo R², R² ajustado e erro padrão residual:
+
+| Modelo | R² | Erro padrão residual |
+|:---|:---:|:---:|
+| `peso_nasc ~ idade_gest` |  |  |
+| `peso_nasc ~ renda_sm` |  |  |
+| `peso_nasc ~ tabagismo` |  |  |
+
+a) Qual modelo explica mais a variação do peso? Qual erra menos ao prever o peso de um bebê?
+
+b) É correto dizer que "a idade gestacional explica 36% do peso ao nascer"? Justifique com cuidado.
+
+c) O modelo com renda tem R² de apenas 0,05. Isso significa que a renda é irrelevante para o peso ao nascer? Como conciliar R² baixo com p-valor muito pequeno?
+
+d) O desvio-padrão do peso na coorte é de aproximadamente 500 g. Como o erro padrão residual de 400 g se relaciona com o R² de 0,36?
+
+---
+
+## Questão 7 — Prevendo com `predict()`
+
+Use o modelo `peso_nasc ~ idade_gest` e preveja o peso para 36, 39 e 41 semanas, com `interval = "confidence"` e `interval = "prediction"`. Compare com as médias observadas por semana arredondada:
+
+```r
+dados |>
+  mutate(semana = round(idade_gest)) |>
+  group_by(semana) |>
+  summarise(media_observada = mean(peso_nasc), n = n()) |>
+  filter(semana %in% c(36, 39, 41))
+```
+
+a) Preencha: qual é o peso médio previsto e qual é o intervalo de predição para um bebê de 39 semanas?
+
+b) Qual dos dois intervalos você usaria para responder "qual é o peso médio dos bebês nascidos com 39 semanas na população"? E qual usaria para responder "qual é o peso provável deste bebê específico"?
+
+c) Por que o intervalo de predição é sempre mais largo que o de confiança? Por que o intervalo de confiança é mais estreito perto da média da idade gestacional?
+
+d) Por que não devemos usar esse modelo para prever o peso de um bebê de 28 semanas?
+
+---
+
+## Questão 8 — Pressupostos e diagnóstico
+
+Ajuste `peso_nasc ~ idade_gest`, rode `plot(modelo)` com `par(mfrow = c(2, 2))` e responda:
+
+a) No gráfico de resíduos versus valores ajustados, há curva ou funil? O que cada um indicaria?
+
+b) No gráfico Q-Q normal, os pontos seguem a linha? O que um desvio sistemático indicaria?
+
+c) Na escala-localização, a dispersão é constante ao longo dos valores ajustados?
+
+d) No gráfico de resíduos versus alavancagem, alguma observação passa das linhas de distância de Cook? Calcule `cooks.distance(modelo)`, conte quantos pontos superam $4/n$ e veja o maior valor. Algum ponto parece capaz de mudar as conclusões?
+
+e) O pressuposto de independência pode ser avaliado por esses gráficos? Que informação do desenho do estudo seria necessária?
+
+f) Suponha que o gráfico de resíduos mostrasse um funil (dispersão crescendo com o peso previsto). Que alternativa de modelagem você tentaria?
+
+---
+
+## Questão 9 — Transformação logarítmica e termo quadrático
+
+a) Ajuste `lm(log(peso_nasc) ~ idade_gest, data = dados)` e interprete o coeficiente da idade gestacional. Dica: para uma variação de uma unidade em $x$, o desfecho muda, em média, cerca de $100 \times (\beta_1)$ por cento quando $\beta_1$ é pequeno; o valor exato é $100 \times (e^{\beta_1} - 1)$.
+
+b) Use o modelo logarítmico para prever o peso mediano às 39 semanas (lembre-se de aplicar `exp()` à previsão) e compare com a previsão do modelo linear (3.290 g).
+
+c) Ajuste `lm(peso_nasc ~ idade_gest + I(idade_gest^2), data = dados)` e avalie o coeficiente quadrático. Ele acrescenta algo? Faça também `anova(modelo_linear, modelo_quadratico)`.
+
+d) O R² do modelo logarítmico é 0,40, contra 0,36 do linear. Podemos concluir diretamente que o logarítmico é melhor só por esse número? Explique o problema de comparar R² entre modelos com desfechos transformados.
+
+e) Qual modelo você reportaria em um artigo e por quê? Considere interpretabilidade, pressupostos e o público.
+
+---
+
+## Questão 10 — A mesma reta, três tipos de $X$
+
+O modelo $\hat{y} = \beta_0 + \beta_1 x$ é o mesmo qualquer que seja o tipo da exposição. O que muda é a leitura do coeficiente — e o teste clássico equivalente. Use a base `dados` e mantenha o desfecho `peso_nasc`.
+
+a) Ajuste `lm(peso_nasc ~ sexo, data = dados)` e apresente o coeficiente de `sexoMasculino` com IC95% e p-valor. Rode também `t.test(peso_nasc ~ sexo, data = dados)` e diga o que o coeficiente da regressão representa, comparando os dois resultados.
+
+b) Calcule `t.test(peso_nasc ~ sexo, data = dados, var.equal = TRUE)$statistic^2` e compare com o $F$ de `summary(aov(peso_nasc ~ sexo, data = dados))`. Agora repita com o padrão do R (`t.test()` sem `var.equal`). Por que os números coincidem em um caso e não no outro?
+
+c) Ajuste `lm(peso_nasc ~ escolaridade, data = dados)`. Quantas variáveis indicadoras o modelo criou, qual nível é a referência e o que cada coeficiente mede? Escreva uma frase para cada um, no formato "diferença média entre ... e ..., com IC95% ...".
+
+d) Compare o $F$ de `anova()` desse modelo com o $F$ de `summary(aov(peso_nasc ~ escolaridade, data = dados))`, e o $R^2$ do modelo com o $\eta^2$ da ANOVA. Que conclusão você tira sobre a relação entre as duas abordagens?
+
+e) Repita o modelo da letra (a) trocando a exposição por `tabagismo`. Interprete o coeficiente, seu sinal e seu IC95%. O que muda em relação ao caso de `sexo`?
+
+---
+
+## Questão 11 — Do modelo simples ao projeto
+
+Escolha **um** desfecho contínuo e **uma** exposição da base (ou do seu próprio projeto) e justifique a escolha em termos epidemiológicos: plausibilidade biológica, qualidade da medida e variabilidade da exposição na amostra.
+
+a) Enuncie a hipótese em uma frase.
+
+b) Ajuste o modelo simples e apresente o coeficiente com IC95%, o R² e o erro padrão residual.
+
+c) Escreva um parágrafo de resultados no estilo de uma dissertação, com população e n, estimativa, IC95%, qualidade do ajuste e uma limitação.
+
+d) Liste dois confundidores que você incluiria em um modelo múltiplo (Módulo 6) e explique por que cada um poderia distorcer a associação bruta.

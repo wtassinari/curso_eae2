@@ -1,0 +1,203 @@
+---
+title: "Gabarito — Qui-quadrado e Fisher"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 7 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: false
+    code-tools: true
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor),
+         escolaridade = factor(escolaridade,
+                               levels = c("Fundamental", "Medio", "Superior"),
+                               labels = c("Fundamental", "Médio", "Superior")))
+
+v_cramer <- function(tab) {
+  chi <- chisq.test(tab, correct = FALSE)$statistic
+  sqrt(as.numeric(chi) / (sum(tab) * (min(dim(tab)) - 1)))
+}
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+O objetivo não é "acertar o número", mas **reproduzir a análise e saber justificar cada escolha**. Compare sua saída com a daqui: valores levemente diferentes podem ocorrer se você inverter a ordem das linhas ou colunas (a estatística é a mesma; a leitura das células muda).
+:::
+
+## Questão 1 — A tabela de contingência
+
+```{r}
+#| echo: true
+t1 <- table(dados$tabagismo, dados$baixo_peso)
+addmargins(t1)
+prop.table(t1, margin = 1) |> round(3)
+round(chisq.test(t1)$expected, 1)
+```
+
+**Respostas esperadas**
+
+a) Não fumantes: 694 sem baixo peso e 46 com (740 no total). Fumantes: 147 e 13 (160 no total).
+
+b) Não fumantes: 6,2%; fumantes: 8,1%; diferença de **1,9 ponto percentual**.
+
+c) Esperados: 691,5 / 48,5 e 149,5 / 10,5. O menor esperado é **10,5** — acima de 5, portanto o qui-quadrado é adequado.
+
+## Questão 2 — Qui-quadrado com e sem correção
+
+```{r}
+#| echo: true
+chisq.test(t1, correct = TRUE)
+chisq.test(t1, correct = FALSE)
+```
+
+**Respostas esperadas**
+
+a) Com Yates: $\chi^2 = 0{,}50$; $p = 0{,}479$. Sem correção: $\chi^2 = 0{,}79$; $p = 0{,}376$.
+
+b) Os dois p-valores são altos; a decisão **não** muda: não há evidência de associação a 5%.
+
+c) A correção de Yates reduz cada discrepância em 0,5 antes de elevar ao quadrado, aproximando a distribuição contínua $\chi^2$ das contagens discretas. Ela é aplicada por padrão em tabelas 2×2 porque, com contagens pequenas, a aproximação contínua tende a produzir p-valores otimistas (falsos positivos).
+
+## Questão 3 — Teste exato e odds ratio
+
+```{r}
+#| echo: true
+fisher.test(t1)
+
+# OR à mão: (casos expostos * não casos não expostos) / (não casos expostos * casos não expostos)
+(13 * 694) / (147 * 46)
+
+v_cramer(t1)
+```
+
+**Respostas esperadas**
+
+a) Fisher: $p = 0{,}379$ — concorda com o qui-quadrado (sem evidência de associação).
+
+b) OR = (13 × 694) / (147 × 46) = 9.022 / 6.762 = **1,33**.
+
+c) A chance de baixo peso é 1,33 vez maior entre fumantes, mas o IC95% (0,64–2,59) inclui o 1: o dado é compatível com ausência de associação e com efeitos em ambas as direções.
+
+d) V de Cramér = 0,029: associação **desprezível**. O tamanho de efeito é mais informativo que o p-valor aqui.
+
+::: {.callout-note}
+**Comentário para a aula:** este é um resultado importante e frequentemente mal interpretado. Na base, o tabagismo se associa ao **peso contínuo** ($p < 0{,}001$, diferença de 190 g), mas não ao **ponto de corte** de 2.500 g. Dicotomizar o desfecho joga informação fora e reduz o poder.
+:::
+
+## Questão 4 — A regra dos esperados
+
+```{r}
+#| echo: true
+t4 <- table(dados$tabagismo, dados$mortalidade_neonatal)
+addmargins(t4)
+round(chisq.test(t4)$expected, 1)
+chisq.test(t4, correct = FALSE)$p.value
+chisq.test(t4, correct = TRUE)$p.value
+fisher.test(t4)$p.value
+```
+
+**Respostas esperadas**
+
+a) Esperados: 721,9 / 18,1 e 156,1 / **3,9**. Sim: uma célula tem esperado abaixo de 5 (3,9), o que representa 25% das células — acima do limite de 20%.
+
+b) Sem correção: $p = 0{,}021$; com Yates: $p = 0{,}043$; Fisher: $p = 0{,}041$. Os três rejeitam $H_0$, mas com margens diferentes.
+
+c) **Fisher**, porque a regra dos esperados é violada. Se optasse pelo qui-quadrado, deveria declarar a versão usada e discutir a fragilidade do p-valor próximo de 0,05.
+
+## Questão 5 — Do categórico ao contínuo
+
+```{r}
+#| echo: true
+t5 <- table(dados$sexo, dados$baixo_peso)
+addmargins(t5)
+prop.table(t5, margin = 1) |> round(3)
+chisq.test(t5, correct = FALSE)$p.value
+chisq.test(t5, correct = TRUE)$p.value
+fisher.test(t5)$p.value
+
+t.test(peso_nasc ~ sexo, data = dados)
+```
+
+**Respostas esperadas**
+
+a) Meninas: 37/444 = **8,3%**; meninos: 22/456 = **4,8%**.
+
+b) Sem correção: $p = 0{,}033$; com Yates: $p = 0{,}046$; Fisher: $p = 0{,}043$. Os três rejeitam $H_0$ a 5%, mas o p-valor é limítrofe — a conclusão depende pouco do teste, mas muito do tamanho da amostra.
+
+c) O teste t compara a **média do peso** (3.212 g × 3.320 g; $p = 0{,}001$); o qui-quadrado compara a **proporção de baixo peso** (8,3% × 4,8%; $p = 0{,}033$). São perguntas diferentes sobre os mesmos dados: uma usa toda a informação do peso, a outra apenas o ponto de corte. Por isso o teste t é mais potente aqui.
+
+## Questão 6 — Tabela 3×2
+
+```{r}
+#| echo: true
+t6 <- table(dados$escolaridade, dados$baixo_peso)
+addmargins(t6)
+prop.table(t6, margin = 1) |> round(3)
+chisq.test(t6)
+v_cramer(t6)
+```
+
+**Respostas esperadas**
+
+a) $gl = (3-1)(2-1) = 2$.
+
+b) $\chi^2 = 5{,}13$; $gl = 2$; $p = 0{,}077$.
+
+c) V de Cramér = 0,075: associação fraca; e o p-valor não atinge 5%. O gradiente (8,4% → 6,6% → 3,4%) é sugestivo, mas o dado não sustenta uma conclusão firme.
+
+d) Não é incoerente: no Módulo 2, a ANOVA do **peso contínuo** por escolaridade deu $p < 0{,}001$. A diferença entre os dois resultados é o **poder**: usar o peso em gramas aproveita toda a variação; usar o ponto de corte de 2.500 g transforma uma variável rica em um único bit. Antes de concluir "não há associação", vale testar a tendência linear ou usar o desfecho contínuo.
+
+## Questão 7 — OR a partir de um artigo
+
+**Respostas esperadas**
+
+a) OR = (60 × 275) / (140 × 25) = 16.500 / 3.500 = **4,71**.
+
+b) Não usa máscara: 60/200 = 30%; usa: 25/300 = 8,3%. Diferença de **21,7 pontos percentuais**.
+
+c) Sugestão: *"Não usar máscara associou-se a uma chance 4,7 vezes maior de infecção respiratória (OR = 4,71; IC95% calculável com `fisher.test`) em profissionais de saúde, diferença que corresponde a 21,7 pontos percentuais na prevalência de infecção."*
+
+## Questão 8 — OR e RR
+
+**Respostas esperadas**
+
+a) Risco no exposto: $1{,}5 \times 0{,}40 = 0{,}60$ (60%).
+
+b) $\text{OR} = 1{,}5 \times \dfrac{0{,}60}{0{,}40} = 2{,}25$.
+
+c) A OR **exagera** o efeito (2,25 contra 1,50) porque o desfecho é frequente. No artigo, é preciso deixar claro qual medida foi usada: se o desenho permite estimar o RR (coorte ou transversal), reporte o RR; a OR é a alternativa quando o RR não é estimável (caso-controle) ou quando se usa regressão logística.
+
+## Questão 9 — Leitura crítica
+
+**Respostas esperadas**
+
+a) Três erros: (i) **p-valor não comprova causalidade** — "protege" sugere efeito causal que um teste bivariado não sustenta; (ii) **p-valor não mede força** — o V de Cramér é 0,075, associação fraca; (iii) a frase não informa o **tamanho de efeito** nem o intervalo de confiança.
+
+b) Pelo texto, não é possível saber: é preciso ver o código. Em tabelas 2×2, `chisq.test()` usa Yates por padrão; quem não especifica `correct = FALSE` reportou o valor corrigido.
+
+c) Sugestão: *"Observou-se associação inversa entre escolaridade materna e baixo peso ao nascer, com proporção de baixo peso de 8,4% no grupo Fundamental, 6,6% no Médio e 3,4% no Superior ($\chi^2 = 5{,}13$; $gl = 2$; $p = 0{,}077$; V de Cramér = 0,08). A associação é fraca e não atingiu significância estatística, embora o gradiente observado seja compatível com um efeito dose-resposta."*
+
+## Questão 10 — Do resultado ao parágrafo
+
+**Parágrafo-modelo**
+
+> Entre os 900 recém-nascidos da coorte, a proporção de baixo peso ao nascer foi maior entre os bebês de mães com pré-natal inadequado (8,6%) do que entre os de mães com pré-natal adequado (2,8%), diferença de 5,8 pontos percentuais (IC95% 2,9–8,7). A associação foi estatisticamente significativa (qui-quadrado de Pearson: $\chi^2 = 11{,}36$; $gl = 1$; $p < 0{,}001$; teste exato de Fisher: $p = 0{,}0006$), com razão de chances de 3,26 (IC95% 1,58–6,72). A força da associação é modesta (V de Cramér = 0,11), e o desenho observacional não permite atribuir ao pré-natal inadequado uma relação causal com o baixo peso, que pode compartilhar determinantes socioeconômicos com o acesso ao serviço.
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+| Critério | Peso |
+|:---|:---:|
+| Código correto e reprodutível | 25% |
+| Tabela, esperados e interpretação das proporções | 20% |
+| Escolha entre qui-quadrado, Yates e Fisher | 25% |
+| Medidas de efeito (OR, V de Cramér) com IC | 20% |
+| Interpretação e parágrafo de resultados | 10% |
+:::

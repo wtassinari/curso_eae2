@@ -1,0 +1,264 @@
+---
+title: "Gabarito — Da análise à dissertação"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 11 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: false
+    code-tools: true
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+As respostas computacionais foram geradas com o código mostrado. As questões de interpretação não têm resposta única: o que se avalia é a coerência entre a pergunta, o modelo escolhido e a leitura do resultado.
+:::
+
+## Questão 1 — Qual método para qual pergunta
+
+**Respostas esperadas**
+
+| Cenário | Método | Modelo/família | O que o coeficiente mede |
+|:---|:---|:---|:---|
+| 1 | Regressão linear simples | `lm()`, gaussiana | diferença média de peso (g) entre filhos de fumantes e não fumantes |
+| 2 | Regressão linear múltipla | `lm()`, gaussiana | diferença média de peso associada ao tabagismo, mantidos constantes idade gestacional e renda |
+| 3 | Regressão logística simples | `glm()`, binomial | OR de baixo peso associado à inadequação do pré-natal |
+| 4 | Regressão logística múltipla | `glm()`, binomial | OR ajustado por renda e idade materna |
+| 5 | Modelo log-linear (Poisson ou binomial negativa) | `glm()`, Poisson ou quasipoisson | razão de médias (ou de taxas) de consultas por nível de escolaridade |
+
+b) Porque o desfecho binário não tem resíduos com distribuição normal nem variância constante: a variância depende da média ($p(1-p)$). O modelo linear poderia prever probabilidades abaixo de 0 ou acima de 1 e daria erros-padrão errados. A logística garante predições no intervalo (0, 1) e estima o OR diretamente.
+
+c) Verificar **superdispersão**: na coorte, a variância das consultas (8,31) é maior que a média (4,90), o que viola a suposição de Poisson (variância = média). Nesse caso, usar `quasipoisson` ou binomial negativa, ou reportar que o modelo de Poisson foi usado apenas como aproximação.
+
+## Questão 2 — Lendo uma tabela de resultados
+
+**Respostas esperadas**
+
+a) Após o ajuste pelas demais covariáveis, os sedentários apresentaram chance de hipertensão cerca de 41% maior que os fisicamente ativos (OR = 1,41; IC95% 1,09–1,82).
+
+b) Os OR ajustados são menores porque parte da associação bruta era explicada pelas covariáveis: pessoas sedentárias tendem a ser mais velhas e a ter menor escolaridade, e esses fatores também elevam o risco de hipertensão. A redução é compatível com **confundimento positivo**.
+
+c) Tabagismo: o IC inclui o 1 (0,81–1,47), portanto não há evidência de associação após o ajuste. Escolaridade: OR = 0,86 com IC 0,74–1,00 — o limite superior toca o 1, o que indica evidência **limítrofe**; o correto é relatar a estimativa com o IC e dizer que a associação inversa é sugestiva, mas imprecisa.
+
+d) Faltam: número de eventos (casos de hipertensão), lista completa de covariáveis incluídas, estratégia de seleção das variáveis, forma de codificação das variáveis (escolaridade "por nível" — quais níveis?), tratamento de dados faltantes, critério diagnóstico de hipertensão e software utilizado.
+
+## Questão 3 — Significância estatística x relevância epidemiológica
+
+```{r}
+#| echo: true
+# Associação significativa, efeito pequeno: renda e peso ao nascer
+tidy(lm(peso_nasc ~ renda_sm, data = dados), conf.int = TRUE)
+```
+
+**Respostas esperadas**
+
+a) No **estudo A**: o IC95% (1,03–1,22) não inclui o 1, então há evidência de associação. No estudo B o IC (0,90–6,90) inclui o 1: os dados são compatíveis com ausência de associação, ainda que a estimativa seja alta.
+
+b) A relevância depende do desfecho e da exposição: um OR de 1,12 para uma exposição comum em uma doença frequente pode gerar muitos casos na população (impacto atribuível alto), enquanto um OR de 2,50 para exposição rara pode ter impacto pequeno. Seria preciso saber a prevalência da exposição, a incidência do desfecho e a magnitude absoluta (diferença de risco).
+
+c) Porque "tendência" sugere um resultado quase significativo que seria confirmado com mais dados — uma forma de mascarar que o estudo não teve poder para responder à pergunta. O correto é: "não foi possível detectar associação (OR = 2,50; IC95% 0,90–6,90), e o intervalo é compatível tanto com ausência de efeito quanto com efeito importante; o estudo teve poder limitado".
+
+d) A renda familiar: cada salário mínimo adicional se associa a 48,6 g a mais no peso ao nascer (IC95% 35,0–62,2; $p < 0{,}001$). A associação é precisa, mas 49 g é uma diferença clinicamente pequena diante do desvio-padrão de 500 g — compare com os −191 g associados ao tabagismo no mesmo tipo de modelo bivariado.
+
+## Questão 4 — A tabela do modelo final
+
+```{r}
+#| echo: true
+m_final <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + tabagismo + idade_mae,
+               data = dados, family = binomial)
+
+tidy(m_final, exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  mutate(across(c(estimate, conf.low, conf.high), ~ round(.x, 2)),
+         p.value = round(p.value, 3)) |>
+  select(Variável = term, OR = estimate,
+         `IC95% inferior` = conf.low, `IC95% superior` = conf.high, p = p.value) |>
+  knitr::kable(caption = "Modelo logístico para baixo peso ao nascer (n = 900)")
+```
+
+**Respostas esperadas**
+
+a) Tabela acima: inadequação do pré-natal OR = 1,87 (0,90–4,34; p = 0,116); renda OR = 0,74 (0,59–0,90; p = 0,006); tabagismo OR = 1,07 (0,54–2,01; p = 0,833); idade materna OR = 0,99 (0,94–1,03; p = 0,524).
+
+b) As colunas `std.error`, `statistic` e, muitas vezes, o p-valor exato: no artigo, o IC95% já comunica a precisão, e a estatística $z$ não é interpretável para o leitor. O p-valor pode ser mantido de forma resumida ou substituído pelo IC.
+
+c) Porque o intercepto representa o logito do desfecho para o grupo de referência com todas as contínuas iguais a zero — uma situação sem significado epidemiológico (renda zero, idade zero). Ele é necessário para o cálculo, não para a interpretação.
+
+d) Cada salário mínimo adicional de renda familiar reduz a chance de baixo peso em cerca de 26% (OR = 0,74; IC95% 0,59–0,90), independentemente de pré-natal, tabagismo e idade materna.
+
+## Questão 5 — Eventos por variável
+
+```{r}
+#| echo: true
+dados |> count(baixo_peso)
+dados |> count(mortalidade_neonatal)
+
+sum(dados$baixo_peso == "Sim") / 4
+sum(dados$mortalidade_neonatal == "Sim") / 3
+```
+
+```{r}
+#| echo: true
+# O que acontece com um desfecho raro: IC muito largo
+m_mort <- glm(mortalidade_neonatal ~ prenatal_inadequado, data = dados,
+              family = binomial)
+
+tidy(m_mort, exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  mutate(across(c(estimate, conf.low, conf.high), ~ round(.x, 2))) |>
+  select(Variável = term, OR = estimate, `IC95% inferior` = conf.low,
+         `IC95% superior` = conf.high) |>
+  knitr::kable()
+```
+
+**Respostas esperadas**
+
+a) Baixo peso: 59 eventos em 900 nascimentos. Mortalidade neonatal: 22 eventos.
+
+b) Com 59 eventos, cabem 59 / 10 = 5,9, ou seja, **até 5 variáveis** (4 no modelo, com folga de 14,8 eventos por variável). O modelo está dentro do limite.
+
+c) Com 22 eventos, o limite é 22 / 10 = 2,2, isto é, **duas variáveis** — o modelo com três está acima da regra. Condutas possíveis: reduzir o número de covariáveis com base no DAG, usar penalização (Firth, `logistf`) ou reportar o modelo apenas como exploratório, com ICs amplos. O modelo simples mostra o problema: OR = 3,58 com IC de 1,21 a 15,3.
+
+d) Porque a informação disponível para estimar cada coeficiente vem dos **eventos** (casos), não das observações: um modelo logístico com 900 pessoas e 22 casos tem a mesma informação, aproximadamente, que um estudo com 22 casos. Com poucos eventos por variável, as estimativas ficam instáveis e podem ser infinitas (separação).
+
+## Questão 6 — Checklist de reprodutibilidade
+
+```{r}
+#| echo: true
+# ============================================================
+# Script: 02_modelo_logistico.R
+# Objetivo: estimar a associação entre inadequação do pré-natal
+#           e baixo peso ao nascer, com ajuste
+# Entrada:  dados/coorte_nascimentos.csv (n = 900)
+# Saída:    saidas/tabela_modelo_final.csv
+# Ambiente: R 4.3.3; tidyverse 2.0.0; broom 1.0.5
+# ============================================================
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+
+# Exclusão documentada: registros com peso < 2000 g
+# (verificados na fonte; prováveis erros de digitação)
+dados_analise <- dados |>
+  filter(peso_nasc >= 2000)
+
+m_exemplo <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + tabagismo + idade_mae,
+                 data = dados_analise, family = binomial)
+
+tabela <- tidy(m_exemplo, exponentiate = TRUE, conf.int = TRUE)
+
+# Salva o resultado na pasta de saídas (a pasta precisa existir no projeto)
+# write_csv(tabela, "saidas/tabela_modelo_final.csv")
+```
+
+**Respostas esperadas**
+
+a) Quatro ou mais destes problemas:
+- `setwd()` com caminho absoluto de uma máquina específica — não funciona em outro computador.
+- Nome do arquivo ("base_final_v3_ok.csv") indica versões paralelas sem controle: ninguém sabe qual é a base correta.
+- Filtro `peso > 2000` sem comentário, aplicado sobre o objeto original (destrói a base carregada).
+- Nomes de variável abreviados (`baixo`, `prena`) que não correspondem à documentação.
+- Ausência de registro de versões de R e dos pacotes.
+- `read.csv()` converte texto em fator sem controle e não avisa sobre problemas de conversão.
+- Nenhuma saída salva: o resultado só existe na tela.
+
+b) Cabeçalho como o do código acima: objetivo, entradas, saídas, ambiente, e caminhos relativos à raiz do projeto.
+
+c) Porque a decisão fica invisível: quem lê o script não sabe por que o corte existe, quantos registros foram excluídos, nem se o mesmo critério foi aplicado em outras partes da análise. A exclusão precisa ser justificada, quantificada e feita em um passo separado, sobre um objeto novo (`dados_analise`).
+
+## Questão 7 — Cinco erros comuns
+
+**Respostas esperadas**
+
+| # | Erro | Correção |
+|:---|:---|:---|
+| 1 | p = 0,116 não é significativo ao nível de 5% | relatar o OR com o IC e dizer que não houve evidência de associação |
+| 2 | "Tendência" quando o IC inclui o 1 | "não foi possível detectar associação; o IC é compatível com ausência de efeito e com efeito importante" |
+| 3 | Ajustar por tudo, inclusive mediadores e colisores | escolher o conjunto de ajuste pelo DAG, justificando cada variável |
+| 4 | Confundir ajuste estatístico com identificação causal | "associação independente" ou "associação após ajuste"; causalidade exige desenho e suposições explícitas |
+| 5 | Usar o R² como teste de validade | o R² baixo indica pouco poder explicativo, não modelo inválido; avaliar calibração e discriminação |
+
+## Questão 8 — Do modelo ao parágrafo
+
+```{r}
+#| echo: true
+m_bruto <- glm(baixo_peso ~ prenatal_inadequado, data = dados, family = binomial)
+
+bind_rows(
+  tidy(m_bruto, exponentiate = TRUE, conf.int = TRUE) |> mutate(modelo = "Bruto"),
+  tidy(m_final, exponentiate = TRUE, conf.int = TRUE) |> mutate(modelo = "Ajustado")
+) |>
+  filter(term == "prenatal_inadequadoSim") |>
+  transmute(Modelo = modelo,
+            OR = round(estimate, 2),
+            `IC95%` = sprintf("%.2f–%.2f", conf.low, conf.high),
+            p = round(p.value, 3)) |>
+  knitr::kable()
+```
+
+**Respostas esperadas**
+
+a) Tabela acima: bruto OR = 3,26 (1,66–7,17); ajustado OR = 1,87 (0,90–4,34).
+
+b) Parágrafo-modelo:
+
+> Entre os 900 nascimentos da coorte, a inadequação do pré-natal esteve associada ao baixo peso ao nascer na análise bruta (OR = 3,26; IC95% 1,66–7,17). Após o ajuste por renda familiar, tabagismo materno e idade da mãe, a associação foi atenuada e perdeu precisão (OR = 1,87; IC95% 0,90–4,34), de modo que não foi possível descartar a ausência de associação. A redução do OR sugere que parte da associação bruta se deve à concentração de renda baixa entre as gestantes com pré-natal inadequado; a renda manteve associação inversa com o desfecho no modelo ajustado (OR = 0,74 por salário mínimo; IC95% 0,59–0,90).
+
+c) A atenuação é compatível com **confundimento**: a renda é uma causa comum da inadequação do pré-natal e do baixo peso, e foi medida antes dos desfechos. Seria **mediação** se a inadequação do pré-natal levasse à redução da renda — o que não faz sentido temporalmente. A decisão depende do DAG, não do número.
+
+## Questão 9 — Limitações e validade
+
+**Respostas esperadas**
+
+a) Quatro ameaças frequentes:
+- **Confundimento residual**: IMC materno, paridade, hipertensão e diabetes gestacionais não estão na base; discutir a direção provável do viés.
+- **Seleção**: a coorte inclui apenas nascidos vivos; óbitos fetais e neonatais precoces ficam de fora, truncando os desfechos mais graves.
+- **Medição**: tabagismo autorreferido tende a ser subnotificado; a definição de pré-natal inadequado depende do critério adotado.
+- **Precisão**: o desfecho de mortalidade neonatal tem 22 eventos, o que limita o número de variáveis e alarga os intervalos.
+
+b) O DAG explicita quais variáveis são confundidoras (causas comuns), mediadoras (no caminho entre exposição e desfecho) e colisoras (consequências comuns). Ajustar por mediadoras remove parte do efeito de interesse; ajustar por colisoras cria associação espúria. O DAG é o que justifica a lista de covariáveis do modelo.
+
+c) Número de eventos e eventos por variável; dados faltantes (quantos e como foram tratados); discriminação (AUC); calibração (por exemplo, Hosmer-Lemeshow ou gráfico de calibração); e a especificação completa do modelo (variáveis, codificação, função de ligação).
+
+## Questão 10 — Monte o plano de análise do seu projeto
+
+**Respostas esperadas**
+
+Exemplo preenchido com a coorte (o aluno deve fazer o mesmo com o próprio projeto):
+
+| Item | Exemplo de resposta |
+|:---|:---|
+| Pergunta | A inadequação do pré-natal se associa ao baixo peso ao nascer, independentemente da renda familiar? |
+| Desfecho | `baixo_peso` (binário), 59 eventos em 900 nascimentos |
+| Exposição | `prenatal_inadequado` (binário), 580 expostos (64,4%) |
+| DAG / conjunto de ajuste | renda, escolaridade, idade materna e tabagismo; não ajustar por idade gestacional (mediadora) |
+| Modelo | regressão logística múltipla, `glm(family = binomial)`, seleção guiada pelo DAG e checagem de EPV |
+| Apresentação | tabela com OR bruto e ajustado, IC95%; figura de forest plot |
+
+b) O modelo logístico é adequado porque o desfecho é binário e raro (6,6%): o OR aproxima a razão de riscos e o modelo respeita o intervalo (0, 1) das probabilidades.
+
+c) A fragilidade principal é o confundimento residual por variáveis não medidas (IMC, paridade, morbidade materna) e a precisão limitada com 59 eventos. Conduta: restringir o número de covariáveis, apresentar análises de sensibilidade (por exemplo, com e sem idade gestacional) e discutir a direção provável do viés.
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+| Critério | Peso |
+|:---|:---:|
+| Escolha do método adequada ao tipo de desfecho e à pergunta | 25% |
+| Leitura correta de OR, IC95% e p-valor (sem confundir significância com relevância) | 25% |
+| Tabela do modelo final e checagem de eventos por variável | 20% |
+| Plano de análise coerente (DAG, ajuste, apresentação) | 20% |
+| Reprodutibilidade do script e redação dos resultados | 10% |
+:::

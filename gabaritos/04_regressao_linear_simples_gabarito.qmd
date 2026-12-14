@@ -1,0 +1,419 @@
+---
+title: "Gabarito — Regressão linear simples"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 4 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-tools: true
+    embed-resources: false
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+```{r}
+#| include: false
+tab_coef <- function(modelo, digitos = 1) {
+  tidy(modelo, conf.int = TRUE) |>
+    mutate(
+      across(c(estimate, std.error, conf.low, conf.high),
+             \(v) formatC(v, format = "f", digits = digitos, decimal.mark = ",")),
+      statistic = formatC(statistic, format = "f", digits = 1, decimal.mark = ","),
+      p.value = ifelse(p.value < 0.001, "< 0,001",
+                       formatC(p.value, format = "f", digits = 4, decimal.mark = ","))
+    ) |>
+    knitr::kable(
+      col.names = c("Termo", "Estimativa", "Erro padrão", "t",
+                    "p-valor", "IC95% inferior", "IC95% superior"),
+      align = c("l", "r", "r", "r", "r", "r", "r")
+    )
+}
+
+tab_ajuste <- function(modelo) {
+  glance(modelo) |>
+    transmute(`R²` = formatC(r.squared, format = "f", digits = 3, decimal.mark = ","),
+              `R² ajustado` = formatC(adj.r.squared, format = "f", digits = 3, decimal.mark = ","),
+              `Erro padrão residual` = ifelse(
+                sigma < 10,
+                formatC(sigma, format = "f", digits = 3, decimal.mark = ","),
+                formatC(sigma, format = "f", digits = 1, decimal.mark = ",")
+              ),
+              `Graus de liberdade` = df.residual,
+              n = nobs) |>
+    knitr::kable(align = c("r", "r", "r", "r", "r"))
+}
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+O objetivo não é "acertar o número", mas **reproduzir a análise e saber justificar cada escolha**. Compare sua saída com a daqui: valores levemente diferentes podem ocorrer se você filtrar ou tratar valores ausentes de outra forma.
+:::
+
+## Questão 1 — Correlação não é regressão
+
+```{r}
+#| echo: true
+cor(dados$peso_nasc, dados$idade_gest)
+
+modelo_ig <- lm(peso_nasc ~ idade_gest, data = dados)
+tab_coef(modelo_ig)
+```
+
+```{r}
+#| echo: true
+# d) mudando a unidade do desfecho
+cor(dados$peso_nasc / 1000, dados$idade_gest)
+coef(lm(I(peso_nasc / 1000) ~ idade_gest, data = dados))
+```
+
+**Respostas esperadas**
+
+a) $r \approx 0{,}60$; inclinação de aproximadamente **166 g por semana** (IC95% 152–180).
+
+b) As duas medidas dizem que a associação é **positiva** e de força moderada a forte. A inclinação acrescenta a **escala**: quantos gramas o peso médio muda a cada semana, com unidade e magnitude interpretáveis clinicamente. A correlação é adimensional e não permite prever valores.
+
+c) A frase está errada: mistura a escala de $r$ com a da inclinação. O correto é *"cada semana adicional de gestação está associada a um aumento médio de cerca de 166 g no peso ao nascer"*. Note também que "aumento" descreve a diferença média entre bebês com idades gestacionais distintas, não a trajetória de um mesmo bebê.
+
+d) O coeficiente de correlação **não muda** ($r = 0{,}60$), porque é invariante a mudanças lineares de escala. A inclinação passa a ser **0,166 kg por semana**, pois o desfecho foi dividido por 1.000.
+
+## Questão 2 — A equação da reta
+
+```{r}
+#| echo: true
+coef(modelo_ig)
+predict(modelo_ig, newdata = tibble(idade_gest = 40))
+```
+
+**Respostas esperadas**
+
+a) $\hat{y} = -3.183 + 166 \times \text{idade gestacional}$.
+
+b) **Intercepto:** peso médio previsto quando a idade gestacional é zero (−3.183 g). **Inclinação:** cada semana adicional de gestação se associa a 166 g a mais no peso médio ao nascer.
+
+c) $-3.183 + 166 \times 40 = 3.457$ g; `predict()` devolve 3.456 g. A pequena diferença vem do arredondamento dos coeficientes.
+
+d) Não. Zero semanas está **fora da faixa observada** (30,8 a 42 semanas) e o valor negativo não tem sentido biológico: é extrapolação. O intercepto serve para posicionar a reta, não para ser lido como peso de um recém-nascido.
+
+## Questão 3 — Lendo a saída de `summary()`
+
+```{r}
+#| echo: true
+modelo_renda <- lm(peso_nasc ~ renda_sm, data = dados)
+summary(modelo_renda)
+```
+
+```{r}
+#| echo: false
+tibble(
+  Elemento = c("Estimate de renda_sm", "Std. Error", "p-valor (teste t)",
+               "Residual standard error", "Multiple R-squared"),
+  Valor = c("48,6 g por salário mínimo", "6,9 g", "5,09e-12",
+            "487,2 g (898 gl)", "0,0517")
+) |>
+  knitr::kable(align = c("l", "l"))
+```
+
+```{r}
+#| echo: true
+# c) relação entre o teste t e o teste F
+tidy(modelo_renda)$statistic[2]^2
+glance(modelo_renda)$statistic
+```
+
+**Respostas esperadas**
+
+a) O modelo estima dois parâmetros (intercepto e inclinação), então perde 2 graus de liberdade: $900 - 2 = 898$.
+
+b) O teste F compara o modelo ajustado com o modelo sem preditores (só o intercepto). Com um único preditor, ele testa a mesma hipótese $H_0: \beta_1 = 0$ que o teste $t$ do coeficiente.
+
+c) $t^2 = F$: $6{,}998^2 \approx 48{,}97$, exatamente o valor da estatística F da saída. Em regressão simples, os dois testes são equivalentes.
+
+## Questão 4 — Interpretando em unidades epidemiológicas
+
+```{r}
+#| echo: true
+modelo_tab <- lm(peso_nasc ~ tabagismo, data = dados)
+tab_coef(modelo_tab)
+
+dados |>
+  group_by(tabagismo) |>
+  summarise(n = n(), media = mean(peso_nasc), desvio = sd(peso_nasc)) |>
+  knitr::kable(digits = 0,
+               col.names = c("Tabagismo", "n",
+                             "Média (g)", "Desvio-padrão (g)"))
+```
+
+**Respostas esperadas**
+
+a) O intercepto (3.300 g) é o peso médio dos bebês de mães **não fumantes**, que formam o grupo de referência. O coeficiente de `tabagismoSim` (−191 g; IC95% −275 a −106) indica que os bebês de mães fumantes pesam, em média, **191 g menos** que os de não fumantes. As médias observadas confirmam: 3.300 g contra 3.110 g.
+
+b) Cada salário mínimo adicional de renda familiar está associado a **48,6 g a mais** de peso médio ao nascer. Entre 1 e 4 salários mínimos, a diferença prevista é de $3 \times 48{,}6 \approx 146$ g (3.157 g contra 3.303 g).
+
+c) O coeficiente do tabagismo é mais útil para a triagem: identifica um grupo de risco com diferença clinicamente relevante e ação possível (cessação). A renda, sozinha, tem efeito pequeno por salário mínimo e é mais difícil de modificar no pré-natal.
+
+## Questão 5 — Intervalo de confiança e p-valor
+
+```{r}
+#| echo: true
+tab_coef(modelo_renda)
+```
+
+```{r}
+#| echo: true
+# d) cenário hipotético: um décimo da amostra
+b_renda <- tidy(modelo_renda) |> filter(term == "renda_sm") |> pull(estimate)
+se_renda <- tidy(modelo_renda) |> filter(term == "renda_sm") |> pull(std.error)
+b_renda + c(-1, 1) * 1.96 * se_renda * sqrt(10)
+```
+
+**Respostas esperadas**
+
+a) Com 95% de confiança, o efeito da renda sobre o peso médio ao nascer está entre **35 e 62 g por salário mínimo**. O intervalo é estreito porque n = 900 e os resíduos têm dispersão moderada.
+
+b) O p-valor é a probabilidade de observar um coeficiente tão distante de zero (ou mais) **se a verdadeira associação fosse nula**. Não é a probabilidade de a associação existir nem mede a força do efeito.
+
+c) O IC **não inclui o zero** (35 a 62), o que é coerente com $p < 0{,}001$: as duas informações são duas formas de expressar a mesma evidência contra $H_0$.
+
+d) O erro padrão cresce com $1/\sqrt{n}$; com um décimo da amostra, ele seria cerca de $\sqrt{10} \approx 3{,}2$ vezes maior (≈ 22 g), e o IC iria de aproximadamente 6 a 92 g. A conclusão ainda excluiria o zero, mas com margem bem menor — a precisão depende do tamanho da amostra.
+
+## Questão 6 — R² e erro padrão residual
+
+```{r}
+#| echo: true
+modelos <- list("Idade gestacional" = modelo_ig,
+                "Renda familiar" = modelo_renda,
+                "Tabagismo" = modelo_tab)
+
+map_dfr(modelos, glance, .id = "Modelo") |>
+  transmute(Modelo,
+            `R²` = round(r.squared, 3),
+            `R² ajustado` = round(adj.r.squared, 3),
+            `Erro padrão residual` = round(sigma, 1)) |>
+  knitr::kable(align = c("l", "r", "r", "r"),
+               format.args = list(decimal.mark = ",", big.mark = "."))
+```
+
+```{r}
+#| echo: true
+# d) relação entre R² e erro padrão residual
+1 - (glance(modelo_ig)$sigma / sd(dados$peso_nasc))^2
+```
+
+**Respostas esperadas**
+
+a) A idade gestacional explica mais (R² = 0,36) e erra menos ao prever um bebê (erro padrão residual de 400 g, contra 487 g da renda e 495 g do tabagismo).
+
+b) É uma simplificação aceitável **com ressalvas**: 36% da variabilidade do peso **acompanha** a idade gestacional. "Explicar" aqui significa compartilhar variação, não estabelecer mecanismo nem causalidade.
+
+c) Não. O R² baixo indica que a renda, sozinha, **prevê mal** o peso de um indivíduo — há muita variação não explicada. Mas o p-valor muito pequeno mostra que a associação média existe. Significância estatística e capacidade preditiva são coisas diferentes.
+
+d) A relação aproximada é $R^2 \approx 1 - (\sigma/\text{dp}_y)^2$: $1 - (400/500)^2 = 1 - 0{,}64 = 0{,}36$ (a igualdade exata envolve os graus de liberdade e é praticamente a mesma com n = 900). O erro residual de 400 g é 80% do desvio-padrão do peso — o modelo reduz a incerteza, mas não a elimina.
+
+## Questão 7 — Prevendo com `predict()`
+
+```{r}
+#| echo: true
+novos <- tibble(idade_gest = c(36, 39, 41))
+predict(modelo_ig, newdata = novos, interval = "confidence") |> round(0)
+predict(modelo_ig, newdata = novos, interval = "prediction") |> round(0)
+
+dados |>
+  mutate(semana = round(idade_gest)) |>
+  group_by(semana) |>
+  summarise(media_observada = mean(peso_nasc), n = n()) |>
+  filter(semana %in% c(36, 39, 41)) |>
+  knitr::kable(digits = 0,
+               col.names = c("Semana", "Média observada (g)", "n"))
+```
+
+**Respostas esperadas**
+
+a) Às 39 semanas: peso médio previsto de **3.290 g**, com IC95% de 3.264 a 3.317 g para a média; para um bebê específico, o intervalo de predição vai de **2.505 a 4.076 g**.
+
+b) Para a média populacional, o intervalo de **confiança**; para um bebê específico, o de **predição**. Confundir os dois é um erro frequente em laudos: o primeiro fala de grupos, o segundo de indivíduos.
+
+c) O intervalo de predição soma duas fontes de incerteza — a estimativa da reta e a variabilidade individual em torno dela — e por isso é sempre mais largo. O de confiança depende só da incerteza da reta, que é menor perto do centro dos dados (média da idade gestacional) e cresce nas bordas.
+
+d) Porque 28 semanas estão **fora da faixa observada** (30,8 a 42). A reta foi estimada para essa faixa; extrapolar para idades muito menores é arriscado, sobretudo porque a relação pode deixar de ser linear.
+
+## Questão 8 — Pressupostos e diagnóstico
+
+```{r}
+#| echo: true
+#| fig-width: 8
+#| fig-height: 5
+par(mfrow = c(2, 2), mar = c(3.8, 4.6, 2.2, 1), mgp = c(2, 0.6, 0))
+plot(modelo_ig, id.n = 2)
+```
+
+```{r}
+#| echo: true
+shapiro.test(resid(modelo_ig))
+car::ncvTest(modelo_ig)
+
+cozinha <- cooks.distance(modelo_ig)
+sum(cozinha > 4 / nrow(dados))
+max(cozinha)
+
+dados |>
+  mutate(cooks = cozinha, padronizado = rstandard(modelo_ig)) |>
+  slice_max(cooks, n = 5) |>
+  select(id, idade_gest, peso_nasc, cooks, padronizado) |>
+  mutate(across(c(cooks, padronizado), \(v) round(v, 3))) |>
+  knitr::kable(col.names = c("id", "IG (sem)", "Peso (g)", "Cook", "Res. padronizado"),
+               format.args = list(decimal.mark = ",", big.mark = "."))
+```
+
+**Respostas esperadas**
+
+a) A nuvem de resíduos é **horizontal e homogênea**, sem curva nem funil. Uma curva indicaria violação da linearidade (a reta não descreve bem a média de $y$); um funil indicaria variância não constante.
+
+b) Os pontos seguem a linha de referência, com leve afastamento nas caudas. O teste de Shapiro-Wilk confirma: $W = 0{,}997$; $p = 0{,}18$ — não há evidência de desvio da normalidade. Um desvio sistemático afetaria ICs e p-valores, sobretudo em amostras pequenas.
+
+c) A dispersão é constante ao longo dos ajustados. O teste de variância não constante (Breusch-Pagan, `car::ncvTest`) dá $\chi^2 = 1{,}49$; $p = 0{,}22$, compatível com homocedasticidade.
+
+d) Nenhum ponto é preocupante: 38 observações superam o limiar $4/n = 0{,}0044$, mas o maior Cook é **0,023**, muito abaixo de 1 (e de 0,5). O ponto mais influente é o id 263 (32,2 semanas, 1.493 g), com resíduo padronizado de −1,7 e alavancagem modesta (0,016). Nenhum ponto muda as conclusões.
+
+e) Não. Independência depende do **desenho**: irmãos gêmeos, mais de um parto da mesma mãe, agrupamento por hospital ou área de residência. Nenhum gráfico de resíduos detecta dependência entre observações.
+
+f) Tentaria transformar o desfecho (por exemplo, `log(peso_nasc)`), que estabiliza a variância quando o desvio cresce com a média, ou usar erros padrão robustos para heterocedasticidade, que corrigem os ICs sem mudar a estimativa pontual.
+
+## Questão 9 — Transformação logarítmica e termo quadrático
+
+```{r}
+#| echo: true
+modelo_log <- lm(log(peso_nasc) ~ idade_gest, data = dados)
+tab_coef(modelo_log, digitos = 4)
+tab_ajuste(modelo_log)
+
+100 * (exp(coef(modelo_log)[2]) - 1)
+exp(predict(modelo_log, newdata = tibble(idade_gest = 39)))
+```
+
+```{r}
+#| echo: true
+modelo_quad <- lm(peso_nasc ~ idade_gest + I(idade_gest^2), data = dados)
+tab_coef(modelo_quad)
+anova(modelo_ig, modelo_quad)
+```
+
+```{r}
+#| echo: true
+tibble(
+  Modelo = c("Linear", "Logarítmico"),
+  `RMSE na escala original (g)` = round(c(sqrt(mean(resid(modelo_ig)^2)),
+                                          sqrt(mean((dados$peso_nasc - exp(fitted(modelo_log)))^2))), 0)
+) |>
+  knitr::kable(align = c("l", "r"),
+               format.args = list(decimal.mark = ",", big.mark = "."))
+```
+
+**Respostas esperadas**
+
+a) O coeficiente de 0,0569 em escala logarítmica equivale a um aumento médio de cerca de **5,9% no peso ao nascer por semana adicional** de gestação ($100 \times (e^{0{,}0569} - 1) = 5{,}85\%$). Não é "5,9 gramas": é uma variação proporcional. O erro padrão residual de 0,126 também está na escala do log e corresponde a cerca de 13% de variação típica ($e^{0{,}126} \approx 1{,}13$).
+
+b) O modelo prevê $\ln(\hat{y}) = 8{,}087$ para 39 semanas e, aplicando `exp()`, $\hat{y} \approx 3.252$ g. O modelo logarítmico prevê o peso **mediano** (ou geométrico), um pouco abaixo da média de 3.290 g do modelo linear — coerente com a assimetria do peso ao nascer.
+
+c) O termo quadrático não acrescenta nada: coeficiente de −1,6 (erro padrão 2,3; $p = 0{,}48$), e o teste F de comparação dá $F = 0{,}49$; $p = 0{,}48$. O R² sobe de 0,3605 para 0,3610, um ganho irrelevante. A reta basta.
+
+d) Não. O R² do modelo logarítmico mede a variação explicada **na escala do log**, não em gramas; comparar diretamente com o R² do modelo linear é comparar escalas diferentes. Para decidir, é preciso avaliar o desempenho na escala original — o RMSE em gramas é praticamente igual (400 g contra 402 g) — e considerar interpretabilidade e pressupostos.
+
+e) O modelo linear é o mais defensável para um artigo: o coeficiente é direto (166 g por semana), os pressupostos estão satisfeitos e o público clínico entende a unidade. O logarítmico seria útil se a dispersão crescesse com o peso previsto; aqui ele não melhora a previsão em gramas, apesar do R² maior.
+
+## Questão 10 — A mesma reta, três tipos de $X$
+
+```{r}
+#| echo: true
+m_sexo <- lm(peso_nasc ~ sexo, data = dados)
+tab_coef(m_sexo)
+t.test(peso_nasc ~ sexo, data = dados)
+```
+
+```{r}
+#| echo: true
+t_welch <- t.test(peso_nasc ~ sexo, data = dados)$statistic
+t_pooled <- t.test(peso_nasc ~ sexo, data = dados, var.equal = TRUE)$statistic
+f_aov <- summary(aov(peso_nasc ~ sexo, data = dados))[[1]][["F value"]][1]
+razao_var <- max(tapply(dados$peso_nasc, dados$sexo, var)) /
+  min(tapply(dados$peso_nasc, dados$sexo, var))
+
+tibble(
+  Métrica = c("t de Welch ao quadrado", "t clássico ao quadrado",
+              "F da ANOVA", "razão de variâncias entre os grupos"),
+  Valor = round(c(t_welch^2, t_pooled^2, f_aov, razao_var), 2)
+) |>
+  knitr::kable(align = c("l", "r"),
+               format.args = list(decimal.mark = ",", big.mark = "."))
+```
+
+```{r}
+#| echo: true
+m_esc <- lm(peso_nasc ~ escolaridade, data = dados)
+tab_coef(m_esc)
+anova(m_esc)
+```
+
+```{r}
+#| echo: true
+m_tab <- lm(peso_nasc ~ tabagismo, data = dados)
+tab_coef(m_tab)
+tab_ajuste(m_tab)
+```
+
+**Respostas esperadas**
+
+a) O coeficiente de `sexoMasculino` é **108 g** (IC95% 43 a 173; $p = 0{,}001$): meninos nascem, em média, 108 g mais pesados que meninas. O `t.test()` devolve exatamente a mesma diferença (3.320 − 3.212 = 108 g), com o mesmo intervalo (43 a 173) e o mesmo p-valor. Não são duas análises: o coeficiente da regressão **é** a diferença de médias, e o intercepto (3.212 g) é a média do grupo de referência (Feminino).
+
+b) Com `var.equal = TRUE`, $t^2 = 10{,}62$ e $F = 10{,}62$: coincidência exata. Com o padrão do R (Welch), $t^2 = 10{,}618$ praticamente coincide com $F = 10{,}622$ porque as variâncias dos dois sexos são praticamente iguais (razão 1,03; desvios de 500,6 g e 494,1 g) e os grupos têm tamanhos semelhantes (444 e 456). Welch corrige os graus de liberdade justamente quando variâncias e tamanhos diferem; sem diferença, a correção quase não muda nada. No caso do tabagismo (740 contra 160, desvios de 500,9 g e 466,1 g), a correção pesa e os dois números se separam: $t^2 = 21{,}4$ contra $F = 19{,}5$.
+
+c) O modelo cria **$k - 1 = 2$ variáveis indicadoras** (`escolaridadeMedio` e `escolaridadeSuperior`), com **Fundamental** como referência, absorvida no intercepto. O intercepto (3.189 g) é a média do grupo Fundamental. O coeficiente de `escolaridadeMedio` é a diferença média entre Médio e Fundamental: +78 g (IC95% 4 a 152; $p = 0{,}038$). O de `escolaridadeSuperior` é a diferença média entre Superior e Fundamental: +201 g (IC95% 115 a 287; $p < 0{,}001$). O contraste entre Médio e Superior não aparece na tabela; vale 201 − 78 = 123 g e é o que o `TukeyHSD()` reporta com ajuste para multiplicidade.
+
+d) O $F$ é o mesmo nos dois caminhos: 10,51 (gl 2 e 897; $p = 3{,}1 \times 10^{-5}$). O $R^2$ do modelo (0,0229) é idêntico ao $\eta^2$ da ANOVA. A conclusão é que a ANOVA de um fator e a regressão com variáveis indicadoras são **o mesmo modelo**, apenas com saídas organizadas de formas diferentes: a ANOVA resume "as médias diferem?" em uma única estatística; a regressão detalha quanto, em relação à referência.
+
+e) O coeficiente de `tabagismoSim` é **−191 g** (IC95% −275 a −106; $p < 0{,}001$): filhos de mães fumantes nascem, em média, 191 g mais leves. O sinal é negativo porque a categoria indicadora (fumante) corresponde ao grupo de **menor** peso; a leitura é sempre "grupo indicador menos referência". O $R^2$ de 0,021 indica que o tabagismo, sozinho, responde por cerca de 2% da variação do peso. A estrutura é a mesma do modelo com `sexo`: uma indicadora, um coeficiente, uma diferença de médias — o que muda é o número de grupos (2) e o nome do nível de referência.
+
+## Questão 11 — Do modelo simples ao projeto
+
+Exemplo: desfecho `peso_nasc` e exposição `tabagismo`, com ajuste por idade gestacional e renda para antecipar o Módulo 6.
+
+```{r}
+#| echo: true
+modelo_bruto <- lm(peso_nasc ~ tabagismo, data = dados)
+modelo_ajustado <- lm(peso_nasc ~ tabagismo + idade_gest + renda_sm, data = dados)
+tab_coef(modelo_bruto)
+tab_coef(modelo_ajustado)
+tab_ajuste(modelo_bruto)
+```
+
+**Respostas esperadas**
+
+a) Hipótese: *"o tabagismo materno está associado a menor peso ao nascer, e parte da associação bruta se deve à idade gestacional e à renda familiar"*. Justificativa: o tabagismo é plausível biologicamente (redução do fluxo placentário e da oferta de oxigênio), é medido de forma simples e tem prevalência suficiente na coorte (160 fumantes entre 900) para estimar o coeficiente com precisão.
+
+b) Modelo bruto: −191 g (IC95% −275 a −106); R² = 0,02; erro padrão residual de 495 g.
+
+c) **Parágrafo-modelo:**
+
+> Na coorte de 900 nascimentos, o tabagismo materno associou-se a um peso ao nascer em média 191 g menor que o de mães não fumantes (IC95% −275 a −106; $p < 0{,}001$). O tabagismo, isoladamente, explicou cerca de 2% da variação do peso ($R^2 = 0{,}02$), com erro padrão residual de 495 g, indicando baixa capacidade de prever o peso de um bebê a partir apenas desse fator. Após ajuste por idade gestacional e renda familiar, a diferença caiu para −166 g (IC95% −232 a −99), sugerindo que parte da associação bruta é explicada por esses fatores. Trata-se de análise observacional, e a possibilidade de confundimento residual por outras características maternas não pode ser descartada.
+
+d) Dois confundidores plausíveis: **renda familiar** e **idade gestacional**. Na coorte, as fumantes têm renda média menor (2,5 contra 3,4 salários mínimos) e a renda se associa ao peso (37 g por salário mínimo no modelo ajustado); sem controlá-la, parte do efeito socioeconômico seria atribuída ao fumo. A idade gestacional é o principal determinante do peso (163 g por semana no modelo ajustado) e precisa ser controlada para separar o efeito do fumo da duração da gestação — na coorte, as médias são próximas (38,9 contra 38,8 semanas), mas a variável é um preditor forte demais para ficar de fora. Juntas, elas reduziram o coeficiente de −191 g para −166 g. Escolaridade e número de consultas de pré-natal seriam candidatos adicionais.
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+
+| Critério | Pontos |
+|:---|:---:|
+| Código correto e reprodutível, com modelos nomeados | 25 |
+| Leitura da saída do `lm()` e interpretação dos coeficientes | 25 |
+| IC95%, p-valor, R² e erro padrão residual bem discutidos | 20 |
+| Previsão e diagnóstico de pressupostos | 20 |
+| Justificativa do modelo e discussão de limites | 10 |
+:::

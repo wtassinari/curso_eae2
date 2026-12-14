@@ -1,0 +1,140 @@
+---
+title: "Lista de exercícios — ANOVA"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 2"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    code-fold: false
+    embed-resources: false
+---
+
+::: {.callout-note}
+## Como entregar
+Resolva **todas** as questões em um único script `.R` comentado. Para cada análise, inclua: o código, a saída do R e **um parágrafo interpretando o resultado** em linguagem epidemiológica. Entregue o script e um arquivo `.docx`/`.pdf` com as respostas.
+:::
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (coorte simulada de nascimentos, n = 900). Para carregar:
+
+```r
+library(tidyverse)
+dados <- read_csv("dados/coorte_nascimentos.csv") |>
+  mutate(across(where(is.character), factor))
+```
+
+---
+
+## Questão 1 — Do teste t à ANOVA
+
+Compare o peso ao nascer (`peso_nasc`) entre filhos de mães fumantes e não fumantes (`tabagismo`).
+
+a) Rode o teste t e reporte as médias, a diferença e o p-valor.
+
+b) Ajuste a ANOVA com `aov()` e reporte o $F$ e os graus de liberdade.
+
+c) Calcule $t^2$. Ele coincide com o $F$? Se não, explique por quê (dica: veja o argumento `var.equal`).
+
+d) Repita o teste t com `var.equal = TRUE` e recalcule $t^2$.
+
+---
+
+## Questão 2 — A tabela ANOVA por dentro
+
+Ajuste a ANOVA de `peso_nasc` por `escolaridade` (Fundamental, Médio, Superior).
+
+a) Apresente a tabela com $SQ_{entre}$, $SQ_{dentro}$, os graus de liberdade e os quadrados médios.
+
+b) Confirme numericamente que $SQ_{entre} + SQ_{dentro} = SQ_{total}$ (use `sum((dados$peso_nasc - mean(dados$peso_nasc))^2)`).
+
+c) Calcule $\eta^2 = SQ_{entre}/SQ_{total}$ e interprete.
+
+---
+
+## Questão 3 — Lendo o F
+
+Em um estudo com 4 grupos de 30 pessoas cada, a ANOVA resultou em $F(3, 116) = 2{,}10$.
+
+a) Qual é o valor crítico de $F$ a 5% para esses graus de liberdade? Use `qf(0.95, 3, 116)`.
+
+b) O resultado é significativo? O que isso permite concluir?
+
+c) O que **não** é possível concluir a partir desse $F$?
+
+---
+
+## Questão 4 — O pós-teste de Tukey
+
+Com o modelo da Questão 2:
+
+a) Rode `TukeyHSD()` e apresente a saída.
+
+b) Quais pares diferem após o ajuste? Em quais o intervalo de confiança inclui o zero?
+
+c) Faça o gráfico do Tukey. Como identificar, no gráfico, os pares significativos?
+
+---
+
+## Questão 5 — Pressupostos
+
+a) Faça o boxplot de `peso_nasc` por `escolaridade`. As dispersões parecem semelhantes?
+
+b) Rode `leveneTest()` (pacote `car`). Qual é o p-valor? O que ele indica?
+
+c) Rode `plot(modelo)` e descreva os dois primeiros gráficos de diagnóstico.
+
+d) Em uma frase: os pressupostos da ANOVA estão atendidos nesta base?
+
+---
+
+## Questão 6 — Quando os pressupostos falham
+
+Repita a análise da Questão 2 usando:
+
+a) `oneway.test()` (ANOVA de Welch, sem exigir variâncias iguais);
+
+b) `kruskal.test()` (alternativa não paramétrica).
+
+c) Compare os três p-valores (ANOVA, Welch, Kruskal–Wallis). A conclusão muda?
+
+---
+
+## Questão 7 — Escolhendo o teste
+
+Um colega vai comparar o tempo médio de internação (em dias, distribuição muito assimétrica) entre quatro tipos de cirurgia, com 18 pacientes por grupo, e observa que os desvios-padrão variam de 2 a 11 dias.
+
+a) A ANOVA clássica é adequada? Justifique em duas frases.
+
+b) Qual teste você recomendaria? Por quê?
+
+c) O que ele deve reportar no artigo, além do p-valor?
+
+---
+
+## Questão 8 — Multiplicidade
+
+Suponha que você tenha 5 grupos e decida comparar todos os pares com testes t, cada um a 5%.
+
+a) Quantas comparações seriam feitas? Use `choose(5, 2)`.
+
+b) Qual a probabilidade de pelo menos um falso positivo? Use $1 - 0{,}95^{10}$.
+
+c) Como a ANOVA e o Tukey resolvem esse problema?
+
+---
+
+## Questão 9 — ANOVA é regressão
+
+Ajuste `lm(peso_nasc ~ escolaridade, data = dados)`.
+
+a) Interprete o intercepto e os dois coeficientes.
+
+b) Compare o $R^2$ com o $\eta^2$ da Questão 2. O que você observa?
+
+c) Compare o p-valor do contraste "Médio − Fundamental" no `lm()` com o p ajustado do Tukey (Questão 4). Por que os dois números diferem?
+
+---
+
+## Questão 10 — Do resultado ao parágrafo
+
+Escreva um parágrafo de resultados, no estilo de uma dissertação, respondendo à pergunta: **"o peso ao nascer difere conforme a escolaridade materna?"**. O parágrafo deve conter: população e n, médias por grupo, estatística F com gl e p, resultado do Tukey, tamanho do efeito e uma limitação.

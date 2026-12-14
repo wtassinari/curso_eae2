@@ -9,6 +9,174 @@ idade_mae              0.035      0.030   -0.033             -0.004     1.000
 Spearman peso x idade_gest:
 [1] 0.501
 
+=== ANOVA: peso ~ escolaridade (Módulo 2) ===
+              Df    Sum Sq Mean Sq F value   Pr(>F)    
+escolaridade   2   5146943 2573471   10.51 3.07e-05 ***
+Residuals    897 219606903  244824                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+Médias:
+Fundamental       Medio    Superior 
+       3189        3267        3391 
+Desvios-padrão:
+Fundamental       Medio    Superior 
+        472         522         483 
+eta2: 0.0229 
+Tukey:
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = peso_nasc ~ escolaridade, data = d)
+
+$escolaridade
+                          diff       lwr      upr     p adj
+Medio-Fundamental     78.15937 -10.03021 166.3490 0.0944334
+Superior-Fundamental 201.27755  98.21617 304.3389 0.0000155
+Superior-Medio       123.11818  21.53322 224.7031 0.0126022
+
+Welch:
+
+	One-way analysis of means (not assuming equal variances)
+
+data:  peso_nasc and escolaridade
+F = 11.217, num df = 2.00, denom df = 526.79, p-value = 1.696e-05
+
+Kruskal-Wallis:
+
+	Kruskal-Wallis rank sum test
+
+data:  peso_nasc by escolaridade
+Kruskal-Wallis chi-squared = 21.878, df = 2, p-value = 1.775e-05
+
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group   2  1.3393 0.2625
+      897               
+
+	Bartlett test of homogeneity of variances
+
+data:  peso_nasc by escolaridade
+Bartlett's K-squared = 3.7661, df = 2, p-value = 0.1521
+
+t de Welch x t clássico (sexo):
+
+	Welch Two Sample t-test
+
+data:  peso_nasc by sexo
+t = -3.2586, df = 896.58, p-value = 0.001162
+alternative hypothesis: true difference in means between group Feminino and group Masculino is not equal to 0
+95 percent confidence interval:
+ -173.1628  -42.9812
+sample estimates:
+ mean in group Feminino mean in group Masculino 
+               3211.680                3319.752 
+
+
+	Two Sample t-test
+
+data:  peso_nasc by sexo
+t = -3.2591, df = 898, p-value = 0.001159
+alternative hypothesis: true difference in means between group Feminino and group Masculino is not equal to 0
+95 percent confidence interval:
+ -173.15135  -42.99268
+sample estimates:
+ mean in group Feminino mean in group Masculino 
+               3211.680                3319.752 
+
+ANOVA como regressão com indicadoras:
+                       Estimate Std. Error    t value     Pr(>|t|)
+(Intercept)          3189.23952   27.07407 117.796829 0.000000e+00
+escolaridadeMedio      78.15937   37.56577   2.080601 3.775377e-02
+escolaridadeSuperior  201.27755   43.90065   4.584842 5.187739e-06
+
+=== Qui-quadrado: pré-natal inadequado x baixo peso (Módulo 7) ===
+     
+      Nao Sim
+  Nao 311   9
+  Sim 530  50
+Esperados:
+     
+      Nao Sim
+  Nao 299  21
+  Sim 542  38
+Sem correção:
+
+	Pearson's Chi-squared test
+
+data:  t1
+X-squared = 11.357, df = 1, p-value = 0.0007517
+
+Com correção de Yates:
+
+	Pearson's Chi-squared test with Yates' continuity correction
+
+data:  t1
+X-squared = 10.428, df = 1, p-value = 0.001241
+
+Fisher:
+
+	Fisher's Exact Test for Count Data
+
+data:  t1
+p-value = 0.0006129
+alternative hypothesis: true odds ratio is not equal to 1
+95 percent confidence interval:
+ 1.557843 7.638136
+sample estimates:
+odds ratio 
+   3.25645 
+
+OR: 3.26 | RR: 3.07 
+
+=== Qui-quadrado: mortalidade neonatal x pré-natal (Yates muda a decisão) ===
+     
+      Nao Sim
+  Nao 317   3
+  Sim 561  19
+Esperado mínimo: 7.8 
+
+	Pearson's Chi-squared test
+
+data:  t2
+X-squared = 4.7285, df = 1, p-value = 0.02967
+
+
+	Pearson's Chi-squared test with Yates' continuity correction
+
+data:  t2
+X-squared = 3.7988, df = 1, p-value = 0.05129
+
+
+	Fisher's Exact Test for Count Data
+
+data:  t2
+p-value = 0.03985
+alternative hypothesis: true odds ratio is not equal to 1
+95 percent confidence interval:
+  1.040489 19.005132
+sample estimates:
+odds ratio 
+  3.574801 
+
+
+=== Qui-quadrado: escolaridade x baixo peso (3 x 2) ===
+             
+              Nao Sim
+  Fundamental 306  28
+  Medio       337  24
+  Superior    198   7
+             
+                Nao   Sim
+  Fundamental 0.916 0.084
+  Medio       0.934 0.066
+  Superior    0.966 0.034
+
+	Pearson's Chi-squared test
+
+data:  t3
+X-squared = 5.1278, df = 2, p-value = 0.077
+
+
 === RLS: peso ~ idade_gest ===
 
 Call:

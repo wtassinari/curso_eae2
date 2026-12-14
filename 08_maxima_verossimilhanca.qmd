@@ -1,0 +1,232 @@
+---
+title: "Introdução à máxima verossimilhança"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 8"
+author:
+  - name: "Wagner Tassinari"
+    affiliation: "Escola Nacional de Saúde Pública Sergio Arouca · Fiocruz"
+date: "2026"
+date-format: "YYYY"
+format:
+  revealjs:
+    chalkboard:
+      theme: whiteboard
+      buttons: true
+include-after-body:
+  text: |
+    <style>
+    .btn-inicio {
+      position: fixed; top: 12px; left: 14px; z-index: 1000;
+      font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff !important; background: rgba(18,62,90,.88);
+      padding: 8px 14px; border-radius: 999px; text-decoration: none !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: background .15s ease;
+    }
+    .btn-inicio:hover { background: #2C7A6B; }
+    @media print { .btn-inicio { display: none; } }
+    </style>
+    <a class="btn-inicio" href="index.html" title="Voltar à página inicial">&larr; Início</a>
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+tema <- theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", colour = "#123E5A"))
+```
+
+## Qual problema queremos resolver?
+
+<div class="pergunta">
+
+Quando você escreve `lm()` ou `glm()` no R e aperta "Run", o computador devolve números. **De onde vêm esses números?** Como o software decide que *aquela* reta (ou *aquela* curva) é a melhor?
+
+</div>
+
+Até aqui vimos **como interpretar** as estimativas. Falta entender **como elas são obtidas**:
+
+- Na regressão linear, o R minimiza a soma dos resíduos ao quadrado (vimos no Módulo 4).
+- Na regressão logística, essa conta não funciona — e o R usa outra lógica: a **máxima verossimilhança**.
+- Entender essa lógica explica saídas que parecem misteriosas: `deviance`, `AIC`, "converged", "Waiting for profiling to be done...".
+
+## A ideia central: qual modelo torna os dados mais plausíveis?
+
+**Verossimilhança** (*likelihood*) é a plausibilidade dos dados observados sob um determinado valor de parâmetro.
+
+- Os **dados são fixos**: são os que você coletou.
+- O **parâmetro é que varia**: testamos vários valores e perguntamos "qual deles tornaria o que observei mais provável?".
+- A **estimativa de máxima verossimilhança** é o valor do parâmetro que torna os dados observados mais plausíveis.
+
+<div class="miudo">
+
+Analogia: você ouve 7 caras em 10 lançamentos de uma moeda. Qual é a "força" mais plausível da moeda: 50%, 70%, 90%? A verossimilhança responde isso com uma conta — não com intuição.
+
+</div>
+
+## Um exemplo concreto: a moeda
+
+```{r}
+#| echo: true
+#| fig-height: 4.0
+# 10 lançamentos, 7 caras: qual proporção p é mais plausível?
+caras <- 7
+lancamentos <- 10
+
+p <- seq(0.01, 0.99, by = 0.01)
+verossimilhanca <- dbinom(caras, size = lancamentos, prob = p)
+
+tibble(p, verossimilhanca) |>
+  ggplot(aes(x = p, y = verossimilhanca)) +
+  geom_line(colour = "#123E5A", linewidth = 1.4) +
+  geom_vline(xintercept = caras / lancamentos, linetype = "dashed",
+             colour = "#B4553F") +
+  labs(x = "Proporção de caras (p)", y = "Verossimilhança") +
+  tema
+```
+
+## Lendo a curva de verossimilhança
+
+- Cada ponto da curva responde: "se a moeda tivesse esta proporção `p`, quão provável seria observar 7 caras em 10 lançamentos?".
+- O ponto mais alto é a **estimativa de máxima verossimilhança**: aqui, `p = 0,7` — exatamente 7/10.
+- A **largura** da curva indica **precisão**: curva estreita = estimativa precisa; curva larga = estimativa incerta.
+
+<div class="pergunta">
+
+Esse é o mesmo raciocínio que o R aplica na regressão: em vez de testar uma proporção, ele testa combinações de coeficientes (β₀, β₁, β₂...) e procura a combinação que torna os dados observados mais prováveis.
+
+</div>
+
+## Verossimilhança não é probabilidade
+
+| | Probabilidade | Verossimilhança |
+|:---|:---|:---|
+| O que varia | O resultado (dados) | O parâmetro |
+| Pergunta | "Se p = 0,7, qual a chance de 7 caras?" | "Com 7 caras, qual p é mais plausível?" |
+| Soma/integral | Soma 1 sobre todos os resultados | Não precisa somar 1 |
+
+<div class="miudo">
+
+É por isso que dizemos "plausibilidade" e não "probabilidade do parâmetro". A verossimilhança não é uma distribuição de probabilidade dos coeficientes.
+
+</div>
+
+## Por que usar o logaritmo?
+
+A verossimilhança de várias observações independentes é um **produto** de probabilidades — números pequenos que se tornam minúsculos (0,7 × 0,3 × ... chega rápido a 10⁻²⁰).
+
+- O **logaritmo** transforma produtos em **somas**: mais estável para o computador.
+- O valor que maximiza a verossimilhança também maximiza a **log-verossimilhança** (o log é uma função crescente).
+- Por isso o R reporta `logLik` — e por isso existe a **deviance** (−2 × log-verossimilhança).
+
+::: {.callout-note}
+## Regra de bolso
+Quanto **maior** a log-verossimilhança, melhor o modelo. Quanto **menor** a deviance, melhor o modelo. As duas medem a mesma coisa com sinais trocados.
+:::
+
+## Como o computador encontra o máximo
+
+Na maioria dos modelos não existe fórmula fechada para o ponto mais alto da curva. O R usa **algoritmos iterativos**:
+
+1. Chuta um valor inicial para os coeficientes.
+2. Calcula a verossimilhança e a direção em que ela cresce.
+3. Dá um passo nessa direção e repete.
+4. Para quando o ganho é desprezível → **"convergiu"**.
+
+<div class="miudo">
+
+Na regressão logística, o método usado é o IRLS (*iteratively reweighted least squares*) ou Newton-Raphson. É por isso que, ao pedir intervalo de confiança, o R escreve "Waiting for profiling to be done..." — ele refaz o ajuste muitas vezes, variando um coeficiente de cada vez.
+
+</div>
+
+## Mínimos quadrados é um caso de máxima verossimilhança
+
+Na regressão linear, se assumirmos que os resíduos seguem distribuição normal:
+
+$$
+\text{maximizar a verossimilhança} \;\equiv\; \text{minimizar} \sum_{i=1}^{n}(y_i - \hat{y}_i)^2
+$$
+
+- Ou seja: a reta de **mínimos quadrados** do Módulo 4 é a reta de **máxima verossimilhança** sob normalidade.
+- Isso explica por que a normalidade dos resíduos aparece como pressuposto: ela é a hipótese que torna os dois critérios equivalentes.
+- No modelo logístico, o desfecho é 0/1 e a hipótese passa a ser **binomial** — e aí não há fórmula fechada.
+
+## Por que a logística precisa de MV
+
+```{r}
+#| echo: true
+#| fig-height: 3.8
+# Comparando as duas famílias de modelos com a nossa base
+modelo_linear <- lm(peso_nasc ~ idade_gest, data = dados)
+modelo_logit  <- glm(baixo_peso ~ prenatal_inadequado, data = dados,
+                     family = binomial)
+
+# A log-verossimilhança de cada um
+logLik(modelo_linear)
+logLik(modelo_logit)
+
+# A deviance do modelo logístico
+deviance(modelo_logit)
+```
+
+<div class="miudo">
+
+A log-verossimilhança **não é comparável** entre um modelo linear e um logístico (desfechos diferentes). Ela é comparável entre modelos **aninhados** do mesmo tipo — é isso que veremos a seguir.
+
+</div>
+
+## O que a verossimilhança permite comparar
+
+Com a log-verossimilhança, comparamos modelos que diferem por poucas variáveis:
+
+```{r}
+#| echo: true
+# Modelo 1: só a exposição
+m1 <- glm(baixo_peso ~ prenatal_inadequado, data = dados, family = binomial)
+
+# Modelo 2: exposição + confundidores
+m2 <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,
+          data = dados, family = binomial)
+
+# Teste da razão de verossimilhanças (LRT)
+anova(m1, m2, test = "LRT")
+
+# Critério de informação de Akaike
+AIC(m1, m2)
+```
+
+<div class="miudo">
+
+O **LRT** testa se o modelo maior explica significativamente mais que o menor. O **AIC** penaliza modelos com muitas variáveis: menor é melhor, mas só se compara AIC entre modelos ajustados aos **mesmos dados**.
+
+</div>
+
+## O que dá errado: convergência e separação
+
+- **Não convergiu:** o algoritmo não achou o máximo (dados escassos, modelo complexo demais). A saída traz avisos.
+- **Separação:** quando uma variável prediz o desfecho perfeitamente, o coeficiente "explode" para ± infinito e o erro padrão fica enorme.
+- **Células vazias:** combinações de categorias sem nenhum caso.
+- **Muitas variáveis, poucos eventos:** verossimilhança otimista, modelo instável (a regra de 10 eventos por variável ajuda a evitar).
+
+<div class="pergunta">
+
+Na prática: se o R mostrar `fitted probabilities numerically 0 or 1 occurred` ou erros-padrão gigantes, o problema **não é o R** — é o tamanho da amostra ou o modelo grande demais para os dados.
+
+</div>
+
+## Resumindo o que você precisa saber
+
+- O R escolhe os coeficientes que tornam os **dados observados mais plausíveis** — isso é máxima verossimilhança.
+- A verossimilhança vira **log-verossimilhança** (mais estável) e **deviance** (−2 × log-verossimilhança).
+- Na regressão linear, MV e mínimos quadrados dão **o mesmo resultado** sob normalidade.
+- Na regressão logística, o R usa **MV com algoritmo iterativo** — não há fórmula fechada.
+- A log-verossimilhança fundamenta o **LRT**, o **AIC** e a avaliação de modelos.
+
+<div class="pergunta">
+
+**Próximo módulo:** com essa base, vamos ao modelo que você vai usar com desfechos binários — a **regressão logística simples**.
+
+</div>

@@ -1,0 +1,350 @@
+---
+title: "DAGs: o modelo conceitual dos determinantes do desfecho"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 5"
+author:
+  - name: "Wagner Tassinari"
+    affiliation: "Escola Nacional de Saúde Pública Sergio Arouca · Fiocruz"
+date: "2026"
+date-format: "YYYY"
+format:
+  revealjs:
+    chalkboard:
+      theme: whiteboard
+      buttons: true
+include-after-body:
+  text: |
+    <style>
+    .btn-inicio {
+      position: fixed; top: 12px; left: 14px; z-index: 1000;
+      font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff !important; background: rgba(18,62,90,.88);
+      padding: 8px 14px; border-radius: 999px; text-decoration: none !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: background .15s ease;
+    }
+    .btn-inicio:hover { background: #2C7A6B; }
+    @media print { .btn-inicio { display: none; } }
+    </style>
+    <a class="btn-inicio" href="index.html" title="Voltar à página inicial">&larr; Início</a>
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+tema <- theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", colour = "#123E5A"))
+```
+
+## Qual problema queremos investigar?
+
+<div class="pergunta">
+
+O pré-natal inadequado aumenta o risco de baixo peso ao nascer? Ao ajustar o modelo, **quais variáveis devemos incluir** — e quais **não** devemos?
+
+</div>
+
+A pergunta "quais variáveis ajustar?" parece estatística, mas é **teórica**:
+
+- Incluir a variável errada pode **criar** uma associação que não existe.
+- Excluir a variável certa deixa **confundimento** no resultado.
+- A decisão não sai dos dados: sai do **conhecimento sobre o problema** — literatura, mecanismos biológicos, experiência clínica.
+
+<div class="miudo">
+
+É exatamente aqui que entra o DAG: uma ferramenta simples para tornar explícitas as nossas suposições antes de ajustar qualquer modelo.
+
+</div>
+
+## O que é um DAG
+
+Em Epidemiologia, o DAG é sempre a **representação gráfica do modelo conceitual e teórico dos possíveis determinantes de um desfecho** no processo saúde-doença. Ele organiza, antes de qualquer dado entrar em cena, aquilo que a literatura, os mecanismos biológicos e a experiência clínica apontam como causas — e mostra como essas causas se conectam entre si.
+
+<div class="destaque">
+
+**DAG = modelo conceitual do processo saúde-doença, desenhado.** Não é um resultado da análise: é o ponto de partida dela.
+
+</div>
+
+**DAG** é a sigla de *Directed Acyclic Graph* — em português, **gráfico acíclico direcionado**.
+
+- **Nós** (caixas): as variáveis do estudo — exposição, desfecho, confundidores.
+- **Setas** (arestas): "influencia diretamente". A ponta indica a direção: `A → B` significa que A influencia B.
+- **Acíclico**: nenhum caminho volta ao ponto de partida (não há `A → B → A`).
+
+<div class="miudo">
+
+O DAG não é um modelo estatístico e não é estimado a partir dos dados. É um **diagrama das nossas hipóteses causais**, desenhado com base no conhecimento do tema.
+
+</div>
+
+## Um DAG mínimo
+
+![Um DAG mínimo: exposição, desfecho e um confundidor.](images/fig_dag_confundidor.png){fig-align="center" width="78%"}
+
+<div class="miudo">
+
+A renda familiar influencia o **tabagismo materno** e também o peso ao nascer: por isso é um **confundidor** — e não um efeito do tabagismo.
+
+</div>
+
+## Como ler um DAG
+
+Um DAG resume as **suposições causais** do pesquisador. Ler um DAG é responder a três perguntas:
+
+- **O que influencia o quê?** Cada seta é uma hipótese de efeito direto.
+- **Por quais caminhos a exposição se conecta ao desfecho?** Existe o caminho que queremos medir e os caminhos "de trás".
+- **Quais variáveis estão nos caminhos de trás?** São elas que precisam ser controladas.
+
+<div class="pergunta">
+
+**Regra prática:** o DAG serve para decidir o **conjunto de ajuste** — quais variáveis entram no modelo — antes de olhar para qualquer p-valor.
+
+</div>
+
+<div class="miudo">
+
+Um DAG simples com 5 variáveis é suficiente para a maioria das dissertações. O objetivo não é desenhar o mundo inteiro, mas explicitar as principais fontes de confundimento.
+
+</div>
+
+## Três estruturas que você precisa reconhecer
+
+![Confundidor, mediador e colisor: as três estruturas básicas de um DAG.](images/fig_dag_estruturas.png){fig-align="center" width="100%"}
+
+| Estrutura | Forma | O que fazer |
+|:---|:---|:---|
+| Confundidor | C → E e C → D | **Ajustar** por C |
+| Mediador | E → M → D | **Não ajustar** (bloqueia o efeito) |
+| Colisor | E → C e D → C | **Não ajustar** (cria associação falsa) |
+
+## Confundidor: o caminho de trás
+
+![Caminho de trás (porta dos fundos) e caminho causal de interesse.](images/fig_dag_backdoor.png){fig-align="center" width="80%"}
+
+- O **caminho causal** é E → D: é o efeito que queremos estimar.
+- O **caminho de trás** é E ← C → D: cria associação entre E e D mesmo sem efeito causal.
+- Para estimar o efeito, é preciso **fechar o caminho de trás** — em geral, incluindo C no modelo.
+
+<div class="miudo">
+
+No nosso exemplo, renda e escolaridade afetam tanto o pré-natal quanto o peso ao nascer: são candidatos naturais a confundidores.
+
+</div>
+
+## Mediador: o efeito que passa pelo meio
+
+Um **mediador** está no caminho entre exposição e desfecho: `E → M → D`.
+
+- A exposição muda o mediador, e o mediador muda o desfecho.
+- Ajustar pelo mediador **bloqueia** justamente a parte do efeito que passa por ele.
+- O resultado deixa de ser o **efeito total** e passa a ser apenas o efeito direto, que muitas vezes não é o que interessa.
+
+<div class="pergunta">
+
+Exemplo: se o pré-natal inadequado leva à prematuridade, e a prematuridade leva ao baixo peso, ajustar por "prematuro" **esconde** parte do efeito do pré-natal. A pergunta "o pré-natal funciona?" pede o efeito **total**.
+
+</div>
+
+## Colisor: o ajuste que cria associação
+
+Um **colisor** é uma variável causada por **duas** outras: `E → C ← D`.
+
+- Sem ajuste, E e D não se associam por esse caminho.
+- Ao ajustar (ou selecionar) por C, surge uma **associação espúria** entre E e D.
+- Quanto mais forte a relação de E e D com C, maior a distorção.
+
+<div class="callout-warning">
+
+**Exemplo clássico**
+
+Se estudarmos apenas pessoas internadas (selecionadas pelo desfecho "internação"), duas doenças sem relação entre si podem parecer associadas — porque ambas aumentam a chance de internação.
+</div>
+
+## O critério do porteiro dos fundos
+
+O **critério de porta dos fundos** (*backdoor criterion*) responde: quais variáveis ajustar?
+
+Um conjunto **Z** é suficiente se:
+
+1. Nenhuma variável de Z é **descendente** da exposição (evita ajustar por mediadores).
+2. Todo caminho de trás entre exposição e desfecho fica **bloqueado** por Z.
+
+![Ajuste correto (fecha caminhos de trás) x ajuste por mediador (bloqueia o efeito).](images/fig_dag_ajuste.png){fig-align="center" width="100%"}
+
+<div class="miudo">
+
+O conjunto mínimo nem sempre é único: às vezes renda **ou** escolaridade fecham o caminho; às vezes é preciso ajustar pelas duas.
+
+</div>
+
+## DAG no R: a biblioteca dagitty
+
+No R, o DAG é escrito como texto e interpretado pela biblioteca **dagitty** (a mesma que calcula os conjuntos de ajuste).
+
+```r
+#| eval: false
+#| code-line-numbers: true
+# Instalação (uma única vez)
+install.packages(c("dagitty", "ggdag"))
+
+library(dagitty)
+library(ggdag)
+
+# O DAG é escrito como texto: "no -> no" significa "influencia"
+dag <- dagitty('dag {
+  renda      -> prenatal
+  renda      -> baixo_peso
+  escolaridade -> renda
+  escolaridade -> prenatal
+  tabagismo  -> baixo_peso
+  idade_gest -> baixo_peso
+  prenatal   -> baixo_peso
+}')
+
+# Desenhar o DAG
+ggdag(dag, text = FALSE) + theme_dag()
+```
+
+<div class="miudo">
+
+A sintaxe é simples: cada linha é uma seta. Nomes de variáveis não podem ter espaços nem acentos — use `baixo_peso`, não "baixo peso".
+
+</div>
+
+## Perguntando ao dagitty o que ajustar
+
+```r
+#| eval: false
+#| code-line-numbers: true
+# 1. Quais são todos os caminhos entre exposição e desfecho?
+paths(dag, from = "prenatal", to = "baixo_peso")
+
+# 2. Quais conjuntos de variáveis fecham os caminhos de trás?
+adjustmentSets(dag, exposure = "prenatal", outcome = "baixo_peso")
+
+# 3. Uma variável específica é confundidor?
+is.dSeparated(dag, x = "renda", y = "baixo_peso",
+              given = c("escolaridade", "prenatal"))
+```
+
+<div class="pergunta">
+
+**Saída esperada do passo 2:** `{ renda, escolaridade }` — ajustar pelas duas fecha todos os caminhos de trás neste DAG.
+
+</div>
+
+<div class="miudo">
+
+Se a saída mostrar um conjunto vazio `{ }`, o DAG diz que não há confundimento a controlar. Se mostrar várias linhas, cada linha é um conjunto **suficiente** alternativo.
+
+</div>
+
+## Do DAG ao modelo: colocando em prática
+
+Na nossa coorte, o efeito do pré-natal inadequado sobre o baixo peso:
+
+```{r}
+#| echo: true
+# Bruto: sem ajuste
+bruto <- glm(baixo_peso ~ prenatal_inadequado,
+             data = dados, family = binomial)
+
+# Ajustado pelo conjunto sugerido pelo DAG
+ajustado <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,
+                data = dados, family = binomial)
+
+tidy(bruto, exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term == "prenatal_inadequadoSim") |>
+  select(term, estimate, conf.low, conf.high)
+
+tidy(ajustado, exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term == "prenatal_inadequadoSim") |>
+  select(term, estimate, conf.low, conf.high)
+```
+
+## O que o ajuste fez com o efeito
+
+O OR caiu de **3,26** (IC95% 1,66–7,17) para **1,83** (IC95% 0,88–4,23).
+
+- Parte da associação bruta vinha de **renda e escolaridade**, que afetam tanto o pré-natal quanto o peso.
+- Depois do ajuste, o intervalo de confiança inclui o valor nulo (1): a evidência fica **inconclusiva** nesta amostra.
+- O resultado não "sumiu": ele ficou **honesto** — o efeito bruto estava inflado por confundimento.
+
+::: {.callout-important}
+## Lição central
+O DAG decidiu **quais** variáveis entraram no modelo. A estatística só informou **quanto** cada uma pesou.
+
+Ele fez isso porque, antes de ser uma ferramenta de ajuste, o DAG é o **modelo teórico dos determinantes do desfecho** — a hipótese de trabalho do epidemiologista, tornada visível.
+:::
+
+## Limitações: o que o DAG não faz
+
+- **Não estima efeitos.** Ele organiza suposições; a estimativa vem do modelo.
+- **Não substitui conhecimento do tema.** Um DAG errado leva a um ajuste errado.
+- **Não resolve confundimento não medido.** Variáveis ausentes da base não podem ser ajustadas.
+- **Não corrige desenho inadequado**, erros de medida nem viés de seleção.
+
+<div class="miudo">
+
+Um bom DAG é **simples, transparente e justificado**: cada seta deve ter uma razão biológica, clínica ou de literatura que você consiga defender na banca.
+
+</div>
+
+## Mão na massa: construa o seu DAG
+
+**Pergunta:** o tabagismo materno reduz o peso ao nascer?
+
+Roteiro em 5 passos:
+
+1. Liste as variáveis: `tabagismo`, `peso_nasc`, `renda_sm`, `escolaridade`, `idade_mae`, `consultas_prenatal`, `prematuro`.
+2. Desenhe as setas com base na literatura: quem influencia quem?
+3. Marque **confundidores**, **mediadores** e **colisores**.
+4. Rode `adjustmentSets()` e escreva o conjunto sugerido.
+5. Ajuste dois modelos no R (bruto e ajustado) e compare os coeficientes do tabagismo.
+
+<div class="miudo">
+
+Dica: comece com 5 variáveis. Um DAG pequeno, bem justificado, vale mais do que um diagrama com 20 setas que você não consegue defender.
+
+</div>
+
+## Como registrar o DAG na dissertação
+
+Um DAG não é um apêndice decorativo: ele deve aparecer na seção de **métodos**, com uma frase que explique as escolhas.
+
+<div class="pergunta">
+
+"As variáveis de ajuste foram definidas a partir de um modelo causal representado por um DAG (Figura X), construído com base na literatura sobre determinantes do baixo peso ao nascer. Considerando renda e escolaridade como confundidores da associação entre pré-natal inadequado e baixo peso, o conjunto mínimo de ajuste foi {renda, escolaridade}. Prematuridade foi tratada como mediador e, portanto, não incluída no modelo principal."
+
+</div>
+
+- **Figura:** o DAG desenhado (ggdag ou qualquer editor).
+- **Texto:** por que cada variável está onde está.
+- **Sensibilidade:** o que acontece se você ajustar por outros conjuntos.
+
+## Exercícios
+
+1. Desenhe no papel um DAG para a pergunta: "a poluição do ar aumenta a internação por asma?" Considere renda, tabagismo e idade.
+2. Escreva esse DAG no R com `dagitty()` e desenhe com `ggdag()`.
+3. Rode `adjustmentSets()` e interprete a saída.
+4. Ajuste dois modelos logísticos com a nossa base (`baixo_peso ~ prenatal_inadequado`, bruto e ajustado) e compare os OR.
+5. Explique, em um parágrafo, por que **não** ajustar por um mediador muda a pergunta que o modelo responde.
+6. Com base em um artigo da sua área, reconstrua o modelo teórico de determinantes do desfecho e traduza-o em um DAG.
+
+## Resumo do módulo
+
+- Um **DAG** é a representação gráfica do modelo conceitual-teórico dos possíveis determinantes de um desfecho no processo saúde-doença: nós são variáveis, setas são influências diretas.
+- **Confundidor:** ajustar. **Mediador:** não ajustar. **Colisor:** não ajustar.
+- O **critério de porta dos fundos** define o conjunto de variáveis a incluir no modelo.
+- No R, `dagitty` desenha, lista caminhos e calcula os conjuntos de ajuste; `ggdag` produz a figura.
+- O DAG vem **antes** do modelo: ele decide as variáveis; o modelo estima os efeitos.
+
+<div class="pergunta">
+
+**Próximo módulo:** com o conjunto de ajuste definido, vamos colocá-lo em prática na **regressão linear múltipla** — e ver como os coeficientes mudam quando controlamos confundidores.
+
+</div>

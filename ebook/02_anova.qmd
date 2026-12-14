@@ -1,0 +1,467 @@
+# ANOVA: do teste t à análise de variância
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+library(car)
+
+dados <- read_csv("../dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor),
+         escolaridade = factor(escolaridade,
+                               levels = c("Fundamental", "Medio", "Superior"),
+                               labels = c("Fundamental", "Médio", "Superior")))
+
+tema <- theme_minimal(base_size = 14) +
+  theme(panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", colour = "#123E5A"))
+```
+
+## Qual problema queremos investigar?
+
+Em uma maternidade pública, a equipe observa que o peso ao nascer varia bastante entre os bebês. Uma das explicações possíveis é o **contexto socioeconômico da mãe**: famílias com mais escolaridade tendem a ter melhor alimentação, mais acesso ao pré-natal e menos exposição a fatores de risco. A escolaridade materna, medida em três categorias — Fundamental, Médio e Superior —, seria então uma das variáveis a considerar.
+
+A pergunta que se coloca é direta: **o peso médio ao nascer difere entre esses três grupos?**
+
+<div class="pergunta">
+
+**Pergunta de pesquisa:** na coorte de nascimentos estudada, a média do peso ao nascer difere conforme a escolaridade materna (Fundamental, Médio, Superior)?
+
+</div>
+
+A variável resposta é **numérica contínua** (peso em gramas), o que sugere um modelo de médias. Mas a variável explicativa é **categórica com três grupos**, e não há como desenhar uma reta entre "Fundamental" e "Superior". O que queremos comparar são médias entre grupos — e é exatamente para isso que serve a **análise de variância** (ANOVA).
+
+## Do teste t à ANOVA
+
+### O que o teste t resolve
+
+Em Estatística Aplicada à Epidemiologia I, você aprendeu a comparar as médias de **dois** grupos com o teste t de Student. A estatística é:
+
+$$
+t = \frac{\bar{x}_1 - \bar{x}_2}{s_p\sqrt{\dfrac{1}{n_1}+\dfrac{1}{n_2}}}
+$$
+
+em que $\bar{x}_1$ e $\bar{x}_2$ são as médias dos grupos, $n_1$ e $n_2$ os tamanhos e $s_p$ o desvio-padrão combinado. O numerador mede a **diferença observada**; o denominador, o **erro esperado** dessa diferença. Quanto maior a diferença em relação ao erro, maior o $t$ — e menor o p-valor.
+
+Com a base do curso, comparar o peso entre meninas e meninos produz:
+
+```{r}
+#| echo: true
+t.test(peso_nasc ~ sexo, data = dados)
+```
+
+Meninas nascem, em média, com 3.212 g; meninos, com 3.320 g. A diferença de 108 g tem $t = -3{,}26$ e $p = 0{,}001$: improvável como fruto do acaso.
+
+### O problema de repetir o teste t
+
+A tentação, diante de três grupos de escolaridade, é fazer três testes t:
+
+- Fundamental × Médio;
+- Fundamental × Superior;
+- Médio × Superior.
+
+Cada um desses testes usa um nível de significância de 5%, o que significa 5% de chance de um falso positivo **por teste**. Se os três testes fossem independentes, a chance de pelo menos um falso positivo seria:
+
+$$
+1 - (1 - 0{,}05)^3 = 1 - 0{,}857 = 0{,}143
+$$
+
+ou seja, **14,3%**. Com seis grupos, seriam 15 comparações e uma chance de aproximadamente **54%** de encontrar ao menos uma diferença que não existe. É o chamado problema da **multiplicidade** ou **comparação múltipla**.
+
+O detalhe perverso é que cada saída do R mostra "p < 0,05" e parece perfeitamente honesta. O risco inflado não aparece em lugar nenhum da tela.
+
+::: {.callout-important}
+## Por que isso importa na dissertação
+Se você comparar cinco categorias de exposição com testes t dois a dois e reportar apenas os pares significativos, estará — mesmo sem querer — aumentando a chance de publicar um achado que não existe. Bancas e revisores experientes perguntam quantas comparações foram feitas.
+:::
+
+### Uma única hipótese para todos os grupos
+
+A ANOVA resolve o problema substituindo as três comparações por **um único teste**. As hipóteses são:
+
+$$
+H_0: \mu_{\text{Fundamental}} = \mu_{\text{Médio}} = \mu_{\text{Superior}}
+$$
+
+$$
+H_1: \text{pelo menos uma média difere das demais}
+$$
+
+Um teste, um nível de significância de 5%, um risco controlado. Note o que $H_1$ não diz: ela não aponta **qual** grupo difere. Essa resposta vem depois, com o pós-teste (Seção 7).
+
+## A lógica da ANOVA: duas fontes de variação
+
+O nome "análise de variância" parece um contrassenso: um teste sobre médias chamado de análise de variância. A razão é que a ANOVA não compara médias diretamente — ela compara **duas fontes de variação** e verifica se uma delas é grande demais para ser explicada pela outra.
+
+```{r}
+#| fig-cap: "As duas fontes de variação que a ANOVA compara: entre grupos e dentro dos grupos."
+#| echo: false
+knitr::include_graphics("../images/fig_anova_entre_dentro.png")
+```
+
+Considere a figura. Cada ponto é um recém-nascido; as linhas coloridas são as médias dos três grupos; a linha tracejada é a média geral.
+
+- A variação **entre grupos** mede o quanto as médias dos grupos se afastam da média geral. Ela reflete o possível efeito da escolaridade.
+- A variação **dentro dos grupos** mede o quanto cada bebê se afasta da média do seu próprio grupo. Ela reflete tudo o que a escolaridade não explica: genética, nutrição, idade gestacional, tabagismo, azar.
+
+A intuição é simples: se as médias dos grupos estivessem todas na mesma altura (nenhuma variação entre grupos), não haveria evidência de efeito. Se estivessem muito separadas, mas os pontos dentro de cada grupo muito espalhados, a diferença poderia ser acaso. A ANOVA formaliza essa comparação.
+
+### Decompondo a soma de quadrados
+
+Matematicamente, a variação total se decompõe em duas partes que somam exatamente o todo:
+
+$$
+\underbrace{\sum_{i=1}^{n}(y_i-\bar{y})^2}_{SQ_{total}}
+\;=\;
+\underbrace{\sum_{g=1}^{k} n_g(\bar{y}_g-\bar{y})^2}_{SQ_{entre}}
+\;+\;
+\underbrace{\sum_{g=1}^{k}\sum_{i \in g}(y_i-\bar{y}_g)^2}_{SQ_{dentro}}
+$$
+
+Vamos por partes:
+
+- $y_i$ é o peso do bebê $i$; $\bar{y}$, a média geral de todos os bebês; $\bar{y}_g$, a média do grupo $g$; $n_g$, o número de bebês no grupo $g$; $k$, o número de grupos (aqui, 3).
+- **SQ** significa *soma de quadrados*: os desvios são elevados ao quadrado para que positivos e negativos não se cancelem.
+- $SQ_{total}$ mede o quanto cada bebê se afasta da média geral.
+- $SQ_{entre}$ mede o quanto as médias dos grupos se afastam da média geral, ponderando pelo tamanho de cada grupo.
+- $SQ_{dentro}$ mede o quanto cada bebê se afasta da média do seu grupo — é a variação "residual", o que sobra.
+
+A identidade acima não é aproximada: é exata. Cada desvio individual em relação à média geral pode ser escrito como a soma de dois pedaços — (média do grupo − média geral) + (bebê − média do grupo) — e, ao elevar ao quadrado e somar, os produtos cruzados se anulam.
+
+Na nossa coorte:
+
+```{r}
+#| echo: true
+modelo_anova <- aov(peso_nasc ~ escolaridade, data = dados)
+anova(modelo_anova)
+```
+
+A tabela traz $SQ_{entre} = 5.146.943$ e $SQ_{dentro} = 219.606.903$, somando $SQ_{total} = 224.753.845$. Ou seja: a escolaridade responde por cerca de **2,3%** de toda a variação do peso.
+
+### Graus de liberdade
+
+Cada soma de quadrados vem acompanhada de seus **graus de liberdade**, que funcionam como um "preço" pago em informação:
+
+- $SQ_{entre}$ tem $k-1$ graus de liberdade: com $k$ médias de grupo, uma fica determinada pelas outras e pela média geral.
+- $SQ_{dentro}$ tem $n-k$ graus de liberdade: cada grupo "gasta" um para estimar sua própria média.
+- $SQ_{total}$ tem $n-1$.
+
+Dividindo cada soma de quadrados por seus graus de liberdade, obtemos um **quadrado médio** (QM) — que é, na prática, uma variância:
+
+$$
+QM_{entre} = \frac{SQ_{entre}}{k-1} \qquad QM_{dentro} = \frac{SQ_{dentro}}{n-k}
+$$
+
+## A estatística F
+
+A estatística da ANOVA é a razão entre os dois quadrados médios:
+
+$$
+F = \frac{QM_{entre}}{QM_{dentro}} = \frac{SQ_{entre}/(k-1)}{SQ_{dentro}/(n-k)}
+$$
+
+- Se $H_0$ for verdadeira, as médias dos grupos variam apenas por acaso, e $QM_{entre}$ deve ser parecido com $QM_{dentro}$: $F$ fica próximo de 1.
+- Se as médias realmente diferirem, $QM_{entre}$ cresce e $F$ fica grande.
+- Sob $H_0$, $F$ segue uma distribuição $F$ com $(k-1,\; n-k)$ graus de liberdade. O p-valor é a probabilidade de observar um $F$ tão grande quanto o obtido, ou maior, nessa distribuição.
+
+```{r}
+#| fig-cap: "Distribuição F com (2, 897) graus de liberdade: a região de rejeição a 5% e a estatística observada."
+#| echo: false
+knitr::include_graphics("../images/fig_anova_distribuicao_f.png")
+```
+
+Na nossa tabela:
+
+| Fonte | gl | SQ | QM | F | p |
+|:--|--:|--:|--:|--:|--:|
+| Escolaridade | 2 | 5.146.943 | 2.573.471 | 10,51 | 3,1 × 10⁻⁵ |
+| Resíduo | 897 | 219.606.903 | 244.824 | | |
+| Total | 899 | 224.753.845 | | | |
+
+O valor crítico a 5% para $F(2, 897)$ é 3,01. O $F$ observado é 10,51 — mais de três vezes o crítico. O p-valor, $3{,}1 \times 10^{-5}$, indica que um resultado assim seria muito improvável se não houvesse diferença entre as médias. Rejeitamos $H_0$.
+
+::: {.callout-note}
+## O que o p-valor da ANOVA não diz
+Ele não diz **qual** grupo é diferente, não diz se a diferença é **grande** na prática e não diz se a escolaridade **causa** maior peso. Um $F$ grande só informa que a variação entre grupos é improvável sob a hipótese de igualdade.
+:::
+
+## Como fazer no R
+
+O ajuste da ANOVA em R usa a função `aov()`, que tem a mesma sintaxe de fórmula dos modelos que já vimos:
+
+```{r}
+#| echo: true
+modelo_anova <- aov(peso_nasc ~ escolaridade, data = dados)
+summary(modelo_anova)
+```
+
+A saída de `summary()` é a tabela ANOVA: uma linha para o fator (escolaridade), uma para o resíduo e, na base, os totais. As colunas são exatamente as da tabela anterior.
+
+Duas observações práticas:
+
+- `aov()` e `lm()` ajustam, na prática, o mesmo modelo. A diferença é que `aov()` organiza a saída para a decomposição da variância, enquanto `lm()` devolve coeficientes.
+- O pacote `broom` converte a tabela em um `data.frame`, útil para relatórios:
+
+```{r}
+#| echo: true
+tidy(modelo_anova)
+```
+
+### As médias dos grupos
+
+Antes de qualquer teste, vale descrever os grupos:
+
+```{r}
+#| echo: true
+dados |>
+  group_by(escolaridade) |>
+  summarise(n = n(),
+            media = mean(peso_nasc),
+            dp = sd(peso_nasc),
+            mediana = median(peso_nasc)) |>
+  mutate(across(media:mediana, round, 0))
+```
+
+| Escolaridade | n | Média (g) | DP (g) |
+|:--|--:|--:|--:|
+| Fundamental | 334 | 3.189 | 472 |
+| Médio | 361 | 3.267 | 522 |
+| Superior | 205 | 3.391 | 483 |
+
+O padrão é monotônico: quanto maior a escolaridade, maior o peso médio. A diferença entre o grupo Fundamental e o Superior é de 201 g — cerca de 6% do peso médio.
+
+## Pressupostos da ANOVA
+
+A ANOVA, como todo teste que usa uma distribuição teórica, depende de suposições. Três são essenciais:
+
+**Independência.** Cada observação deve ser independente das demais. Um bebê entra uma única vez na análise; gêmeos, medidas repetidas no mesmo indivíduo ou dados agrupados por hospital violam a suposição e exigem modelos específicos.
+
+**Normalidade dos resíduos.** Dentro de cada grupo, os resíduos (a diferença entre o valor observado e a média do grupo) devem se distribuir aproximadamente como uma normal. Com amostras grandes, o teorema central do limite torna a ANOVA bastante robusta a desvios moderados; com amostras pequenas, a suposição pesa mais.
+
+**Homogeneidade de variâncias** (*homocedasticidade*). A dispersão do desfecho deve ser parecida em todos os grupos. É a suposição mais importante na prática, porque grupos com variâncias muito desiguais distorcem o $QM_{dentro}$ — e, com ele, o $F$.
+
+### Como conferir na prática
+
+```{r}
+#| echo: true
+#| fig-cap: "Peso ao nascer por escolaridade materna: dispersões semelhantes, médias deslocadas."
+#| fig-height: 4
+dados |>
+  ggplot(aes(x = escolaridade, y = peso_nasc, fill = escolaridade)) +
+  geom_boxplot(alpha = 0.55, width = 0.55, show.legend = FALSE) +
+  scale_fill_manual(values = c("#123E5A", "#2C7A6B", "#B4553F")) +
+  labs(x = "Escolaridade materna", y = "Peso ao nascer (g)") +
+  tema
+```
+
+O boxplot já diz muito: as caixas têm altura parecida (variâncias semelhantes) e estão deslocadas verticalmente (médias diferentes).
+
+O teste formal de homogeneidade é o de **Levene**:
+
+```{r}
+#| echo: true
+leveneTest(peso_nasc ~ escolaridade, data = dados)
+bartlett.test(peso_nasc ~ escolaridade, data = dados)
+```
+
+- Desvios-padrão: 472 g, 522 g e 483 g — mesma ordem de grandeza.
+- Levene: $p = 0{,}26$. Bartlett: $p = 0{,}15$. Nenhum sinal de violação.
+
+Levene compara o desvio absoluto de cada observação em relação à mediana do seu grupo. Um p-valor alto indica variâncias compatíveis com a igualdade; um p baixo é sinal de alerta. Bartlett é mais sensível a desvios de normalidade; Levene é a escolha mais segura na prática.
+
+### Normalidade dos resíduos
+
+```{r}
+#| echo: true
+#| fig-height: 4
+par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+plot(modelo_anova, which = 1)
+plot(modelo_anova, which = 2)
+par(mfrow = c(1, 1))
+```
+
+O primeiro gráfico (resíduos × valores ajustados) deve mostrar uma nuvem **sem forma** — sem funil, sem curva. O segundo (Q-Q) deve acompanhar a diagonal. Com 900 observações, desvios discretos não comprometem a conclusão.
+
+## O pós-teste de Tukey
+
+A ANOVA respondeu "existe diferença". Falta responder **onde**.
+
+Comparar os três pares com testes t reintroduziria o problema da multiplicidade que a ANOVA evitou. A solução é usar um procedimento que compare todos os pares **ajustando** o p-valor e o intervalo de confiança para o conjunto de comparações. O mais usado é o **Tukey HSD** (*Honestly Significant Difference*, "diferença honestamente significativa").
+
+### Como o Tukey funciona
+
+Para cada par de grupos $i$ e $j$, o Tukey calcula a diferença das médias e um intervalo de confiança **simultâneo**:
+
+$$
+(\bar{y}_i - \bar{y}_j) \;\pm\; \frac{q_{1-\alpha;\;k,\;n-k}}{\sqrt{2}}\;
+\sqrt{QM_{dentro}\left(\frac{1}{n_i}+\frac{1}{n_j}\right)}
+$$
+
+- $q_{1-\alpha;\;k,\;n-k}$ é o valor crítico da **amplitude estudentizada**, uma distribuição que já incorpora o número de grupos $k$ comparados.
+- $QM_{dentro}$ é a mesma variância residual da tabela ANOVA.
+- Quando os grupos têm tamanhos diferentes, essa versão é chamada de **Tukey–Kramer**.
+- Se o intervalo de um par **não inclui o zero**, a diferença permanece estatisticamente significativa **depois** do ajuste.
+
+A lógica é a mesma dos intervalos de confiança que você já conhece, com um preço adicional: como o procedimento faz várias comparações ao mesmo tempo, o multiplicador $q/\sqrt{2}$ é maior do que o $t$ usual. O intervalo fica mais largo, e o p-valor, maior.
+
+### O Tukey no R
+
+```{r}
+#| echo: true
+tk <- TukeyHSD(modelo_anova)
+tk
+```
+
+```{r}
+#| echo: true
+#| fig-height: 4
+plot(tk, las = 1)
+```
+
+A saída traz, para cada par:
+
+- `diff`: a diferença das médias (grupo − referência, na ordem alfabética).
+- `lwr` e `upr`: os limites do IC95% **ajustado**.
+- `p adj`: o p-valor ajustado para o número de comparações.
+
+### Lendo o resultado
+
+| Comparação | Diferença (g) | IC95% ajustado | p ajustado |
+|:--|--:|:--|--:|
+| Médio − Fundamental | 78 | −10 a 166 | 0,094 |
+| Superior − Fundamental | 201 | 98 a 304 | < 0,001 |
+| Superior − Médio | 123 | 22 a 225 | 0,013 |
+
+A leitura é direta:
+
+- **Médio × Fundamental:** o intervalo inclui o zero (−10 a 166). Não há evidência de diferença depois do ajuste.
+- **Superior × Fundamental:** 201 g a mais, com intervalo de 98 a 304 g — bem distante do zero.
+- **Superior × Médio:** 123 g a mais (22 a 225), significativo.
+
+Conclusão: o peso médio é maior no grupo de escolaridade superior; entre Fundamental e Médio, a diferença observada é compatível com o acaso.
+
+::: {.callout-note}
+## O preço do ajuste, em números
+No modelo de regressão com variáveis indicadoras, o contraste Médio − Fundamental tem $p = 0{,}038$. O Tukey mostra o **mesmo contraste** com $p = 0{,}094$. A diferença entre os dois números é exatamente a correção para multiplicidade — o mesmo dado, julgado com critérios diferentes. Reportar o primeiro sem mencionar que houve três comparações seria enganoso.
+:::
+
+### Alternativas ao Tukey
+
+| Procedimento | Quando usar |
+|:--|:--|
+| Tukey HSD | Todas as comparações par a par (o caso mais comum) |
+| Bonferroni | Poucas comparações planejadas; simples de explicar, conservador |
+| Dunnett | Vários grupos comparados a **um** grupo de referência (controle) |
+| Scheffé | Contrastes arbitrários, inclusive combinações de grupos |
+
+## Quando os pressupostos falham
+
+Nenhum teste é válido em qualquer situação. Se a homocedasticidade ou a normalidade falharem, há alternativas:
+
+| Situação | Alternativa | O que ela faz |
+|:--|:--|:--|
+| Variâncias muito diferentes | ANOVA de Welch (`oneway.test()`) | Ajusta os graus de liberdade do denominador |
+| Distribuição muito assimétrica ou n pequeno | Kruskal–Wallis (`kruskal.test()`) | Compara medianas/postos, sem supor normalidade |
+| Medidas repetidas | ANOVA de medidas repetidas / modelos mistos | Modela a correlação entre observações do mesmo indivíduo |
+
+```{r}
+#| echo: true
+oneway.test(peso_nasc ~ escolaridade, data = dados)
+kruskal.test(peso_nasc ~ escolaridade, data = dados)
+```
+
+Na nossa base, as três abordagens concordam: $F = 10{,}51$ (ANOVA), $F = 11{,}22$ (Welch) e $p = 1{,}8\times10^{-5}$ (Kruskal–Wallis). Quando elas discordam, a discordância é a informação mais importante: vale investigar **o que** está sendo violado antes de escolher o resultado que agrada.
+
+::: {.callout-tip}
+## Regra de bolso
+Olhe o boxplot. Se as caixas têm alturas muito diferentes e os grupos são pequenos, use Welch. Se há valores extremos puxando a média, use Kruskal–Wallis. Se ambos os problemas aparecem, use os dois e compare.
+:::
+
+## ANOVA é regressão com variáveis indicadoras
+
+Há uma ponte direta entre a ANOVA e os modelos de regressão dos próximos capítulos.
+
+A ANOVA pergunta "as médias diferem?"; a regressão pergunta "quanto?". O R resolve as duas com a mesma máquina: `lm(peso_nasc ~ escolaridade)` cria duas **variáveis indicadoras** (dummy) — uma para "Médio" e outra para "Superior" — e trata "Fundamental" como **categoria de referência**.
+
+```{r}
+#| echo: true
+lm(peso_nasc ~ escolaridade, data = dados) |> tidy()
+```
+
+A leitura dos coeficientes:
+
+- **Intercepto (3.189 g):** média do grupo de referência (Fundamental).
+- **escolaridadeMédio (+78 g):** quanto o grupo Médio pesa a mais que o Fundamental.
+- **escolaridadeSuperior (+201 g):** quanto o Superior pesa a mais que o Fundamental.
+
+E o $R^2$ desse modelo é 0,023 — exatamente o mesmo valor de $SQ_{entre}/SQ_{total}$ da tabela ANOVA. Não é coincidência: é a mesma conta escrita de outra forma.
+
+<div class="pergunta">
+
+Essa é a porta de entrada para os modelos múltiplos: com `lm()` é possível misturar variáveis contínuas (idade gestacional, renda) e categóricas (escolaridade, tabagismo) no mesmo modelo — e é isso que faz o ajuste por confundidores.
+
+</div>
+
+A equivalência entre ANOVA e regressão é retomada no capítulo de regressão linear simples, onde os três tipos de variável explicativa (quantitativa, binária e com mais de dois níveis) aparecem lado a lado, cada um com seu teste clássico equivalente.
+
+## Como relatar o resultado
+
+Um bom parágrafo de ANOVA informa, nesta ordem: o que foi comparado e em quem; a estatística $F$ com os graus de liberdade e o p-valor; as médias por grupo; o resultado do pós-teste; e o tamanho do efeito com suas limitações.
+
+> Na coorte estudada (n = 900), o peso médio ao nascer diferiu entre os grupos de escolaridade materna (3.189 g no Fundamental; 3.267 g no Médio; 3.391 g no Superior; ANOVA: $F(2,\;897) = 10{,}51$; $p < 0{,}001$). O pós-teste de Tukey mostrou que o grupo de escolaridade superior apresentou peso médio superior ao Fundamental (diferença de 201 g; IC95% 98–304; $p < 0{,}001$) e ao Médio (123 g; IC95% 22–225; $p = 0{,}013$); a diferença entre Fundamental e Médio não foi estatisticamente significativa após o ajuste (78 g; IC95% −10 a 166; $p = 0{,}094$). A escolaridade explicou cerca de 2% da variação do peso ($\eta^2 = 0{,}023$), indicando que outros determinantes — idade gestacional, tabagismo e renda — respondem pela maior parte da variabilidade.
+
+Um checklist rápido:
+
+- **F** com dois graus de liberdade e p-valor.
+- **Médias** (e desvios-padrão) de cada grupo.
+- **Pós-teste** declarado pelo nome, com as diferenças e intervalos.
+- **Tamanho do efeito** ($\eta^2$, $R^2$ ou diferença em unidades).
+- **Limitação:** associação observacional, não efeito causal.
+
+## Ligação com a dissertação
+
+A ANOVA aparece com frequência em projetos de mestrado e doutorado em saúde, sempre que o desfecho é contínuo e a exposição é uma categoria com três ou mais níveis:
+
+- peso ao nascer por categoria de renda familiar;
+- pressão arterial por faixa de IMC;
+- escore de qualidade de vida por região de moradia;
+- tempo de internação por tipo de cirurgia.
+
+Três cuidados que valem para o seu texto:
+
+**Exposição ordinal.** A escolaridade tem ordem (Fundamental < Médio < Superior). A ANOVA trata os níveis como categorias e **ignora essa ordem** — o que é conservador, mas perde informação. Um teste de **tendência linear** (por exemplo, com a variável codificada como 1, 2, 3) pode detectar um gradiente que a ANOVA não capta.
+
+**Confundimento.** A ANOVA compara médias **brutas**. Se mães com mais escolaridade também têm mais renda e menos tabagismo, parte da diferença de 201 g pode ser dessas outras variáveis. Separar isso exige um modelo com ajuste — a regressão linear múltipla.
+
+**Múltiplos desfechos.** Se você testar a mesma exposição contra cinco desfechos diferentes, o problema da multiplicidade volta, agora entre desfechos. Declare no protocolo quais são os desfechos principais.
+
+## Exercícios
+
+1. Compare a média de `peso_nasc` entre mães fumantes e não fumantes com um teste t. Depois, ajuste a ANOVA com `tabagismo` e verifique se $F = t^2$.
+2. Ajuste a ANOVA de `peso_nasc` por `prenatal_inadequado` e interprete o $F$ e o p-valor.
+3. Faça a ANOVA de `peso_nasc` por `escolaridade`, apresente a tabela com $SQ_{entre}$, $SQ_{dentro}$ e $SQ_{total}$ e confirme que as duas primeiras somam a terceira.
+4. Rode o Tukey do exercício 3 e escreva, em uma frase, quais grupos diferem entre si.
+5. Repita a análise usando `idade_gest` como desfecho. Os pressupostos se mantêm? Qual alternativa você usaria se não se mantivessem?
+6. Reflita: se cada grupo tivesse 15 bebês em vez de aproximadamente 300, o $F$ aumentaria ou diminuiria? Justifique olhando os graus de liberdade e o $QM_{dentro}$.
+
+<div class="resumo-capitulo">
+
+### Resumo do capítulo
+
+- A ANOVA generaliza o teste t para **três ou mais** grupos, com uma única hipótese e um único nível de significância.
+- Ela decompõe a variação total em **entre grupos** e **dentro dos grupos**; a estatística $F$ é a razão entre as duas.
+- $F$ grande e p pequeno indicam que **alguma** média difere — não qual.
+- O **Tukey HSD** compara todos os pares com ajuste para multiplicidade; intervalos que cruzam o zero indicam ausência de diferença.
+- Pressupostos: independência, normalidade dos resíduos e homogeneidade de variâncias; quando falham, há Welch e Kruskal–Wallis.
+- A ANOVA é um caso particular da **regressão linear**: a mesma conta, escrita de outro jeito.
+
+</div>
+
+## Para saber mais
+
+- Tukey, J. W. (1949). Comparing individual means in the analysis of variance. *Biometrics*, 5(2), 99–114.
+- Kruskal, W. H.; Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. *Journal of the American Statistical Association*, 47(260), 583–621.
+- Levene, H. (1960). Robust tests for equality of variances. In: Olkin, I. et al. *Contributions to Probability and Statistics*. Stanford University Press.
+- Faraway, J. J. (2014). *Linear Models with R* (2ª ed.). CRC Press.
+- Harrell, F. E. (2015). *Regression Modeling Strategies* (2ª ed.). Springer.
+- Manual de R para Epidemiologistas (tradução para português): <https://epirhandbook.com/pt/index.pt.html>

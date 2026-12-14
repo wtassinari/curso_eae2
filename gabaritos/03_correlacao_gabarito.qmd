@@ -1,0 +1,196 @@
+---
+title: "Gabarito — Correlação"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 3 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-fold: false
+    code-tools: true
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(corrplot)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+O objetivo não é "acertar o número", mas **reproduzir a análise e saber justificar cada escolha**. Compare sua saída com a daqui: valores levemente diferentes podem ocorrer se você filtrar ou tratar valores ausentes de outra forma.
+:::
+
+## Questão 1 — Coeficiente de Pearson
+
+```{r}
+#| echo: true
+cor(dados$peso_nasc, dados$consultas_prenatal)
+
+cor.test(dados$peso_nasc, dados$consultas_prenatal)
+```
+
+**Respostas esperadas**
+
+a) $r \approx 0{,}17$.
+
+b) Direção **positiva** (mais consultas, maior peso em média) e magnitude **fraca**.
+
+c) O IC95% vai de aproximadamente 0,11 a 0,23 — **não inclui o zero**. Portanto há evidência de associação, ainda que fraca: com n = 900, até associações pequenas aparecem como significativas.
+
+::: {.callout-note}
+**Comentário para a aula:** este é um bom exemplo de que "significativo" não é "forte". O $p$-valor baixo fala da precisão da estimativa, não da magnitude.
+:::
+
+## Questão 2 — Pearson x Spearman
+
+```{r}
+#| echo: true
+cor(dados$renda_sm, dados$consultas_prenatal)
+cor(dados$renda_sm, dados$consultas_prenatal, method = "spearman")
+```
+
+**Respostas esperadas**
+
+a) Pearson ≈ 0,64; Spearman ≈ 0,56.
+
+b) A renda tem distribuição assimétrica (muitas famílias com renda baixa e poucas com renda alta). Pearson é sensível aos valores extremos; Spearman trabalha com postos e "suaviza" esse efeito.
+
+c) Qualquer um dos dois é defensável: Spearman é mais robusto; Pearson é mais fácil de comunicar. O importante é **declarar qual foi usado** e por quê.
+
+## Questão 3 — O gráfico antes do número
+
+```{r}
+#| echo: true
+#| fig-height: 4
+ggplot(dados, aes(x = renda_sm, y = peso_nasc)) +
+  geom_point(alpha = 0.4, colour = "#123E5A") +
+  labs(x = "Renda familiar (salários mínimos)", y = "Peso ao nascer (g)") +
+  theme_minimal(base_size = 14)
+
+cor(dados$peso_nasc, dados$renda_sm)
+```
+
+**Respostas esperadas**
+
+a) A nuvem de pontos é **difusa**, com leve tendência de aumento do peso conforme a renda cresce. Não há um padrão linear nítido.
+
+b) $r \approx 0{,}23$ — fraco, e coerente com o que o gráfico mostra.
+
+c) O gráfico confirma que o coeficiente descreve o padrão geral, mas revela a grande dispersão: a renda, sozinha, explica pouco do peso.
+
+## Questão 4 — Restrição de faixa
+
+```{r}
+#| echo: true
+# Toda a base
+cor(dados$peso_nasc, dados$idade_gest)
+
+# Somente não prematuros
+dados |>
+  filter(prematuro == "Nao") |>
+  summarise(n = n(),
+            r = cor(peso_nasc, idade_gest))
+```
+
+**Respostas esperadas**
+
+a) $r \approx 0{,}60$ (n = 900).
+
+b) $r \approx 0{,}41$ (n = 832 não prematuros).
+
+c) Ao excluir os prematuros, retiramos justamente os valores extremos de idade gestacional — a **variação da exposição encolheu**. Com menos variação, o coeficiente cai, mesmo que a relação biológica continue existindo. Estudos restritos a gestações a termo tendem a **subestimar** a associação entre idade gestacional e peso.
+
+## Questão 5 — Interpretando $r^2$
+
+**Respostas esperadas**
+
+a) $r^2 = 0{,}45^2 \approx 0{,}20$: cerca de 20% da variação de uma variável é acompanhada pela outra.
+
+b) É uma simplificação aceitável **com ressalvas**: "explicar" aqui é compartilhar variação, não estabelecer mecanismo. O correto é dizer que 20% da variabilidade se associa à idade materna — e que 80% dependem de outros fatores.
+
+c) Renda, escolaridade, acesso ao serviço, paridade, local de moradia — variáveis que influenciam tanto a idade da primeira gestação quanto o número de consultas.
+
+## Questão 6 — Variável ordinal
+
+```{r}
+#| echo: true
+dados <- dados |>
+  mutate(escolaridade_num = as.integer(factor(escolaridade,
+                                               levels = c("Fundamental", "Medio", "Superior"))))
+
+cor(dados$escolaridade_num, dados$renda_sm, method = "spearman")
+```
+
+**Respostas esperadas**
+
+a) $\rho \approx 0{,}67$ (valor aproximado; depende do desempate dos postos).
+
+b) Pearson trataria os códigos 1, 2, 3 como se as distâncias entre "Fundamental–Médio" e "Médio–Superior" fossem iguais e medidas em escala métrica — o que não é verdade para uma variável ordinal.
+
+c) Existe associação positiva de magnitude moderada a forte entre escolaridade materna e renda familiar.
+
+## Questão 7 — Mapa de correlações
+
+```{r}
+#| echo: true
+#| fig-height: 4.6
+dados |>
+  select(peso_nasc, idade_gest, renda_sm, consultas_prenatal, idade_mae) |>
+  cor() |>
+  round(2) |>
+  corrplot(method = "color", addCoef.col = "black",
+           tl.col = "black", tl.srt = 35, number.cex = 0.8)
+```
+
+**Respostas esperadas**
+
+a) Apenas dois pares: `peso_nasc` × `idade_gest` (≈ 0,60) e `renda_sm` × `consultas_prenatal` (≈ 0,64).
+
+b) O par renda × consultas (0,64) merece atenção: se as duas variáveis entrarem juntas em um modelo, parte da informação se sobrepõe (multicolinearidade moderada). Não impede o ajuste, mas exige interpretação cuidadosa.
+
+## Questão 8 — Leitura crítica de um resultado
+
+**Respostas esperadas**
+
+a) Dois erros principais: (i) **confundir correlação com causalidade** — o verbo "comprovar" e o termo "causa" não são sustentados por um coeficiente de correlação; (ii) **usar o p-valor como prova de força** — $p < 0{,}001$ com amostra grande não torna a associação forte (0,38 é moderada) nem causal.
+
+b) Sugestão: *"Observou-se correlação positiva moderada entre consumo de ultraprocessados e IMC ($r = 0{,}38$; $p < 0{,}001$), indicando que maiores consumos se associaram a maiores valores de IMC. O desenho transversal não permite inferir causalidade, e a associação pode ser parcialmente explicada por fatores socioeconômicos e comportamentais não controlados."*
+
+## Questão 9 — Simulação de confundimento
+
+**Respostas esperadas**
+
+a) Três explicações possíveis:
+- **Renda → consultas:** famílias com mais renda conseguem pagar transporte, faltar menos ao trabalho e acessar serviços melhores.
+- **Consultas → renda:** pouco plausível, mas poderia ocorrer se o acompanhamento gerar benefícios sociais.
+- **Terceiro fator:** escolaridade, acesso geográfico e vínculo com a unidade de saúde influenciam as duas variáveis.
+
+b) Um **DAG** ajuda a explicitar as hipóteses (Módulo 5); um desenho longitudinal, com renda medida antes do pré-natal, e o ajuste por confundidores observados (Módulo 6) permitem separar parte dessas explicações.
+
+## Questão 10 — Do resultado ao parágrafo
+
+Exemplo com `peso_nasc` e `idade_gest`:
+
+```{r}
+#| echo: true
+cor.test(dados$peso_nasc, dados$idade_gest) |> broom::tidy()
+```
+
+**Parágrafo-modelo**
+
+> Na coorte estudada (n = 900), o peso ao nascer apresentou correlação linear positiva de forte magnitude com a idade gestacional ($r = 0{,}60$; IC95% 0,56–0,64; $p < 0{,}001$), indicando que recém-nascidos mais prematuros tenderam a apresentar menor peso. A idade gestacional respondeu por cerca de 36% da variação do peso ($r^2 = 0{,}36$). Como se trata de análise bivariada, não é possível separar o efeito da idade gestacional do de outros determinantes — como tabagismo materno e condições socioeconômicas —, o que será abordado nos modelos múltiplos.
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+| Critério | Peso |
+|:---|:---:|
+| Código correto e reprodutível | 30% |
+| Escolha adequada do coeficiente (Pearson ou Spearman) | 20% |
+| Interpretação da direção e da magnitude | 25% |
+| Discussão de limites (causalidade, confundimento, faixa de variação) | 25% |
+:::

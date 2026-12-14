@@ -1,0 +1,340 @@
+---
+title: "Gabarito — Regressão logística múltipla"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 10 · Lista de exercícios"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    code-tools: true
+    code-fold: false
+    embed-resources: false
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+```
+
+```{r helpers}
+#| include: false
+fmt <- function(x, d = 2) {
+  formatC(x, format = "f", digits = d, decimal.mark = ",")
+}
+
+fmt_p <- function(p) {
+  ifelse(p < 0.001, "< 0,001",
+         formatC(p, format = "f", digits = 3, decimal.mark = ","))
+}
+
+tab_or <- function(modelo, variaveis) {
+  tidy(modelo, exponentiate = TRUE, conf.int = TRUE) |>
+    filter(term != "(Intercept)") |>
+    transmute(`Variável` = variaveis,
+              `OR` = fmt(estimate),
+              `IC95%` = paste0(fmt(conf.low), "–", fmt(conf.high)),
+              `Valor de p` = fmt_p(p.value))
+}
+
+modelo_bruto <- glm(baixo_peso ~ prenatal_inadequado, data = dados,
+                    family = binomial)
+modelo_mult <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,
+                   data = dados, family = binomial)
+```
+
+::: {.callout-important}
+## Como usar este gabarito
+A mensagem central do módulo é a comparação entre **bruto e ajustado**. Reproduza os modelos e confira se a sua interpretação explica *por que* a OR caiu, e não apenas *quanto* ela caiu.
+:::
+
+## Questão 1 — Quando o ajuste é necessário
+
+```{r}
+#| echo: true
+tidy(glm(baixo_peso ~ renda_sm, data = dados, family = binomial),
+     exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term == "renda_sm") |>
+  select(term, estimate, conf.low, conf.high, p.value)
+
+dados |>
+  group_by(prenatal_inadequado) |>
+  summarise(n = n(), `Renda média (SM)` = fmt(mean(renda_sm))) |>
+  knitr::kable(align = "lcc")
+```
+
+**Respostas esperadas**
+
+a) Sim: cada salário mínimo adicional associa-se a menor chance de baixo peso, com **OR = 0,69** (IC95% 0,56–0,83; $p < 0{,}001$). A renda é fator de risco para o desfecho.
+
+b) Sim: a renda média é **4,88 SM** entre mulheres com pré-natal adequado e **2,36 SM** entre as com pré-natal inadequado. A renda também prediz a exposição.
+
+c) O DAG mínimo é: **renda → pré-natal inadequado**, **renda → baixo peso** e **pré-natal → baixo peso**. Um confundidor é uma causa comum da exposição e do desfecho. Como a renda baixa aumenta a chance de pré-natal inadequado *e* a de baixo peso, o grupo exposto já chega ao modelo com mais fatores de risco. A OR bruta de 3,26 soma o efeito do pré-natal ao da renda; o ajuste tenta separá-los comparando mulheres com a mesma renda.
+
+## Questão 2 — Interpretando o OR ajustado
+
+```{r}
+#| echo: true
+modelo_aj <- glm(baixo_peso ~ prenatal_inadequado + renda_sm, data = dados,
+                 family = binomial)
+
+tab_or(modelo_aj, c("Pré-natal inadequado", "Renda (por SM)")) |>
+  knitr::kable(align = "lccc")
+```
+
+**Respostas esperadas**
+
+a) Entre mulheres com a **mesma renda familiar**, o pré-natal inadequado associa-se a uma chance 1,86 vez maior de baixo peso (OR = **1,86**; IC95% **0,89–4,31**). O intervalo inclui 1, então a associação não é estatisticamente significativa neste modelo ($p = 0{,}119$).
+
+b) Mantendo o pré-natal constante, cada salário mínimo adicional associa-se a uma redução de cerca de 26% na chance de baixo peso (OR = **0,74**; IC95% 0,59–0,90; $p = 0{,}005$).
+
+c) "Controlado por" sugere que o pesquisador controlou a variável no desenho (pareamento, restrição, randomização). Aqui apenas **ajustamos** estatisticamente por ela, sem garantir que a comparação seja livre de confundimento residual. "Ajustado por" descreve o que foi feito.
+
+## Questão 3 — Modelo com três variáveis
+
+```{r}
+#| echo: true
+tab_or(modelo_mult,
+       c("Pré-natal inadequado", "Renda (por SM)",
+         "Escolaridade média", "Escolaridade superior")) |>
+  knitr::kable(align = "lccc")
+```
+
+**Respostas esperadas**
+
+a) Cinco parâmetros: intercepto, pré-natal, renda e **duas** dummies de escolaridade. Uma variável categórica com $k$ categorias consome $k-1$ parâmetros; a categoria omitida é a referência.
+
+b) `escolaridadeMedio` e `escolaridadeSuperior`, com **Fundamental** como referência.
+
+c) Pré-natal inadequado: OR = **1,83** (0,88–4,23; $p = 0{,}130$). Renda: **0,71** (0,54–0,90; $p = 0{,}007$). Escolaridade média: **1,25** (0,67–2,32; $p = 0{,}479$). Escolaridade superior: **1,26** (0,44–3,25; $p = 0{,}645$).
+
+d) A escolaridade **não** se associa ao baixo peso depois de ajustar pela renda: os dois OR estão próximos de 1 e os IC são largos. O teste conjunto (ver Questão 6) confirma: $\chi^2 = 0{,}53$ com 2 graus de liberdade e $p = 0{,}77$.
+
+## Questão 4 — Bruto x ajustado
+
+```{r}
+#| echo: true
+modelo_renda_aj <- glm(baixo_peso ~ prenatal_inadequado + renda_sm,
+                       data = dados, family = binomial)
+
+linha <- function(modelo, nome) {
+  tidy(modelo, exponentiate = TRUE, conf.int = TRUE) |>
+    filter(term == "prenatal_inadequadoSim") |>
+    transmute(Modelo = nome,
+              OR = fmt(estimate),
+              `IC95%` = paste0(fmt(conf.low), "–", fmt(conf.high)),
+              `Valor de p` = fmt_p(p.value))
+}
+
+bind_rows(
+  linha(modelo_bruto, "Bruto"),
+  linha(modelo_renda_aj, "Ajustado por renda"),
+  linha(modelo_mult, "Ajustado por renda e escolaridade")
+) |>
+  knitr::kable(align = "lccc")
+
+c(bruto = unname(exp(coef(modelo_bruto)[2])),
+  ajustado = unname(exp(coef(modelo_mult)[2])),
+  queda_percentual = 1 - unname(exp(coef(modelo_mult)[2]) /
+                                  exp(coef(modelo_bruto)[2]))) |>
+  round(3)
+```
+
+**Respostas esperadas**
+
+a) Bruto: 3,26 (1,66–7,17); ajustado por renda: 1,86 (0,89–4,31); ajustado por renda e escolaridade: 1,83 (0,88–4,23).
+
+b) A OR cai de 3,26 para 1,83, uma queda de **44%**. Boa parte da associação bruta era explicada pela renda: mulheres com pré-natal inadequado tinham renda média menor, e a renda baixa é fator de risco para baixo peso.
+
+c) O confundimento é **parcial**: a associação não desaparece (OR ainda acima de 1), mas perde significância estatística. O IC95% se desloca para a esquerda e passa a incluir o 1 (0,88–4,23). Ajustar só pela renda já reproduz quase todo o efeito (1,86); a escolaridade acrescenta pouco.
+
+## Questão 5 — Dez eventos por variável
+
+```{r}
+#| echo: true
+eventos <- sum(dados$baixo_peso == "Sim")
+c(eventos = eventos,
+  maximo_variaveis = eventos / 10,
+  parametros_modelo = 4,
+  epv_modelo = eventos / 4) |>
+  round(1)
+```
+
+**Respostas esperadas**
+
+a) 59 ÷ 10 = **5,9**, ou seja, no máximo **5 variáveis** de ajuste (além do intercepto).
+
+b) O modelo tem **4 parâmetros** além do intercepto (pré-natal, renda e duas dummies). EPV = 59 ÷ 4 = **14,8**, acima do mínimo de 10.
+
+c) Com 7 variáveis, EPV = 59 ÷ 7 = **8,4**, abaixo do mínimo. Esperaríamos estimativas instáveis, intervalos de confiança muito largos, possível separação e overfitting: o modelo descreveria bem esta amostra e mal uma nova.
+
+## Questão 6 — Teste da razão de verossimilhanças
+
+```{r}
+#| echo: true
+lrt <- tidy(anova(modelo_bruto, modelo_mult, test = "LRT"))
+
+tibble(
+  Modelo = c("Bruto (pré-natal)", "Múltiplo (+ renda e escolaridade)"),
+  `Deviance residual` = fmt(lrt$residual.deviance, 2),
+  `Graus de liberdade` = lrt$df.residual,
+  `Diferença de deviance` = c("—", fmt(lrt$deviance[2], 2)),
+  `Valor de p` = c("—", fmt_p(lrt$p.value[2]))
+) |>
+  knitr::kable(align = "lcccc")
+
+car::Anova(modelo_mult, test = "LR")
+```
+
+**Respostas esperadas**
+
+a) $H_0$: os coeficientes de renda e das duas dummies de escolaridade são todos iguais a zero, isto é, o modelo bruto é suficiente.
+
+b) $\chi^2 = 10{,}21$, com 3 graus de liberdade e $p = 0{,}017$.
+
+c) Rejeitamos $H_0$: o modelo com renda e escolaridade ajusta significativamente melhor que o bruto. O ganho, porém, vem sobretudo da renda (LRT = 8,31; 1 gl; $p = 0{,}004$); a escolaridade contribui pouco (LRT = 0,53; 2 gl; $p = 0{,}77$).
+
+d) O p-valor de cada coeficiente testa um parâmetro por vez e ignora a estrutura da variável. O LRT compara os modelos como um todo, com todos os parâmetros do bloco simultaneamente, e é o teste adequado para uma variável categórica com mais de duas categorias.
+
+## Questão 7 — Comparando modelos pelo AIC
+
+```{r}
+#| echo: true
+modelo_sem_escolaridade <- glm(baixo_peso ~ prenatal_inadequado + renda_sm,
+                               data = dados, family = binomial)
+
+tibble(
+  Modelo = c("Bruto", "Com renda", "Com renda e escolaridade"),
+  `Parâmetros` = c(2, 3, 5),
+  AIC = fmt(c(AIC(modelo_bruto), AIC(modelo_sem_escolaridade),
+              AIC(modelo_mult)), 1)
+) |>
+  knitr::kable(align = "lccc")
+```
+
+**Respostas esperadas**
+
+a) AIC do bruto = **426,7**; do múltiplo = **422,5**. O múltiplo é menor.
+
+b) O AIC é $-2\log L + 2k$: mede o ajuste do modelo aos dados penalizado pelo número de parâmetros. Menor é melhor porque, entre modelos com ajuste parecido, o AIC prefere o mais simples — o que reduz o risco de overfitting.
+
+c) Porque os desfechos são diferentes (peso em gramas versus baixo peso 0/1) e as funções de verossimilhança não são comparáveis. O AIC só pode ser comparado entre modelos ajustados aos **mesmos dados** e ao **mesmo desfecho**.
+
+d) O modelo com renda tem AIC = **419,0**, ainda menor que 422,5. Pelo AIC, a escolaridade não compensa os dois parâmetros extras — o que é coerente com o LRT da Questão 6. A decisão final, porém, deve seguir o **DAG** e o conhecimento do tema: uma variável pode ser mantida por ser confundidora plausível, mesmo sem melhorar o AIC.
+
+## Questão 8 — Curva ROC e AUC
+
+```{r}
+#| echo: true
+auc <- function(prob, y) {
+  y <- as.integer(y) - 1
+  r <- rank(prob)
+  (sum(r[y == 1]) - sum(seq_len(sum(y)))) / (sum(y) * (length(y) - sum(y)))
+}
+
+c(simples = auc(predict(modelo_bruto, type = "response"), dados$baixo_peso),
+  multiplo = auc(predict(modelo_mult, type = "response"), dados$baixo_peso)) |>
+  round(3)
+```
+
+```{r}
+#| echo: true
+#| fig-height: 4.2
+curva_roc <- function(prob, y) {
+  y <- as.integer(y) - 1
+  cortes <- c(Inf, sort(unique(prob), decreasing = TRUE), -Inf)
+  tibble(corte = cortes) |>
+    mutate(sens = map_dbl(corte, \(c) mean(prob[y == 1] >= c)),
+           espec = map_dbl(corte, \(c) mean(prob[y == 0] < c)))
+}
+
+roc <- bind_rows(
+  curva_roc(predict(modelo_bruto, type = "response"), dados$baixo_peso) |>
+    mutate(modelo = "Bruto"),
+  curva_roc(predict(modelo_mult, type = "response"), dados$baixo_peso) |>
+    mutate(modelo = "Múltiplo")
+)
+
+ggplot(roc, aes(x = 1 - espec, y = sens, colour = modelo)) +
+  geom_step(linewidth = 0.8) +
+  geom_abline(linetype = "dashed", colour = "grey50") +
+  coord_equal() +
+  labs(x = "1 − especificidade", y = "Sensibilidade", colour = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top")
+```
+
+**Respostas esperadas**
+
+a) AUC do bruto = **0,61**; do múltiplo = **0,67**.
+
+b) A AUC é a probabilidade de o modelo atribuir probabilidade maior a um caso do que a um não caso. Em 61% (bruto) e 67% (múltiplo) dos pares caso/não caso a ordenação é correta. O modelo múltiplo discrimina melhor, mas ainda de forma **modesta**. Como o modelo bruto tem só dois valores previstos, sua curva tem um único ponto de corte e aparece como um degrau; a curva do modelo múltiplo mostra o ganho de informação.
+
+c) 0,5 equivale ao acaso (jogar uma moeda); 1,0 seria separação perfeita, com todos os casos acima de todos os não casos.
+
+d) Mede **discriminação** (capacidade de ordenar o risco), não **calibração** (concordância entre a probabilidade prevista e a observada). Um modelo pode ordenar bem e prever probabilidades erradas.
+
+## Questão 9 — Interação
+
+```{r}
+#| echo: true
+modelo_int <- glm(baixo_peso ~ prenatal_inadequado * renda_sm, data = dados,
+                  family = binomial)
+
+tab_or(modelo_int,
+       c("Pré-natal inadequado", "Renda (por SM)",
+         "Interação pré-natal × renda")) |>
+  knitr::kable(align = "lccc")
+```
+
+**Respostas esperadas**
+
+a) `*` inclui os dois efeitos principais e o **produto** entre eles. O termo de interação mede se a OR do pré-natal muda conforme a renda aumenta.
+
+b) OR da interação = **1,02** (IC95% 0,67–1,63; $p = 0{,}938$).
+
+c) Não há evidência de interação: o IC inclui 1 com folga (0,67–1,63) e o p é alto. O modelo com efeitos principais é suficiente e mais fácil de interpretar.
+
+d) Se houvesse interação, apresentaríamos a OR do pré-natal **estratificada por faixa de renda** (por exemplo, terços de renda), com IC de cada estrato, e descreveríamos o padrão: o efeito é maior nas famílias mais pobres ou nas mais ricas? A interação deve ser definida antes da análise, no protocolo.
+
+## Questão 10 — A tabela do seu projeto
+
+O exemplo abaixo usa o modelo desta lista; no seu projeto, aplique o mesmo formato com a sua exposição e os seus confundidores.
+
+```{r}
+#| echo: true
+tab_or(modelo_mult,
+       c("Pré-natal inadequado", "Renda (por SM)",
+         "Escolaridade média", "Escolaridade superior")) |>
+  knitr::kable(
+    align = "lccc",
+    caption = "Baixo peso ao nascer: modelo logístico múltiplo (n = 900; 59 eventos). Referências: pré-natal adequado e escolaridade fundamental."
+  )
+```
+
+**Respostas esperadas**
+
+a) Tabela com uma linha por termo, com OR, IC95% e p (no exemplo, quatro linhas).
+
+b) A nota de rodapé deve informar: n = 900, 59 casos de baixo peso (6,6%), referência "Nao" para pré-natal inadequado e "Fundamental" para escolaridade. A renda é contínua, medida em salários mínimos.
+
+c) **Parágrafo-modelo**
+
+> Na coorte estudada (n = 900; 59 casos de baixo peso), o pré-natal inadequado apresentou OR bruta de 3,26 (IC95% 1,66–7,17) para baixo peso ao nascer. Após ajuste por renda familiar e escolaridade materna, a associação perdeu magnitude e precisão (OR = 1,83; IC95% 0,88–4,23; p = 0,13), sugerindo que parte da associação bruta é explicada pela renda. Cada salário mínimo adicional associou-se a menor chance de baixo peso (OR = 0,71; IC95% 0,54–0,90; p = 0,007), enquanto a escolaridade não manteve associação após o ajuste (p = 0,48 e p = 0,65). Com apenas 59 eventos, as estimativas são imprecisas e o desenho observacional não permite inferência causal.
+
+No seu projeto, verifique ainda: a tabela informa o n e o número de eventos? A referência de cada categórica está declarada? O parágrafo compara bruto e ajustado e discute a precisão? O EPV está respeitado?
+
+::: {.callout-tip}
+## Critérios de correção sugeridos
+| Critério | Peso |
+|:---|:---:|
+| Código correto e reprodutível | 25% |
+| Justificativa do ajuste (confundimento e DAG) | 20% |
+| Interpretação do OR ajustado | 25% |
+| Uso adequado de LRT, AIC e AUC | 20% |
+| Apresentação da tabela e do parágrafo final | 10% |
+:::

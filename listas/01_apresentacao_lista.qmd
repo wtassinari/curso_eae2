@@ -111,7 +111,7 @@ c) Se você encontrasse um registro com `idade_mae = 2` ou `peso_nasc = 250`, o 
 
 a) Calcule a proporção de `baixo_peso`, `prematuro` e `mortalidade_neonatal` iguais a `"Sim"`, em porcentagem com uma casa decimal.
 
-b) Qual é o desfecho mais raro? Por que o número de eventos importa para as análises que virão nos módulos 7 e 8?
+b) Qual é o desfecho mais raro? Por que o número de eventos importa para as análises que virão nos módulos 9 e 10?
 
 c) O que aconteceria com a precisão das estimativas se você quisesse estudar `mortalidade_neonatal` em uma subamostra de 100 crianças?
 

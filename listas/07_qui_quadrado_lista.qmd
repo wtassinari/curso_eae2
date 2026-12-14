@@ -1,0 +1,147 @@
+---
+title: "Lista de exercícios — Qui-quadrado e Fisher"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 7"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    code-fold: false
+    embed-resources: false
+---
+
+::: {.callout-note}
+## Como entregar
+Resolva **todas** as questões em um único script `.R` comentado. Para cada análise, inclua: o código, a saída do R e **um parágrafo interpretando o resultado** em linguagem epidemiológica. Entregue o script e um arquivo `.docx`/`.pdf` com as respostas.
+:::
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (coorte simulada de nascimentos, n = 900). Para carregar:
+
+```r
+library(tidyverse)
+dados <- read_csv("dados/coorte_nascimentos.csv") |>
+  mutate(across(where(is.character), factor))
+```
+
+---
+
+## Questão 1 — A tabela de contingência
+
+Construa a tabela entre `tabagismo` e `baixo_peso`.
+
+a) Apresente a tabela com as marginais (`addmargins()`).
+
+b) Calcule a proporção de baixo peso em cada grupo (`prop.table(..., margin = 1)`). Qual é a diferença em pontos percentuais?
+
+c) Calcule as frequências esperadas. Qual é o menor valor esperado?
+
+---
+
+## Questão 2 — Qui-quadrado com e sem correção
+
+Com a tabela da Questão 1:
+
+a) Rode o qui-quadrado com `correct = TRUE` (padrão do R) e com `correct = FALSE`.
+
+b) Compare os dois $\chi^2$ e os dois p-valores. A decisão ao nível de 5% muda?
+
+c) Explique, em duas frases, o que a correção de Yates faz e por que ela é aplicada por padrão em tabelas 2×2.
+
+---
+
+## Questão 3 — Teste exato e odds ratio
+
+Ainda com a tabela `tabagismo` × `baixo_peso`:
+
+a) Rode `fisher.test()`. Qual é o p-valor? Ele concorda com o qui-quadrado?
+
+b) Calcule a OR à mão ($ad/bc$) e confira com o valor devolvido pelo R.
+
+c) Interprete a OR e seu intervalo de confiança em uma frase.
+
+d) Calcule o V de Cramér. A associação é forte ou fraca?
+
+---
+
+## Questão 4 — A regra dos esperados
+
+Monte a tabela entre `mortalidade_neonatal` e `tabagismo`.
+
+a) Calcule as frequências esperadas. Alguma célula tem esperado abaixo de 5?
+
+b) Rode o qui-quadrado com e sem Yates e o teste de Fisher. Os três concordam?
+
+c) Qual teste você reportaria no artigo? Justifique.
+
+---
+
+## Questão 5 — Do categórico ao contínuo
+
+Monte a tabela entre `sexo` e `baixo_peso`.
+
+a) Calcule as proporções de baixo peso em cada sexo.
+
+b) Rode o qui-quadrado (com e sem Yates) e o teste de Fisher. Qual é a decisão a 5%?
+
+c) No Módulo 2, você comparou o **peso contínuo** entre meninas e meninos com um teste t. Rode esse teste de novo e compare as duas análises: qual pergunta cada uma responde?
+
+---
+
+## Questão 6 — Tabela 3×2
+
+Monte a tabela entre `escolaridade` e `baixo_peso`.
+
+a) Quantos graus de liberdade tem esse teste?
+
+b) Rode o qui-quadrado e reporte $\chi^2$, gl e p.
+
+c) Calcule o V de Cramér. Interprete o resultado junto com o p-valor.
+
+d) O resultado é coerente com o da ANOVA do Módulo 2 (escolaridade × peso contínuo)? Discuta.
+
+---
+
+## Questão 7 — OR a partir de um artigo
+
+Um estudo transversal encontrou os seguintes dados sobre uso de máscara e infecção respiratória em 500 profissionais de saúde:
+
+| | Infecção: sim | Infecção: não |
+|:--|--:|--:|
+| Não usa máscara | 60 | 140 |
+| Usa máscara | 25 | 275 |
+
+a) Calcule a OR de infecção associada a **não usar** máscara.
+
+b) Calcule a diferença de proporções entre os grupos.
+
+c) Interprete a OR em uma frase, no formato de um artigo.
+
+---
+
+## Questão 8 — OR e RR
+
+Em uma população com alta prevalência de hipertensão (40% no grupo não exposto), um estudo encontra RR = 1,5 para um novo fator de risco.
+
+a) Calcule o risco no grupo exposto.
+
+b) Calcule a OR correspondente (use $\text{OR} = \text{RR} \times \dfrac{1-p_0}{1-p_1}$).
+
+c) A OR exagera ou subestima o efeito? O que isso significa para a redação do artigo?
+
+---
+
+## Questão 9 — Leitura crítica
+
+Um colega escreveu: *"O qui-quadrado mostrou p < 0,001 para a associação entre escolaridade e baixo peso, comprovando que a escolaridade protege contra o baixo peso e que a associação é forte."*
+
+a) Identifique pelo menos dois erros.
+
+b) O valor de p foi obtido com Yates ou sem? Como você descobriria?
+
+c) Reescreva a frase de forma estatisticamente correta.
+
+---
+
+## Questão 10 — Do resultado ao parágrafo
+
+Escreva um parágrafo de resultados, no estilo de dissertação, para a associação entre `prenatal_inadequado` e `baixo_peso`, contendo: população e n, proporções por grupo, teste (declarando a versão), OR com IC95%, força da associação (V de Cramér) e uma limitação.

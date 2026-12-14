@@ -1,0 +1,404 @@
+---
+title: "Regressão logística múltipla"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 10"
+author:
+  - name: "Wagner Tassinari"
+    affiliation: "Escola Nacional de Saúde Pública Sergio Arouca · Fiocruz"
+date: "2026"
+date-format: "YYYY"
+format:
+  revealjs:
+    chalkboard:
+      theme: whiteboard
+      buttons: true
+include-after-body:
+  text: |
+    <style>
+    .btn-inicio {
+      position: fixed; top: 12px; left: 14px; z-index: 1000;
+      font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff !important; background: rgba(18,62,90,.88);
+      padding: 8px 14px; border-radius: 999px; text-decoration: none !important;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18); transition: background .15s ease;
+    }
+    .btn-inicio:hover { background: #2C7A6B; }
+    @media print { .btn-inicio { display: none; } }
+    </style>
+    <a class="btn-inicio" href="index.html" title="Voltar à página inicial">&larr; Início</a>
+---
+
+```{r setup}
+#| include: false
+library(tidyverse)
+library(broom)
+
+dados <- read_csv("dados/coorte_nascimentos.csv", show_col_types = FALSE) |>
+  mutate(across(where(is.character), factor))
+tema <- theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold", colour = "#123E5A"))
+```
+
+## Qual problema queremos investigar?
+
+<div class="pergunta">
+
+O efeito do pré-natal inadequado sobre o baixo peso ao nascer **permanece** depois de considerar renda e escolaridade maternas?
+
+</div>
+
+- No modelo simples, o pré-natal inadequado teve OR = 3,26 (IC95% 1,66–7,17).
+- Mas renda baixa se associa ao pré-natal inadequado **e** ao baixo peso.
+- O modelo simples mistura o efeito do pré-natal com o da renda.
+- Queremos a OR do pré-natal entre mulheres com **mesma renda e escolaridade**.
+
+## O que acontece ao ajustar
+
+```{r}
+#| echo: false
+modelo_bruto <- glm(baixo_peso ~ prenatal_inadequado, data = dados,
+                    family = binomial)
+modelo_renda <- glm(baixo_peso ~ renda_sm, data = dados, family = binomial)
+modelo_renda_aj <- glm(baixo_peso ~ prenatal_inadequado + renda_sm,
+                       data = dados, family = binomial)
+modelo_mult <- glm(baixo_peso ~ prenatal_inadequado + renda_sm + escolaridade,
+                   data = dados, family = binomial)
+
+pega <- function(mod) {
+  tidy(mod, exponentiate = TRUE, conf.int = TRUE) |>
+    filter(term == "prenatal_inadequadoSim") |>
+    transmute(OR = estimate, LI = conf.low, LS = conf.high)
+}
+bind_rows(pega(modelo_bruto), pega(modelo_renda_aj), pega(modelo_mult)) |>
+  mutate(Modelo = c("Bruto", "Ajustado por renda",
+                    "Ajustado por renda e escolaridade"), .before = 1) |>
+  mutate(across(c(OR, LI, LS), \(x) formatC(x, format = "f", digits = 2,
+                                            decimal.mark = ","))) |>
+  knitr::kable(col.names = c("Modelo", "OR", "IC95% inf.", "IC95% sup."),
+               align = "lccc")
+```
+
+- A OR cai de **3,26 para 1,83**: cerca de 44% da associação bruta era confundimento.
+- Ajustando só pela renda já se chega a 1,86.
+- No modelo completo, o IC95% (0,88–4,23) passa a incluir o 1.
+- Confundimento **parcial**: parte da associação bruta vinha da renda.
+
+## Ajustando o modelo múltiplo no R
+
+```{r}
+#| echo: true
+modelo_mult <- glm(baixo_peso ~ prenatal_inadequado + renda_sm +
+                     escolaridade,
+                   data = dados, family = binomial)
+
+summary(modelo_mult)$coefficients
+```
+
+- Cada `+` acrescenta uma variável ao modelo.
+- O primeiro termo continua sendo a exposição de interesse.
+- `escolaridade` entra como duas dummies, com Fundamental como referência.
+- O modelo é estimado por máxima verossimilhança, como no Módulo 8.
+
+## Lendo os OR ajustados
+
+```{r}
+#| echo: false
+tabela_or <- function(mod) {
+  tidy(mod, exponentiate = TRUE, conf.int = TRUE) |>
+    filter(term != "(Intercept)") |>
+    transmute(Variável = c("Pré-natal inadequado",
+                           "Renda (por salário mínimo)",
+                           "Escolaridade média", "Escolaridade superior"),
+              OR = formatC(estimate, format = "f", digits = 2,
+                           decimal.mark = ","),
+              `IC95%` = paste0(formatC(conf.low, format = "f", digits = 2,
+                                       decimal.mark = ","),
+                               "–",
+                               formatC(conf.high, format = "f", digits = 2,
+                                       decimal.mark = ",")),
+              `Valor de p` = ifelse(p.value < 0.001, "< 0,001",
+                                    formatC(p.value, format = "f", digits = 3,
+                                            decimal.mark = ",")))
+}
+
+tabela_or(modelo_mult) |>
+  knitr::kable(align = "lccc")
+```
+
+- Pré-natal inadequado: OR = 1,83 (0,88–4,23), p = 0,13.
+- Renda: OR = 0,71 por salário mínimo (0,54–0,90), p = 0,007.
+- Escolaridade média: 1,25 (0,67–2,32); superior: 1,26 (0,44–3,25).
+- Escolaridade não se associa ao baixo peso depois de ajustar pela renda.
+
+## Comparando bruto e ajustado
+
+```{r}
+#| echo: false
+#| include: false
+linha <- function(mod, termo, nome, tipo) {
+  tidy(mod, exponentiate = TRUE, conf.int = TRUE) |>
+    filter(term == termo) |>
+    transmute(variavel = nome, modelo = tipo,
+              OR = estimate, li = conf.low, ls = conf.high)
+}
+
+floresta <- bind_rows(
+  linha(modelo_bruto, "prenatal_inadequadoSim", "Pré-natal inadequado", "Bruto"),
+  linha(modelo_mult, "prenatal_inadequadoSim", "Pré-natal inadequado", "Ajustado"),
+  linha(modelo_renda, "renda_sm", "Renda (por SM)", "Bruto"),
+  linha(modelo_mult, "renda_sm", "Renda (por SM)", "Ajustado"),
+  linha(modelo_mult, "escolaridadeMedio", "Escolaridade média", "Ajustado"),
+  linha(modelo_mult, "escolaridadeSuperior", "Escolaridade superior", "Ajustado")
+) |>
+  mutate(variavel = factor(variavel,
+                           levels = rev(c("Pré-natal inadequado", "Renda (por SM)",
+                                          "Escolaridade média", "Escolaridade superior"))))
+```
+
+::: {.columns}
+::: {.column width="40%"}
+
+```{r}
+#| echo: true
+#| fig.show: 'hide'
+ggplot(floresta, aes(OR, variavel, colour = modelo)) +
+  geom_vline(xintercept = 1, linetype = "dashed",
+             colour = "grey50") +
+  geom_pointrange(aes(xmin = li, xmax = ls),
+                  position = position_dodge(0.5),
+                  size = 0.4) +
+  scale_x_log10() +
+  labs(x = "OR (escala logarítmica)", y = NULL,
+       colour = NULL) +
+  tema + theme(legend.position = "top")
+```
+
+:::
+::: {.column width="60%"}
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 4.4
+ggplot(floresta, aes(OR, variavel, colour = modelo)) +
+  geom_vline(xintercept = 1, linetype = "dashed",
+             colour = "grey50") +
+  geom_pointrange(aes(xmin = li, xmax = ls),
+                  position = position_dodge(0.5),
+                  size = 0.4) +
+  scale_x_log10() +
+  labs(x = "OR (escala logarítmica)", y = NULL,
+       colour = NULL) +
+  tema + theme(legend.position = "top")
+```
+
+:::
+:::
+
+## Interação: o efeito muda com a renda?
+
+```{r}
+#| echo: true
+modelo_int <- glm(baixo_peso ~ prenatal_inadequado * renda_sm,
+                  data = dados, family = binomial)
+
+tidy(modelo_int, exponentiate = TRUE, conf.int = TRUE) |>
+  filter(term != "(Intercept)") |>
+  transmute(termo = term,
+            OR = round(estimate, 2),
+            LI = round(conf.low, 2),
+            LS = round(conf.high, 2),
+            p = round(p.value, 3)) |>
+  knitr::kable(align = "lrrrr")
+```
+
+- `*` inclui os dois efeitos principais **e** o produto entre eles.
+- O termo de interação mede se a OR do pré-natal muda com a renda.
+- Resultado: OR = 1,02 (0,67–1,63), p = 0,94: nenhuma evidência de interação.
+- Sem interação, o modelo com efeitos principais é suficiente.
+
+## Quais variáveis colocar no modelo?
+
+```{r}
+#| echo: true
+n_eventos <- sum(dados$baixo_peso == "Sim")
+c(eventos = n_eventos, maximo_10epv = n_eventos / 10,
+  epv_modelo = n_eventos / 4) |>
+  round(1)
+```
+
+- Quem decide o que entra é o **DAG** e o conhecimento do tema, não o p-valor.
+- Seleção passo a passo (stepwise) distorce OR, IC e p-valor: evite.
+- Regra prática: pelo menos **10 eventos por parâmetro** (EPV).
+- Temos 59 casos de baixo peso: cabem até 5 parâmetros.
+- O modelo usa 4 (pré-natal, renda e duas dummies): EPV = 14,8.
+
+## Avaliando o ajuste: deviance e AIC
+
+```{r}
+#| echo: true
+AIC(modelo_bruto, modelo_mult)
+anova(modelo_bruto, modelo_mult, test = "Chisq")
+```
+
+- A **deviance** mede o quanto falta para o modelo reproduzir os dados: menor é melhor.
+- O **AIC** soma deviance e penalidade pelo número de parâmetros: menor é melhor.
+- `anova()` compara modelos aninhados: aqui, 10,2 com 3 graus de liberdade.
+- p = 0,017: o modelo com renda e escolaridade ajusta melhor que o bruto.
+
+## Discriminação: a AUC
+
+```{r}
+#| echo: true
+auc <- function(prob, y) {
+  y <- as.integer(y) - 1
+  r <- rank(prob)
+  (sum(r[y == 1]) - sum(seq_len(sum(y)))) / (sum(y) * (length(y) - sum(y)))
+}
+
+c(simples = auc(predict(modelo_bruto, type = "response"), dados$baixo_peso),
+  multiplo = auc(predict(modelo_mult, type = "response"), dados$baixo_peso)) |>
+  round(3)
+```
+
+- A AUC é a chance de o modelo dar probabilidade maior a um caso do que a um não caso.
+- 0,5 é o acaso (moeda); 1,0 seria separação perfeita.
+- Passamos de 0,61 para 0,67: ganho real, mas discriminação ainda modesta.
+- Desfechos raros e multifatoriais costumam ter AUC baixa.
+
+## A curva ROC
+
+::: {.columns}
+::: {.column width="45%"}
+
+- Cada ponto da curva é um ponto de corte diferente.
+- A área sob a curva é a AUC.
+- A figura é **ilustrativa** (AUC 0,76 de um exemplo): a nossa é 0,67.
+- Quanto mais a curva sobe para o canto superior esquerdo, melhor.
+- AUC mede discriminação, não calibração.
+
+:::
+::: {.column width="55%"}
+
+![Curva ROC ilustrativa: exemplo didático, não é o resultado da coorte.](images/fig_roc.png){height="400px"}
+
+:::
+:::
+
+## Calibração: previsto x observado
+
+```{r}
+#| echo: false
+#| include: false
+calib <- dados |>
+  mutate(previsto = predict(modelo_mult, type = "response"),
+         decil = ntile(previsto, 10)) |>
+  group_by(decil) |>
+  summarise(previsto = mean(previsto),
+            observado = mean(baixo_peso == "Sim"))
+```
+
+::: {.columns}
+::: {.column width="52%"}
+
+```{r}
+#| echo: true
+#| fig.show: 'hide'
+ggplot(calib, aes(previsto, observado)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed",
+              colour = "grey50") +
+  geom_point(colour = "#123E5A", size = 3) +
+  geom_line(colour = "#2C7A6B") +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Probabilidade prevista (decil)",
+       y = "Proporção observada") +
+  tema
+```
+
+- Cada ponto é um décimo da amostra, ordenado pela probabilidade prevista.
+- Perto da linha tracejada: o modelo acerta o nível de risco.
+- Aqui os pontos acompanham a diagonal: calibração razoável.
+
+:::
+::: {.column width="48%"}
+
+```{r}
+#| echo: false
+#| fig-width: 5.5
+#| fig-height: 4.2
+ggplot(calib, aes(previsto, observado)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed",
+              colour = "grey50") +
+  geom_point(colour = "#123E5A", size = 3) +
+  geom_line(colour = "#2C7A6B") +
+  scale_x_continuous(labels = scales::percent) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(x = "Probabilidade prevista (decil)",
+       y = "Proporção observada") +
+  tema
+```
+
+:::
+:::
+
+## Diagnóstico e problemas comuns
+
+- **Separação:** um preditor separa casos e não casos; a OR tende ao infinito.
+- **Células vazias:** nenhum evento em uma categoria; IC enorme e instável.
+- **Influência:** poucos pontos podem puxar a OR; olhe resíduos de Pearson e deviance.
+- **Colinearidade:** renda e consultas de pré-natal têm r = 0,64; efeitos ficam instáveis.
+- **Overfitting:** muitos parâmetros para poucos eventos; o modelo decora a amostra.
+
+::: {.callout-tip}
+## Rotina de conferência
+1. Conte os eventos. 2. Cheque células vazias. 3. Olhe AIC e AUC. 4. Verifique calibração. 5. Só então interprete.
+:::
+
+## Apresentando os resultados
+
+```{r}
+#| echo: false
+tabela_or(modelo_mult) |>
+  knitr::kable(align = "lccc",
+               caption = "Baixo peso ao nascer: modelo logístico múltiplo (n = 900; 59 eventos).")
+```
+
+- Uma tabela assim basta para o artigo: OR, IC95% e p.
+- Diga sempre qual é a **referência** de cada variável categórica.
+- Informe o **n** e o **número de eventos**.
+- Ajuste por variáveis definidas antes da análise (pelo DAG).
+
+## Como escrever o resultado
+
+<div class="pergunta">
+
+Após ajuste por renda e escolaridade, a associação entre pré-natal inadequado e baixo peso ao nascer perdeu magnitude: a OR caiu de 3,26 (IC95% 1,66–7,17) para **1,83 (IC95% 0,88–4,23; p = 0,13)**. Cada salário mínimo adicional associou-se a menor chance de baixo peso (**OR = 0,71; IC95% 0,54–0,90; p = 0,007**), enquanto a escolaridade não manteve associação (p = 0,48 e p = 0,65). Os achados sugerem que parte da associação bruta é explicada pela renda; com 59 casos, a precisão é limitada.
+
+</div>
+
+- Comece pelo modelo, diga o que foi ajustado.
+- Compare bruto e ajustado: a queda é a mensagem.
+- Reporte OR, IC95% e p de **cada** termo relevante.
+
+## Exercícios
+
+1. Ajuste `baixo_peso ~ prenatal_inadequado + tabagismo`. A OR do pré-natal muda muito?
+2. Troque `escolaridade` por `consultas_prenatal` no modelo. O que acontece com a OR da renda?
+3. Compare o AIC do modelo sem escolaridade com o do modelo completo (422,5). Vale manter escolaridade?
+4. Calcule a AUC de um modelo só com `renda_sm` e compare com 0,67.
+5. Repita a análise para `mortalidade_neonatal` (22 eventos): quantos parâmetros a regra EPV permite?
+
+## Resumo do módulo
+
+- A regressão logística múltipla estima a OR de cada variável **ajustada** pelas demais.
+- Comparar bruto e ajustado mostra quanto da associação é **confundimento**.
+- Interação se testa com `*`; sem evidência, ficam os efeitos principais.
+- AIC, AUC e calibração avaliam o modelo; **EPV** evita o overfitting.
+- Variáveis entram pelo **DAG** e pelo conhecimento do tema, não por p-valor.
+
+<div class="pergunta">
+
+**Próximo módulo (11):** como levar essa análise da tela do R até a **dissertação** — tabelas, figuras e a redação dos resultados.
+
+</div>

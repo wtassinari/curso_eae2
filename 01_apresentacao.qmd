@@ -53,15 +53,16 @@ Na EAE I você aprendeu a **descrever** uma população: médias, proporções, 
 - A dissertação raramente pergunta "qual a média?"; pergunta "o que aumenta o risco?".
 - Modelos comparam grupos, estimam efeitos e ajustam por confundidores.
 
-## O que vamos estudar: da correlação ao ajuste
+## O que vamos estudar: da comparação de médias ao ajuste
 
 | Módulo | Tema | Pergunta epidemiológica |
 |:---:|:---|:---|
 | 1 | Apresentação da disciplina | Descrever não basta: como começar a modelar? |
-| 2 | Correlação | Duas medidas numéricas caminham juntas? |
-| 3 | Regressão linear simples | Quanto o peso muda por semana de gestação? |
-| 4 | DAGs | Quais variáveis ajustar — e quais não ajustar? |
-| 5 | Regressão linear múltipla | Qual o efeito de cada fator, controlando os demais? |
+| 2 | ANOVA: do teste t à análise de variância | A média do peso difere entre os grupos de escolaridade? |
+| 3 | Correlação | Duas medidas numéricas caminham juntas? |
+| 4 | Regressão linear simples | Quanto o peso muda por semana de gestação? |
+| 5 | DAGs | Quais variáveis ajustar — e quais não ajustar? |
+| 6 | Regressão linear múltipla | Qual o efeito de cada fator, controlando os demais? |
 
 <div class="miudo" style="margin-top: 0.8em">
 
@@ -69,18 +70,19 @@ O fio condutor é sempre o mesmo: primeiro a pergunta, depois o método, depois 
 
 </div>
 
-## O que vamos estudar: desfechos binários e síntese
+## O que vamos estudar: desfechos categóricos e síntese
 
 | Módulo | Tema | Pergunta epidemiológica |
 |:---:|:---|:---|
-| 6 | Máxima verossimilhança | Como o R estima um modelo para desfecho binário? |
-| 7 | Regressão logística simples | Qual o OR bruto entre pré-natal e baixo peso? |
-| 8 | Regressão logística múltipla | O que sobra depois de ajustar por renda? |
-| 9 | Da análise à dissertação | Como transformar tudo isso em texto e tabela? |
+| 7 | Qui-quadrado e teste de Fisher | A proporção de baixo peso difere entre expostos e não expostos? |
+| 8 | Máxima verossimilhança | Como o R estima um modelo para desfecho binário? |
+| 9 | Regressão logística simples | Qual o OR bruto entre pré-natal e baixo peso? |
+| 10 | Regressão logística múltipla | O que sobra depois de ajustar por renda? |
+| 11 | Da análise à dissertação | Como transformar tudo isso em texto e tabela? |
 
 <div class="miudo" style="margin-top: 0.8em">
 
-Os módulos 6 a 8 tratam do desfecho binário — o mais comum em epidemiologia: doente ou não, óbito ou não.
+O módulo 7 faz a ponte para o desfecho categórico; os módulos 8 a 10 tratam do desfecho binário — o mais comum em epidemiologia: doente ou não, óbito ou não.
 
 </div>
 
@@ -245,6 +247,6 @@ Peça a um colega para rodar seu script do zero. Se funcionar sem você explicar
 
 <div class="pergunta">
 
-**Próximo módulo:** a correlação — como saber, antes de qualquer modelo, se duas variáveis numéricas caminham juntas.
+**Próximo módulo:** a ANOVA — como comparar a média de um desfecho contínuo entre **três ou mais** grupos, sem inflar o risco de falso positivo.
 
 </div>

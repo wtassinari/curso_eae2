@@ -1,0 +1,143 @@
+---
+title: "Lista de exercícios — DAGs"
+subtitle: "Estatística Aplicada à Epidemiologia II · Módulo 5"
+author: "Prof. Wagner Tassinari · ENSP/Fiocruz"
+date: "2026"
+format:
+  html:
+    toc: false
+    embed-resources: false
+---
+
+::: {.callout-note}
+## Como entregar
+Para as questões que pedem desenho, você pode enviar **foto do DAG feito à mão** ou a figura gerada no R. Para as questões com código, entregue o script comentado e a saída. Explique **cada seta** que você desenhar: ela precisa de justificativa (biológica, clínica ou de literatura).
+
+Lembre-se do enquadramento do módulo: em Epidemiologia, o DAG é a **representação gráfica do modelo conceitual e teórico dos possíveis determinantes de um desfecho no processo saúde-doença**. Ele é construído antes da análise, a partir da literatura e dos mecanismos conhecidos — não é extraído dos dados.
+:::
+
+**Pacotes necessários:** `dagitty` e `ggdag`.
+
+```r
+install.packages(c("dagitty", "ggdag"))
+```
+
+**Base de dados:** `dados/coorte_nascimentos.csv` (n = 900).
+
+---
+
+## Questão 1 — Reconhecendo estruturas
+
+Para cada estrutura abaixo, diga se é **confundidor**, **mediador** ou **colisor** e se a variável do meio deve ou não ser ajustada:
+
+a) Renda familiar → tabagismo; renda familiar → baixo peso; tabagismo → baixo peso.
+
+b) Pré-natal inadequado → prematuridade; prematuridade → baixo peso; pré-natal inadequado → baixo peso.
+
+c) Idade gestacional → internação em UTI neonatal; baixo peso → internação em UTI neonatal.
+
+---
+
+## Questão 2 — Primeiro DAG
+
+Desenhe um DAG para a pergunta: **"a poluição do ar aumenta a internação por asma em crianças?"**
+
+Considere, no mínimo, as variáveis: poluição do ar, internação por asma, renda familiar, tabagismo passivo e idade da criança.
+
+a) Desenhe o DAG (à mão ou no R).
+
+b) Justifique cada seta em uma frase.
+
+c) Identifique confundidores, mediadores e colisores (se houver).
+
+---
+
+## Questão 3 — Escrevendo o DAG no R
+
+Escreva no R o DAG da Questão 2 com `dagitty()` e desenhe com `ggdag()`.
+
+a) Cole o código.
+
+b) Rode `adjustmentSets()` e cole a saída.
+
+c) Interprete a saída: quais variáveis você incluiria no modelo?
+
+---
+
+## Questão 4 — O DAG do tabagismo
+
+Usando a base da coorte, considere a pergunta: **"o tabagismo materno reduz o peso ao nascer?"**
+
+Variáveis disponíveis: `tabagismo`, `peso_nasc`, `renda_sm`, `escolaridade`, `idade_mae`, `consultas_prenatal`, `prematuro`.
+
+a) Desenhe o DAG com essas variáveis.
+
+b) Classifique cada variável como confundidor, mediador, colisor ou "neutra" (não afeta o problema).
+
+c) Qual é o conjunto mínimo de ajuste?
+
+---
+
+## Questão 5 — Mediador na prática
+
+Com a base da coorte:
+
+```r
+library(tidyverse)
+dados <- read_csv("dados/coorte_nascimentos.csv") |>
+  mutate(across(where(is.character), factor))
+
+# Modelo A: sem o mediador
+glm(baixo_peso ~ prenatal_inadequado + renda_sm, data = dados, family = binomial)
+
+# Modelo B: com o mediador (prematuridade)
+glm(baixo_peso ~ prenatal_inadequado + renda_sm + prematuro, data = dados, family = binomial)
+```
+
+a) Compare os OR do pré-natal inadequado nos dois modelos.
+
+b) Por que o OR muda tanto ao incluir `prematuro`?
+
+c) Qual dos dois modelos responde à pergunta "o pré-natal inadequado aumenta a chance de baixo peso?" Justifique.
+
+---
+
+## Questão 6 — Colisor
+
+Um pesquisador estuda apenas crianças **internadas** em uma unidade hospitalar e encontra associação entre "ter asma" e "ter desnutrição".
+
+a) Desenhe um DAG em que a internação seja um colisor.
+
+b) Explique por que a associação pode ser espúria.
+
+c) Que consequência isso tem para estudos que recrutam apenas pacientes internados?
+
+---
+
+## Questão 7 — Do DAG ao modelo
+
+Com o conjunto de ajuste da Questão 4:
+
+a) Ajuste dois modelos lineares: `peso_nasc ~ tabagismo` (bruto) e `peso_nasc ~ tabagismo + <conjunto de ajuste>`.
+
+b) Extraia os coeficientes do tabagismo com `broom::tidy()` e compare.
+
+c) O coeficiente mudou muito? O que isso sugere sobre o confundimento?
+
+---
+
+## Questão 8 — Comunicação
+
+Escreva o parágrafo da seção **métodos** que apresenta o DAG do seu estudo (Questão 4), incluindo: como o DAG foi construído, quais variáveis foram tratadas como confundidores, quais foram excluídas do ajuste (mediadores/colisores) e por quê.
+
+---
+
+## Questão 9 — O DAG como modelo conceitual do processo saúde-doença
+
+a) Explique, em um parágrafo, por que o DAG é considerado o **modelo conceitual e teórico dos possíveis determinantes** de um desfecho, e não um modelo estatístico.
+
+b) Organize os determinantes do **baixo peso ao nascer** em três níveis — distal (contexto socioeconômico), intermediário (cuidado e comportamento) e proximal (biológico) — indicando três variáveis em cada nível.
+
+c) Como o modelo teórico de determinação social da saúde ou o modelo de causas suficientes e componentes de Rothman ajudam a justificar as setas do seu DAG?
+
+d) Escolha um desfecho do seu projeto de dissertação ou tese e esboce, em texto, o modelo teórico de determinantes antes de desenhar o DAG.
