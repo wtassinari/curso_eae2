@@ -231,8 +231,8 @@ Wagner Tassinari
 <li>Modelos comparam grupos, estimam efeitos e ajustam por confundidores.</li>
 </ul>
 </section>
-<section id="o-que-vamos-estudar-da-correlação-ao-ajuste" class="slide level2">
-<h2>O que vamos estudar: da correlação ao ajuste</h2>
+<section id="o-que-vamos-estudar-da-comparação-de-médias-ao-ajuste" class="slide level2">
+<h2>O que vamos estudar: da comparação de médias ao ajuste</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 38%">
@@ -254,21 +254,26 @@ Wagner Tassinari
 </tr>
 <tr class="even">
 <td style="text-align: center;">2</td>
-<td style="text-align: left;">Correlação</td>
-<td style="text-align: left;">Duas medidas numéricas caminham juntas?</td>
+<td style="text-align: left;">ANOVA: do teste t à análise de variância</td>
+<td style="text-align: left;">A média do peso difere entre os grupos de escolaridade?</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">3</td>
-<td style="text-align: left;">Regressão linear simples</td>
-<td style="text-align: left;">Quanto o peso muda por semana de gestação?</td>
+<td style="text-align: left;">Correlação</td>
+<td style="text-align: left;">Duas medidas numéricas caminham juntas?</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">4</td>
-<td style="text-align: left;">DAGs</td>
-<td style="text-align: left;">Quais variáveis ajustar — e quais não ajustar?</td>
+<td style="text-align: left;">Regressão linear simples</td>
+<td style="text-align: left;">Quanto o peso muda por semana de gestação?</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">5</td>
+<td style="text-align: left;">DAGs</td>
+<td style="text-align: left;">Quais variáveis ajustar — e quais não ajustar?</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">6</td>
 <td style="text-align: left;">Regressão linear múltipla</td>
 <td style="text-align: left;">Qual o efeito de cada fator, controlando os demais?</td>
 </tr>
@@ -278,8 +283,8 @@ Wagner Tassinari
 <p>O fio condutor é sempre o mesmo: primeiro a pergunta, depois o método, depois o R, por fim a interpretação.</p>
 </div>
 </section>
-<section id="o-que-vamos-estudar-desfechos-binários-e-síntese" class="slide level2">
-<h2>O que vamos estudar: desfechos binários e síntese</h2>
+<section id="o-que-vamos-estudar-desfechos-categóricos-e-síntese" class="slide level2">
+<h2>O que vamos estudar: desfechos categóricos e síntese</h2>
 <table class="caption-top">
 <colgroup>
 <col style="width: 38%">
@@ -295,29 +300,34 @@ Wagner Tassinari
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: center;">6</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: left;">Qui-quadrado e teste de Fisher</td>
+<td style="text-align: left;">A proporção de baixo peso difere entre expostos e não expostos?</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">8</td>
 <td style="text-align: left;">Máxima verossimilhança</td>
 <td style="text-align: left;">Como o R estima um modelo para desfecho binário?</td>
 </tr>
-<tr class="even">
-<td style="text-align: center;">7</td>
+<tr class="odd">
+<td style="text-align: center;">9</td>
 <td style="text-align: left;">Regressão logística simples</td>
 <td style="text-align: left;">Qual o OR bruto entre pré-natal e baixo peso?</td>
 </tr>
-<tr class="odd">
-<td style="text-align: center;">8</td>
+<tr class="even">
+<td style="text-align: center;">10</td>
 <td style="text-align: left;">Regressão logística múltipla</td>
 <td style="text-align: left;">O que sobra depois de ajustar por renda?</td>
 </tr>
-<tr class="even">
-<td style="text-align: center;">9</td>
+<tr class="odd">
+<td style="text-align: center;">11</td>
 <td style="text-align: left;">Da análise à dissertação</td>
 <td style="text-align: left;">Como transformar tudo isso em texto e tabela?</td>
 </tr>
 </tbody>
 </table>
 <div class="miudo" style="margin-top: 0.8em">
-<p>Os módulos 6 a 8 tratam do desfecho binário — o mais comum em epidemiologia: doente ou não, óbito ou não.</p>
+<p>O módulo 7 faz a ponte para o desfecho categórico; os módulos 8 a 10 tratam do desfecho binário — o mais comum em epidemiologia: doente ou não, óbito ou não.</p>
 </div>
 </section>
 <section id="as-quatro-perguntas-de-toda-análise" class="slide level2">
@@ -614,7 +624,7 @@ $ mortalidade_neonatal &lt;fct&gt; Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao, Nao, 
 <li>R + Quarto + script comentado = análise reprodutível.</li>
 </ul>
 <div class="pergunta">
-<p><strong>Próximo módulo:</strong> a correlação — como saber, antes de qualquer modelo, se duas variáveis numéricas caminham juntas.</p>
+<p><strong>Próximo módulo:</strong> a ANOVA — como comparar a média de um desfecho contínuo entre <strong>três ou mais</strong> grupos, sem inflar o risco de falso positivo.</p>
 </div>
 
 

@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>9&nbsp; Regressão logística simples – Estatística Aplicada à Epidemiologia II</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./10_regressao_logistica_multipla.html" rel="next">
+<link href="./08_maxima_verossimilhanca.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a8a6ca4c8ce1454daca6d4a47298b5b0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+</head>
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./09_regressao_logistica_simples.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Estatística Aplicada à Epidemiologia II</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://wtassinari.github.io/curso_eae2/" title="Página inicial do curso" class="quarto-navigation-tool px-1" aria-label="Página inicial do curso"><i class="bi bi-house-fill"></i></a>
+    <a href="https://github.com/wtassinari" title="Código fonte" class="quarto-navigation-tool px-1" aria-label="Código fonte"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_apresentacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Apresentação da disciplina</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ANOVA: do teste t à análise de variância</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_correlacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_regressao_linear_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Regressão linear simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">DAGs: o modelo conceitual dos determinantes do desfecho</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_regressao_linear_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Regressão linear múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_qui_quadrado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Qui-quadrado e teste exato de Fisher</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_maxima_verossimilhanca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Introdução à máxima verossimilhança</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_regressao_logistica_simples.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_regressao_logistica_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_sintese.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span></span></a>
+  </div>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Índice</h2>
+   
+  <ul>
+<li><a href="#qual-problema-queremos-resolver" id="toc-qual-problema-queremos-resolver" class="nav-link active" data-scroll-target="#qual-problema-queremos-resolver"><span class="header-section-number">9.1</span> Qual problema queremos resolver?</a></li>
+  <li><a href="#por-que-uma-reta-n%C3%A3o-resolve" id="toc-por-que-uma-reta-não-resolve" class="nav-link" data-scroll-target="#por-que-uma-reta-n%C3%A3o-resolve"><span class="header-section-number">9.2</span> Por que uma reta não resolve</a></li>
+  <li><a href="#probabilidade-chance-e-raz%C3%A3o-de-chances" id="toc-probabilidade-chance-e-razão-de-chances" class="nav-link" data-scroll-target="#probabilidade-chance-e-raz%C3%A3o-de-chances"><span class="header-section-number">9.3</span> Probabilidade, chance e razão de chances</a></li>
+  <li><a href="#a-curva-log%C3%ADstica-e-o-logito" id="toc-a-curva-logística-e-o-logito" class="nav-link" data-scroll-target="#a-curva-log%C3%ADstica-e-o-logito"><span class="header-section-number">9.4</span> A curva logística e o logito</a></li>
+  <li><a href="#matem%C3%A1tica-sem-susto" id="toc-matemática-sem-susto" class="nav-link" data-scroll-target="#matem%C3%A1tica-sem-susto"><span class="header-section-number">9.5</span> Matemática sem susto</a></li>
+  <li>
+<a href="#como-fazer-no-r" id="toc-como-fazer-no-r" class="nav-link" data-scroll-target="#como-fazer-no-r"><span class="header-section-number">9.6</span> Como fazer no R</a>
+  <ul class="collapse">
+<li><a href="#conferindo-a-conta-da-tabela-2x2" id="toc-conferindo-a-conta-da-tabela-2x2" class="nav-link" data-scroll-target="#conferindo-a-conta-da-tabela-2x2"><span class="header-section-number">9.6.1</span> Conferindo a conta da tabela 2x2</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#interpretando-a-sa%C3%ADda" id="toc-interpretando-a-saída" class="nav-link" data-scroll-target="#interpretando-a-sa%C3%ADda"><span class="header-section-number">9.7</span> Interpretando a saída</a>
+  <ul class="collapse">
+<li><a href="#a-magnitude-326-vezes-a-chance" id="toc-a-magnitude-326-vezes-a-chance" class="nav-link" data-scroll-target="#a-magnitude-326-vezes-a-chance"><span class="header-section-number">9.7.1</span> A magnitude: 3,26 vezes a chance</a></li>
+  <li><a href="#a-precis%C3%A3o-o-intervalo-de-confian%C3%A7a" id="toc-a-precisão-o-intervalo-de-confiança" class="nav-link" data-scroll-target="#a-precis%C3%A3o-o-intervalo-de-confian%C3%A7a"><span class="header-section-number">9.7.2</span> A precisão: o intervalo de confiança</a></li>
+  <li><a href="#o-p-valor-e-o-que-ele-n%C3%A3o-diz" id="toc-o-p-valor-e-o-que-ele-não-diz" class="nav-link" data-scroll-target="#o-p-valor-e-o-que-ele-n%C3%A3o-diz"><span class="header-section-number">9.7.3</span> O p-valor e o que ele não diz</a></li>
+  <li><a href="#or-n%C3%A3o-%C3%A9-risco-relativo" id="toc-or-não-é-risco-relativo" class="nav-link" data-scroll-target="#or-n%C3%A3o-%C3%A9-risco-relativo"><span class="header-section-number">9.7.4</span> OR não é risco relativo</a></li>
+  </ul>
+</li>
+  <li><a href="#cuidados-pressupostos-e-erros-comuns" id="toc-cuidados-pressupostos-e-erros-comuns" class="nav-link" data-scroll-target="#cuidados-pressupostos-e-erros-comuns"><span class="header-section-number">9.8</span> Cuidados, pressupostos e erros comuns</a></li>
+  <li><a href="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o" id="toc-ligação-com-a-dissertação" class="nav-link" data-scroll-target="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o"><span class="header-section-number">9.9</span> Ligação com a dissertação</a></li>
+  <li>
+<a href="#exerc%C3%ADcios" id="toc-exercícios" class="nav-link" data-scroll-target="#exerc%C3%ADcios"><span class="header-section-number">9.10</span> Exercícios</a>
+  <ul class="collapse">
+<li><a href="#resumo-do-cap%C3%ADtulo" id="toc-resumo-do-capítulo" class="nav-link" data-scroll-target="#resumo-do-cap%C3%ADtulo"><span class="header-section-number">9.10.1</span> Resumo do capítulo</a></li>
+  </ul>
+</li>
+  <li><a href="#para-saber-mais" id="toc-para-saber-mais" class="nav-link" data-scroll-target="#para-saber-mais"><span class="header-section-number">9.11</span> Para saber mais</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/wtassinari/edit/main/09_regressao_logistica_simples.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title">
+<span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressão logística simples</span>
+</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="qual-problema-queremos-resolver" class="level2" data-number="9.1"><h2 data-number="9.1" class="anchored" data-anchor-id="qual-problema-queremos-resolver">
+<span class="header-section-number">9.1</span> Qual problema queremos resolver?</h2>
+<p>Em uma maternidade pública que acompanha cerca de 900 nascimentos, a equipe de vigilância em saúde observa um grupo de recém-nascidos com peso abaixo de 2.500 g. O baixo peso ao nascer é um dos desfechos mais usados em epidemiologia perinatal, porque se associa a mortalidade neonatal, a internação prolongada e a atraso no desenvolvimento. A pergunta que a equipe faz é bem concreta: <strong>o pré-natal inadequado aumenta a chance de o bebê nascer com baixo peso?</strong></p>
+<p>A base registra, para cada mulher, o número de consultas de pré-natal. O critério adotado segue a recomendação do Ministério da Saúde, de pelo menos seis consultas. Das 900 mulheres da coorte, 580 fizeram de zero a cinco consultas e foram classificadas com <strong>pré-natal inadequado</strong> (64,4%). O desfecho é binário: <code>baixo_peso</code> vale Sim ou Não, e 59 bebês (6,6%) nasceram abaixo de 2.500 g.</p>
+<div class="pergunta">
+<p><strong>Pergunta do capítulo:</strong> a probabilidade de baixo peso ao nascer é maior entre bebês de mulheres com pré-natal inadequado? Quanto maior, e com que precisão conseguimos estimar essa diferença em uma coorte de 900 nascimentos?</p>
+</div>
+<p>A resposta tem duas partes. A primeira é a <strong>magnitude</strong> da associação: quanto a chance de baixo peso sobe quando o pré-natal é inadequado. A segunda é a <strong>incerteza</strong> dessa estimativa: o quanto o número mudaria se repetíssemos o estudo com outra amostra de 900 nascimentos. A regressão logística entrega as duas coisas ao mesmo tempo, na forma de uma razão de chances e de um intervalo de confiança.</p>
+<p>No Capítulo 8 vimos de onde vêm os coeficientes de um modelo. O R não adivinha: ele procura os valores que tornam os dados observados mais plausíveis, ou seja, maximiza a verossimilhança. Na regressão linear, essa busca equivale a minimizar a soma dos resíduos ao quadrado, e o comando é <code><a href="https://rdrr.io/r/stats/lm.html">lm()</a></code>. Com um desfecho 0/1, essa equivalência deixa de valer, e o R passa a maximizar a verossimilhança <strong>binomial</strong>, pelo comando <code><a href="https://rdrr.io/r/stats/glm.html">glm()</a></code>. Por isso o capítulo começa mostrando o que a reta não consegue fazer.</p>
+</section><section id="por-que-uma-reta-não-resolve" class="level2" data-number="9.2"><h2 data-number="9.2" class="anchored" data-anchor-id="por-que-uma-reta-não-resolve">
+<span class="header-section-number">9.2</span> Por que uma reta não resolve</h2>
+<p>A tentação natural é usar a regressão linear do Capítulo 4, tratando “Sim” como 1 e “Não” como 0. O modelo ajustaria uma reta que prevê a <strong>média</strong> de 0 e 1, que é a proporção de casos. Funciona como resumo, mas falha como modelo, por três motivos.</p>
+<p><strong>A reta não respeita os limites de uma probabilidade.</strong> Com a renda familiar como preditor, a reta prevê valores entre <span class="math inline">\(-0{,}08\)</span> e <span class="math inline">\(0{,}11\)</span>. O valor negativo equivale a <span class="math inline">\(-8\%\)</span> de chance, uma probabilidade impossível: a reta continua descendo porque nada a impede de cruzar o zero.</p>
+<p><strong>Os resíduos não podem ser normais.</strong> Para cada bebê, o resíduo é <span class="math inline">\(1 - \hat{p}\)</span> se ele nasceu com baixo peso e <span class="math inline">\(0 - \hat{p}\)</span> se não nasceu. Só existem dois valores possíveis em cada nível de exposição, e a distribuição normal, que sustenta os testes da regressão linear, não tem como se aplicar.</p>
+<p><strong>A variância depende da média.</strong> Em um desfecho binário, a variância é <span class="math inline">\(p(1-p)\)</span>: máxima quando a proporção é 50% e próxima de zero nos extremos. Como a variância muda junto com a probabilidade prevista, a homocedasticidade exigida pela regressão linear nunca se cumpre.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Desfecho convertido em 0/1 apenas para permitir o ajuste da reta</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">baixo_peso</span> <span class="op">==</span> <span class="st">"Sim"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">reta</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">renda_sm</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span></span>
+<span><span class="va">curva</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">renda_sm</span>, data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Faixa de probabilidades previstas pelos dois modelos</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">reta</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.07966328  0.10672192</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">curva</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.0009527953 0.1491631208</code></pre>
+</div>
+</div>
+<p>O que precisamos é de uma curva que comece perto de 0%, suba suavemente e se aproxime de 100% sem nunca sair desse intervalo. A curva logística tem exatamente essa forma.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">malha</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>renda_sm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">renda_sm</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">renda_sm</span><span class="op">)</span>,</span>
+<span>                               length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>p_reta  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">reta</span>,  newdata <span class="op">=</span> <span class="fu">tibble</span><span class="op">(</span>renda_sm <span class="op">=</span> <span class="va">renda_sm</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>         p_curva <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">curva</span>, newdata <span class="op">=</span> <span class="fu">tibble</span><span class="op">(</span>renda_sm <span class="op">=</span> <span class="va">renda_sm</span><span class="op">)</span>,</span>
+<span>                           type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">observado</span> <span class="op">&lt;-</span> <span class="va">dados</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>decil <span class="op">=</span> <span class="fu">ntile</span><span class="op">(</span><span class="va">renda_sm</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">decil</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>renda_sm <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">renda_sm</span><span class="op">)</span>, prop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">==</span> <span class="st">"Sim"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">ggplot</span><span class="op">(</span><span class="va">malha</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">renda_sm</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_hline</span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, colour <span class="op">=</span> <span class="st">"grey75"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span>data <span class="op">=</span> <span class="va">observado</span>, <span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">prop</span><span class="op">)</span>,</span>
+<span>             colour <span class="op">=</span> <span class="st">"#2C7A6B"</span>, size <span class="op">=</span> <span class="fl">2.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">p_reta</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#B4553F"</span>,</span>
+<span>            linetype <span class="op">=</span> <span class="st">"dashed"</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>y <span class="op">=</span> <span class="va">p_curva</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">"#123E5A"</span>, linewidth <span class="op">=</span> <span class="fl">1.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">coord_cartesian</span><span class="op">(</span>ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.1</span>, <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="va"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Renda familiar (salários mínimos)"</span>,</span>
+<span>       y <span class="op">=</span> <span class="st">"Probabilidade de baixo peso"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">tema</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="09_regressao_logistica_simples_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Reta de mínimos quadrados (tracejada) e curva logística (contínua) para a probabilidade de baixo peso segundo a renda. Os pontos são as proporções observadas em cada décimo da distribuição de renda; o eixo vertical está ampliado para mostrar a região em que os dados estão.</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Com um preditor binário, a reta se resume a ligar as duas proporções observadas. O problema fica visível quando o preditor é contínuo: a reta atravessa o zero, enquanto a curva se aproxima dos limites sem ultrapassá-los.</p>
+</section><section id="probabilidade-chance-e-razão-de-chances" class="level2" data-number="9.3"><h2 data-number="9.3" class="anchored" data-anchor-id="probabilidade-chance-e-razão-de-chances">
+<span class="header-section-number">9.3</span> Probabilidade, chance e razão de chances</h2>
+<p>Três palavras aparecem em qualquer artigo sobre desfechos binários, e elas não são sinônimas.</p>
+<p><strong>Probabilidade</strong> é o número de casos dividido pelo total de pessoas do grupo. É a medida que usamos no dia a dia: “8,6% dos bebês nasceram com baixo peso”.</p>
+<p><strong>Chance</strong> (em inglês, <em>odds</em>) é o número de casos dividido pelo número de não casos. É a medida que aparece nas apostas e nos modelos logísticos: “a chance é de 0,094”, isto é, cerca de 1 caso para cada 10,6 não casos.</p>
+<p><strong>Razão de chances</strong> (<em>odds ratio</em>, OR) é a razão entre a chance do desfecho no grupo exposto e a chance no grupo não exposto.</p>
+<div class="cell" data-tbl-cap="Distribuição dos 900 nascimentos segundo pré-natal e baixo peso.">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">dados</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">count</span><span class="op">(</span><span class="va">prenatal_inadequado</span>, <span class="va">baixo_peso</span>, .drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">pivot_wider</span><span class="op">(</span>names_from <span class="op">=</span> <span class="va">baixo_peso</span>, values_from <span class="op">=</span> <span class="va">n</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">rename</span><span class="op">(</span>`Pré-natal` <span class="op">=</span> <span class="va">prenatal_inadequado</span>,</span>
+<span>         `Sem baixo peso` <span class="op">=</span> <span class="va">Nao</span>,</span>
+<span>         `Baixo peso` <span class="op">=</span> <span class="va">Sim</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>`Pré-natal` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html">ifelse</a></span><span class="op">(</span><span class="va">`Pré-natal`</span> <span class="op">==</span> <span class="st">"Sim"</span>, <span class="st">"Inadequado"</span>, <span class="st">"Adequado"</span><span class="op">)</span>,</span>
+<span>         Total <span class="op">=</span> <span class="va">`Sem baixo peso`</span> <span class="op">+</span> <span class="va">`Baixo peso`</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span>align <span class="op">=</span> <span class="st">"lrrr"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Distribuição dos 900 nascimentos segundo pré-natal e baixo peso.</caption>
+<thead><tr class="header">
+<th style="text-align: left;">Pré-natal</th>
+<th style="text-align: right;">Sem baixo peso</th>
+<th style="text-align: right;">Baixo peso</th>
+<th style="text-align: right;">Total</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Adequado</td>
+<td style="text-align: right;">311</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">320</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inadequado</td>
+<td style="text-align: right;">530</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">580</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>A tabela mostra os quatro números que bastam para calcular a associação. Entre os 580 bebês de mulheres com pré-natal inadequado, 50 nasceram com baixo peso: probabilidade de <span class="math inline">\(50/580 = 8{,}6\%\)</span> e chance de <span class="math inline">\(50/530 = 0{,}094\)</span>, ou 1 para cada 10,6. Entre os 320 bebês das demais mulheres, 9 nasceram com baixo peso: probabilidade de <span class="math inline">\(9/320 = 2{,}8\%\)</span> e chance de <span class="math inline">\(9/311 = 0{,}029\)</span>, ou 1 para cada 34,6.</p>
+<p>A razão entre as duas chances é <span class="math inline">\(0{,}094/0{,}029 = 3{,}26\)</span>. Esse é o número que a regressão logística vai estimar, e ele tem uma interpretação direta: a chance de baixo peso é 3,26 vezes maior entre os bebês de mulheres com pré-natal inadequado.</p>
+<div class="pergunta">
+<p><strong>Como ler uma OR:</strong> o valor 1 significa chances iguais nos dois grupos, ou seja, ausência de associação. Valores acima de 1 indicam maior chance entre os expostos; valores entre 0 e 1, menor chance. A escala é multiplicativa: uma OR de 0,50 afasta-se de 1 tanto quanto uma OR de 2,00, só que na direção oposta.</p>
+</div>
+</section><section id="a-curva-logística-e-o-logito" class="level2" data-number="9.4"><h2 data-number="9.4" class="anchored" data-anchor-id="a-curva-logística-e-o-logito">
+<span class="header-section-number">9.4</span> A curva logística e o logito</h2>
+<p>A curva logística resolve o problema dos limites porque é construída a partir de uma transformação que “desamarra” a probabilidade. Essa transformação é o <strong>logito</strong>, o logaritmo da chance:</p>
+<p><span class="math display">\[
+\mathrm{logit}(p) = \ln\left(\frac{p}{1-p}\right)
+\]</span></p>
+<p>Na escala da probabilidade, os valores vão de 0% a 100% e as diferenças entre eles não são constantes: passar de 1% para 2% dobra a chance, enquanto passar de 90% para 91% a aumenta em cerca de 12%. O logito corrige isso. Uma probabilidade de 50% vira logito 0; 90% vira 2,2; 99% vira 4,6; e probabilidades próximas de zero viram logitos muito negativos. Nessa escala, os valores vão de menos infinito a mais infinito, e uma reta cabe sem esbarrar em nenhum limite.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pontos</span> <span class="op">&lt;-</span> <span class="va">dados</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">prenatal_inadequado</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">==</span> <span class="st">"Sim"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html">qlogis</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">tibble</span><span class="op">(</span>z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5.5</span>, <span class="fl">0</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html">plogis</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">z</span>, y <span class="op">=</span> <span class="va">p</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#123E5A"</span>, linewidth <span class="op">=</span> <span class="fl">1.3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_point</span><span class="op">(</span>data <span class="op">=</span> <span class="va">pontos</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">z</span>, y <span class="op">=</span> <span class="va">p</span>, colour <span class="op">=</span> <span class="va">prenatal_inadequado</span><span class="op">)</span>,</span>
+<span>             size <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_text</span><span class="op">(</span>data <span class="op">=</span> <span class="va">pontos</span>, <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">z</span>, y <span class="op">=</span> <span class="va">p</span>,</span>
+<span>                               label <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="fu"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">(</span><span class="va">p</span>, accuracy <span class="op">=</span> <span class="fl">0.1</span>,</span>
+<span>                                                       decimal.mark <span class="op">=</span> <span class="st">","</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>            nudge_y <span class="op">=</span> <span class="fl">0.035</span>, colour <span class="op">=</span> <span class="st">"#5A6B75"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_colour_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#2C7A6B"</span>, <span class="st">"#B4553F"</span><span class="op">)</span>, name <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>                      labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Pré-natal adequado"</span>, <span class="st">"Pré-natal inadequado"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_y_continuous</span><span class="op">(</span>labels <span class="op">=</span> <span class="fu">scales</span><span class="fu">::</span><span class="va"><a href="https://scales.r-lib.org/reference/percent_format.html">percent</a></span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Logito z"</span>, y <span class="op">=</span> <span class="st">"Probabilidade de baixo peso"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">tema</span> <span class="op">+</span> <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="09_regressao_logistica_simples_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Curva logística. Os dois pontos observados na coorte (2,8% e 8,6%) aparecem na escala do logito.</figcaption></figure>
+</div>
+</div>
+</div>
+<p>A figura mostra a lógica do modelo. Os dois pontos observados ficam nos logitos <span class="math inline">\(-3{,}54\)</span> e <span class="math inline">\(-2{,}36\)</span>. A distância entre eles, 1,18, é o quanto o logito sobe quando o pré-natal passa de adequado para inadequado. Esse número é justamente o logaritmo de 3,26, e é ele que o R vai reportar como coeficiente.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>O que é uma função de ligação
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Em um modelo linear generalizado (GLM), a <strong>função de ligação</strong> (<em>link function</em>) conecta a média do desfecho aos preditores. Na regressão linear, a ligação é a identidade: a média é igual à reta. Na regressão logística, a ligação é o logito: a reta descreve o logaritmo da chance, e a probabilidade é recuperada pela curva logística. No R, <code>family = binomial</code> já define o logito como ligação padrão.</p>
+</div>
+</div>
+</section><section id="matemática-sem-susto" class="level2" data-number="9.5"><h2 data-number="9.5" class="anchored" data-anchor-id="matemática-sem-susto">
+<span class="header-section-number">9.5</span> Matemática sem susto</h2>
+<p>O modelo de regressão logística simples é escrito assim:</p>
+<p><span class="math display">\[
+\mathrm{logit}(p_i) = \ln\left(\frac{p_i}{1-p_i}\right) = \beta_0 + \beta_1 x_i
+\]</span></p>
+<p>Cada símbolo tem um papel:</p>
+<ul>
+<li>
+<span class="math inline">\(i\)</span> identifica a observação, de 1 a 900 (um bebê da coorte).</li>
+<li>
+<span class="math inline">\(p_i\)</span> é a probabilidade de baixo peso para o bebê <span class="math inline">\(i\)</span>, um número entre 0 e 1.</li>
+<li>
+<span class="math inline">\(\dfrac{p_i}{1-p_i}\)</span> é a chance de baixo peso para esse bebê.</li>
+<li>
+<span class="math inline">\(\ln\)</span> é o logaritmo natural, na base <span class="math inline">\(e \approx 2{,}718\)</span>.</li>
+<li>
+<span class="math inline">\(x_i\)</span> é a exposição codificada como 0 ou 1: 0 para pré-natal adequado, 1 para inadequado.</li>
+<li>
+<span class="math inline">\(\beta_0\)</span> é o <strong>intercepto</strong>: o logito da probabilidade para quem tem <span class="math inline">\(x = 0\)</span>, ou seja, no grupo de referência (pré-natal adequado).</li>
+<li>
+<span class="math inline">\(\beta_1\)</span> é o <strong>coeficiente da exposição</strong>: quanto o logito aumenta quando <span class="math inline">\(x\)</span> passa de 0 para 1.</li>
+</ul>
+<p>A equação descreve uma reta no logito, mas o que queremos é a probabilidade. Para voltar à escala original, aplicamos a <strong>função logística inversa</strong>:</p>
+<p><span class="math display">\[
+p_i = \frac{1}{1 + e^{-(\beta_0 + \beta_1 x_i)}}
+\]</span></p>
+<p>O denominador nunca fica menor que 1, então <span class="math inline">\(p_i\)</span> nunca passa de 1 e nunca fica negativo. É essa estrutura que garante os limites que a reta não respeitava.</p>
+<p>O coeficiente <span class="math inline">\(\beta_1\)</span> se converte em razão de chances com uma exponenciação:</p>
+<p><span class="math display">\[
+OR = \frac{\text{chance}(x=1)}{\text{chance}(x=0)} = \frac{e^{\beta_0 + \beta_1}}{e^{\beta_0}} = e^{\beta_1}
+\]</span></p>
+<p>A conta é curta. A chance de quem tem <span class="math inline">\(x = 1\)</span> é <span class="math inline">\(e^{\beta_0 + \beta_1}\)</span>, a de quem tem <span class="math inline">\(x = 0\)</span> é <span class="math inline">\(e^{\beta_0}\)</span>, e o <span class="math inline">\(e^{\beta_0}\)</span> se cancela na divisão. Sobra <span class="math inline">\(e^{\beta_1}\)</span>, que é a OR. Por isso a leitura prática é sempre: <strong>exponencie o coeficiente antes de interpretar</strong>.</p>
+<p>Os coeficientes são estimados por máxima verossimilhança, como vimos no Capítulo 8. Para um desfecho binário, a verossimilhança é o produto das probabilidades de cada resultado observado:</p>
+<p><span class="math display">\[
+L(\beta_0, \beta_1) = \prod_{i=1}^{n} p_i^{y_i}\,(1-p_i)^{1-y_i}
+\]</span></p>
+<p>Aqui <span class="math inline">\(y_i\)</span> é o desfecho observado do bebê <span class="math inline">\(i\)</span>, valendo 1 se nasceu com baixo peso e 0 caso contrário. Quando <span class="math inline">\(y_i = 1\)</span>, o termo do produto é <span class="math inline">\(p_i\)</span>; quando <span class="math inline">\(y_i = 0\)</span>, é <span class="math inline">\(1 - p_i\)</span>. O R procura os valores de <span class="math inline">\(\beta_0\)</span> e <span class="math inline">\(\beta_1\)</span> que tornam esse produto o maior possível, trabalhando com o logaritmo da expressão e um algoritmo iterativo. Não existe fórmula fechada, e você não precisa calcular nada disso à mão: o que importa é saber que cada coeficiente é o valor mais plausível diante dos dados.</p>
+</section><section id="como-fazer-no-r" class="level2" data-number="9.6"><h2 data-number="9.6" class="anchored" data-anchor-id="como-fazer-no-r">
+<span class="header-section-number">9.6</span> Como fazer no R</h2>
+<p>O ajuste é uma linha de código. A diferença em relação à regressão linear está em <code>family = binomial</code>, que avisa ao R que o desfecho é binário e que a ligação é o logito.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">modelo1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span>, data <span class="op">=</span> <span class="va">dados</span>,</span>
+<span>               family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">modelo1</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                        Estimate Std. Error    z value     Pr(&gt;|z|)
+(Intercept)            -3.542568  0.3381209 -10.477225 1.099220e-25
+prenatal_inadequadoSim  1.181714  0.3690698   3.201872 1.365375e-03</code></pre>
+</div>
+</div>
+<p>A saída tem quatro colunas. <code>Estimate</code> é o coeficiente na escala do logito: <span class="math inline">\(-3{,}54\)</span> para o intercepto e <span class="math inline">\(1{,}18\)</span> para o pré-natal inadequado. <code>Std. Error</code> é o erro padrão, que mede a incerteza da estimativa. <code>z value</code> é o coeficiente dividido pelo erro padrão, e <code>Pr(&gt;|z|)</code> é o p-valor associado a esse teste.</p>
+<p>O objeto <code>modelo1</code> também guarda informações que já apareceram no capítulo anterior. A <strong>deviance residual</strong> (422,68) mede o quanto falta para o modelo reproduzir os dados; a <strong>deviance nula</strong> (435,58) é a do modelo sem nenhum preditor. A diferença entre as duas é a informação que a exposição acrescenta, e é ela que o teste da razão de verossimilhanças vai usar no próximo capítulo.</p>
+<p>Para ler o resultado na escala que interessa à epidemiologia, exponencie os coeficientes e peça o intervalo de confiança:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">tidy</span><span class="op">(</span><span class="va">modelo1</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, conf.int <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">select</span><span class="op">(</span><span class="va">term</span>, <span class="va">estimate</span>, <span class="va">conf.low</span>, <span class="va">conf.high</span>, <span class="va">p.value</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                    term   estimate   conf.low  conf.high      p.value
+1            (Intercept) 0.02893891 0.01380157 0.05276846 1.099220e-25
+2 prenatal_inadequadoSim 3.25995807 1.65982225 7.17480708 1.365375e-03</code></pre>
+</div>
+</div>
+<p>Com <code>exponentiate = TRUE</code>, a coluna <code>estimate</code> passa a ser a OR: <strong>3,26</strong> para o pré-natal inadequado, com IC95% de <strong>1,66 a 7,17</strong>. A conferência é direta: <span class="math inline">\(e^{1{,}18} = 3{,}26\)</span>, e os limites do intervalo são <span class="math inline">\(e^{0{,}51} = 1{,}66\)</span> e <span class="math inline">\(e^{1{,}97} = 7{,}17\)</span>. O intercepto exponenciado vale 0,03: é a chance prevista para o grupo de referência, e não um efeito. Como o evento é raro, esse valor fica próximo da probabilidade correspondente (2,8%).</p>
+<p>O p-valor vem do <strong>teste de Wald</strong>, que compara o coeficiente com o valor nulo (zero na escala do logito) usando a razão entre o coeficiente e seu erro padrão:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">wald</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">modelo1</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="st">"prenatal_inadequadoSim"</span>, <span class="st">"z value"</span><span class="op">]</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>z <span class="op">=</span> <span class="va">wald</span>,</span>
+<span>  wald_chi2 <span class="op">=</span> <span class="va">wald</span><span class="op">^</span><span class="fl">2</span>,</span>
+<span>  p_valor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Chisquare.html">pchisq</a></span><span class="op">(</span><span class="va">wald</span><span class="op">^</span><span class="fl">2</span>, df <span class="op">=</span> <span class="fl">1</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           z    wald_chi2      p_valor 
+ 3.201872254 10.251985933  0.001365375 </code></pre>
+</div>
+</div>
+<p>O valor de <span class="math inline">\(z\)</span> é 3,20, e seu quadrado, 10,25, é a estatística de Wald com 1 grau de liberdade, que segue uma distribuição qui-quadrado. O p-valor é 0,001. O teste responde a uma pergunta específica: se a OR verdadeira fosse 1, qual seria a chance de observar um coeficiente tão longe de zero? Valores pequenos indicam que essa hipótese é pouco plausível.</p>
+<p>O modelo também serve para prever probabilidades. Basta pedir <code>type = "response"</code> para sair da escala do logito:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">novos</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>prenatal_inadequado <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Nao"</span>, <span class="st">"Sim"</span><span class="op">)</span>,</span>
+<span>                                             levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Nao"</span>, <span class="st">"Sim"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">modelo1</span>, newdata <span class="op">=</span> <span class="va">novos</span>, type <span class="op">=</span> <span class="st">"response"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">set_names</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Adequado"</span>, <span class="st">"Inadequado"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Adequado Inadequado 
+     0.028      0.086 </code></pre>
+</div>
+</div>
+<p>A probabilidade prevista é de 2,8% para pré-natal adequado e de 8,6% para inadequado, exatamente as proporções da tabela 2x2. Com uma única variável binária, o modelo apenas reproduz os dados observados. O ganho vem depois, quando outras variáveis entram no modelo.</p>
+<section id="conferindo-a-conta-da-tabela-2x2" class="level3" data-number="9.6.1"><h3 data-number="9.6.1" class="anchored" data-anchor-id="conferindo-a-conta-da-tabela-2x2">
+<span class="header-section-number">9.6.1</span> Conferindo a conta da tabela 2x2</h3>
+<p>O modelo não inventa a OR. Com uma exposição binária, o valor estimado é idêntico ao calculado à mão a partir das quatro células da tabela:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span>prenatal <span class="op">=</span> <span class="va">dados</span><span class="op">$</span><span class="va">prenatal_inadequado</span>,</span>
+<span>             baixo_peso <span class="op">=</span> <span class="va">dados</span><span class="op">$</span><span class="va">baixo_peso</span><span class="op">)</span></span>
+<span><span class="va">tab</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        baixo_peso
+prenatal Nao Sim
+     Nao 311   9
+     Sim 530  50</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">or_manual</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">tab</span><span class="op">[</span><span class="st">"Sim"</span>, <span class="st">"Sim"</span><span class="op">]</span> <span class="op">/</span> <span class="va">tab</span><span class="op">[</span><span class="st">"Sim"</span>, <span class="st">"Nao"</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span></span>
+<span>             <span class="op">(</span><span class="va">tab</span><span class="op">[</span><span class="st">"Nao"</span>, <span class="st">"Sim"</span><span class="op">]</span> <span class="op">/</span> <span class="va">tab</span><span class="op">[</span><span class="st">"Nao"</span>, <span class="st">"Nao"</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>or_manual <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="va">or_manual</span><span class="op">)</span>,</span>
+<span>  or_modelo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">modelo1</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>or_manual or_modelo 
+     3.26      3.26 </code></pre>
+</div>
+</div>
+<p>A fórmula é <span class="math inline">\(\frac{a/b}{c/d} = \frac{a \times d}{b \times c}\)</span>, em que <span class="math inline">\(a\)</span> e <span class="math inline">\(b\)</span> são os casos e não casos entre os expostos e <span class="math inline">\(c\)</span> e <span class="math inline">\(d\)</span>, os mesmos números entre os não expostos. Aqui, <span class="math inline">\(\frac{50/530}{9/311} = 3{,}26\)</span>, o mesmo valor que o <code><a href="https://rdrr.io/r/stats/glm.html">glm()</a></code> devolveu. Fazer essa conferência uma vez ajuda a entender que o modelo logístico é uma generalização da tabela 2x2, e não um método à parte.</p>
+</section></section><section id="interpretando-a-saída" class="level2" data-number="9.7"><h2 data-number="9.7" class="anchored" data-anchor-id="interpretando-a-saída">
+<span class="header-section-number">9.7</span> Interpretando a saída</h2>
+<section id="a-magnitude-326-vezes-a-chance" class="level3" data-number="9.7.1"><h3 data-number="9.7.1" class="anchored" data-anchor-id="a-magnitude-326-vezes-a-chance">
+<span class="header-section-number">9.7.1</span> A magnitude: 3,26 vezes a chance</h3>
+<p>A leitura começa pela OR, antes do p-valor. A chance de baixo peso entre bebês de mulheres com pré-natal inadequado é <strong>3,26 vezes</strong> a chance observada entre os demais. Em percentual, isso equivale a uma chance 226% maior. Traduzindo para probabilidades, que é como a equipe pensa o problema: a prevalência de baixo peso passa de 2,8% para 8,6% quando o pré-natal é inadequado.</p>
+<p>Dizer “a chance é 3,26 vezes a dos demais” é correto. Dizer “3,26 vezes mais risco” não é, e a diferença é explicada na próxima subseção.</p>
+</section><section id="a-precisão-o-intervalo-de-confiança" class="level3" data-number="9.7.2"><h3 data-number="9.7.2" class="anchored" data-anchor-id="a-precisão-o-intervalo-de-confiança">
+<span class="header-section-number">9.7.2</span> A precisão: o intervalo de confiança</h3>
+<p>O IC95% vai de 1,66 a 7,17. Se repetíssemos o estudo muitas vezes com amostras de 900 nascimentos, cerca de 95% dos intervalos calculados assim conteriam a OR verdadeira. Na prática, o intervalo informa o que os dados permitem afirmar: o aumento da chance é compatível com um valor entre 66% e mais de 600%.</p>
+<p>Esse intervalo é largo, e o alargamento tem consequência. A estimativa pontual de 3,26 sugere uma associação forte, mas o limite superior de 7,17 mostra que o efeito real pode ser bem maior do que o observado. Uma coorte de 900 nascimentos com 59 casos oferece pouca informação para estimar uma associação desse tamanho com precisão.</p>
+</section><section id="o-p-valor-e-o-que-ele-não-diz" class="level3" data-number="9.7.3"><h3 data-number="9.7.3" class="anchored" data-anchor-id="o-p-valor-e-o-que-ele-não-diz">
+<span class="header-section-number">9.7.3</span> O p-valor e o que ele não diz</h3>
+<p>O p-valor de 0,001 indica que, se não houvesse associação na população, seria muito improvável encontrar um coeficiente tão distante de zero. Ele não mede a força da associação nem a relevância dela para a saúde pública. Um p-valor pequeno pode acompanhar uma OR de 1,05 em uma amostra enorme, e um p-valor grande pode esconder uma associação importante estimada com poucos casos.</p>
+<p>No nosso exemplo, os dois critérios apontam na mesma direção: a associação é estatisticamente significativa e o limite inferior do intervalo (1,66) descreve um aumento de chance que teria consequências para o serviço. Significância estatística e relevância epidemiológica são perguntas diferentes, e as duas precisam de resposta.</p>
+</section><section id="or-não-é-risco-relativo" class="level3" data-number="9.7.4"><h3 data-number="9.7.4" class="anchored" data-anchor-id="or-não-é-risco-relativo">
+<span class="header-section-number">9.7.4</span> OR não é risco relativo</h3>
+<p>O risco relativo (RR) compara probabilidades, não chances:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">p_exp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">baixo_peso</span><span class="op">[</span><span class="va">dados</span><span class="op">$</span><span class="va">prenatal_inadequado</span> <span class="op">==</span> <span class="st">"Sim"</span><span class="op">]</span> <span class="op">==</span> <span class="st">"Sim"</span><span class="op">)</span></span>
+<span><span class="va">p_nao</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">baixo_peso</span><span class="op">[</span><span class="va">dados</span><span class="op">$</span><span class="va">prenatal_inadequado</span> <span class="op">==</span> <span class="st">"Nao"</span><span class="op">]</span> <span class="op">==</span> <span class="st">"Sim"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>p_exposto <span class="op">=</span> <span class="va">p_exp</span>, p_nao_exposto <span class="op">=</span> <span class="va">p_nao</span>, RR <span class="op">=</span> <span class="va">p_exp</span> <span class="op">/</span> <span class="va">p_nao</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    p_exposto p_nao_exposto            RR 
+    0.0862069     0.0281250     3.0651341 </code></pre>
+</div>
+</div>
+<p>Na coorte, o RR é <strong>3,07</strong> e a OR é <strong>3,26</strong>. Os dois números descrevem a mesma associação em escalas diferentes, e ficam próximos porque o desfecho é raro: apenas 6,6% dos bebês nasceram com baixo peso. Quando o desfecho é comum, acima de 10% a 15%, a OR se afasta do RR e tende a exagerar o efeito.</p>
+<p>Essa proximidade tem uma consequência prática. Em um estudo de coorte, você pode calcular as duas medidas. Em um estudo caso-controle, o RR não pode ser estimado diretamente, porque a proporção de casos é definida pelo pesquisador, mas a OR continua válida. É por isso que a regressão logística se tornou o padrão em epidemiologia, mesmo quando a medida de interesse é o risco.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Três leituras erradas frequentes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Ler o coeficiente sem exponenciar.</strong> O valor 1,18 da saída não é uma OR; é um logito. Sem <code>exponentiate = TRUE</code>, a interpretação fica errada.</p>
+<p><strong>Ler o intercepto como probabilidade.</strong> O intercepto é um logito. Para obter a probabilidade do grupo de referência, exponencie e aplique a curva logística: <span class="math inline">\(1/(1 + e^{3,54}) = 2{,}8\%\)</span>.</p>
+<p><strong>Ignorar a categoria de referência.</strong> A OR de 3,26 compara inadequado com adequado. Se você trocar a referência com <code><a href="https://rdrr.io/r/stats/relevel.html">relevel()</a></code>, o sinal do coeficiente muda, mas a associação é a mesma.</p>
+</div>
+</div>
+</section></section><section id="cuidados-pressupostos-e-erros-comuns" class="level2" data-number="9.8"><h2 data-number="9.8" class="anchored" data-anchor-id="cuidados-pressupostos-e-erros-comuns">
+<span class="header-section-number">9.8</span> Cuidados, pressupostos e erros comuns</h2>
+<p>A regressão logística tem pressupostos mais modestos que a linear, mas eles existem.</p>
+<p><strong>Independência das observações.</strong> Cada nascimento entra uma vez, e os desfechos não podem estar agrupados por maternidade, bairro ou período sem que isso seja tratado. Dados agrupados exigem modelos com efeitos aleatórios ou erros-padrão robustos.</p>
+<p><strong>Forma correta do preditor na escala do logito.</strong> A relação entre um preditor contínuo e o logito da probabilidade deve ser aproximadamente linear. Se não for, categorizar a variável ou incluir um termo quadrático resolve; ignorar o problema distorce o coeficiente.</p>
+<p><strong>Ausência de separação.</strong> Quando uma variável prevê o desfecho perfeitamente, o coeficiente tende ao infinito e o erro-padrão explode. O R avisa com <code>fitted probabilities numerically 0 or 1 occurred</code>.</p>
+<p><strong>Eventos suficientes por variável.</strong> Com 59 casos de baixo peso, o modelo pode acomodar no máximo cerca de cinco variáveis pela regra dos 10 eventos por variável. Modelos com mais parâmetros do que isso decoram a amostra e produzem estimativas otimistas.</p>
+<p><strong>Codificação e referência corretas.</strong> A OR depende de como a exposição foi codificada. Uma variável contínua medida em salários mínimos produz uma OR por salário mínimo; medida em reais, produz outra, bem diferente.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Erro comum</th>
+<th style="text-align: left;">O que fazer</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Interpretar a OR como risco relativo</td>
+<td style="text-align: left;">Calcular o RR separadamente ou usar modelo log-binomial</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Concluir causalidade a partir do modelo</td>
+<td style="text-align: left;">Discutir o DAG e o desenho do estudo antes de interpretar</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Escolher variáveis pelo p-valor</td>
+<td style="text-align: left;">Definir o conjunto de ajuste antes da análise</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reportar só o p-valor</td>
+<td style="text-align: left;">Reportar sempre OR, IC95% e p-valor, nessa ordem</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Ignorar a largura do intervalo</td>
+<td style="text-align: left;">Discutir a precisão da estimativa nos resultados</td>
+</tr>
+</tbody>
+</table>
+<p>Nenhum desses cuidados substitui o mais importante: o modelo descreve uma associação nos dados. A passagem dessa associação para uma afirmação causal depende do desenho do estudo e das suposições discutidas no Capítulo 5.</p>
+</section><section id="ligação-com-a-dissertação" class="level2" data-number="9.9"><h2 data-number="9.9" class="anchored" data-anchor-id="ligação-com-a-dissertação">
+<span class="header-section-number">9.9</span> Ligação com a dissertação</h2>
+<p>A regressão logística simples aparece na dissertação em dois momentos.</p>
+<p>No primeiro, ela é a <strong>análise bruta</strong>, aquela que mostra a associação de cada exposição com o desfecho sem ajuste. Essa análise costuma virar uma tabela com uma linha por variável, contendo OR, IC95% e p-valor. Ela serve para descrever o cenário, não para concluir.</p>
+<p>No segundo, ela é o ponto de partida do modelo múltiplo. Comparar a OR bruta com a OR ajustada é uma das formas mais diretas de mostrar o efeito do confundimento, e é o assunto do próximo capítulo.</p>
+<p>Um parágrafo-modelo para a seção de resultados:</p>
+<blockquote class="blockquote">
+<p>Na coorte estudada (n = 900; 59 casos de baixo peso ao nascer), 64,4% das mulheres tiveram pré-natal inadequado. A prevalência de baixo peso foi de 8,6% entre os recém-nascidos desse grupo e de 2,8% entre os demais. Em modelo de regressão logística simples, o pré-natal inadequado associou-se a maior chance de baixo peso (OR = 3,26; IC95% 1,66–7,17; p = 0,001). O intervalo de confiança é largo, refletindo o número limitado de eventos na coorte.</p>
+</blockquote>
+<p>Repare na ordem das informações: medida, intervalo, p-valor, proporções observadas e uma frase sobre precisão. O leitor da dissertação precisa dos quatro primeiros elementos para julgar o achado.</p>
+</section><section id="exercícios" class="level2" data-number="9.10"><h2 data-number="9.10" class="anchored" data-anchor-id="exercícios">
+<span class="header-section-number">9.10</span> Exercícios</h2>
+<ol type="1">
+<li>Ajuste <code>baixo_peso ~ renda_sm</code> e interprete a OR de 0,69 por salário mínimo. Qual é a OR associada a um aumento de cinco salários mínimos? (Dica: <span class="math inline">\(0{,}69^5\)</span>.)</li>
+<li>Troque a exposição por <code>tabagismo</code> e compare OR, IC95% e p-valor com os do pré-natal. O tabagismo aparece como fator de risco nesta base?</li>
+<li>Calcule à mão a OR de <code>mortalidade_neonatal ~ baixo_peso</code> a partir da tabela 2x2 e compare com o resultado do <code><a href="https://rdrr.io/r/stats/glm.html">glm()</a></code>. Interprete o valor.</li>
+<li>Use <code><a href="https://rdrr.io/r/stats/relevel.html">relevel()</a></code> para tornar “Sim” a categoria de referência do pré-natal. O que muda no intercepto e no coeficiente? A OR muda?</li>
+<li>Calcule a probabilidade prevista de baixo peso para uma mulher com pré-natal adequado usando apenas o intercepto e <code><a href="https://rdrr.io/r/stats/Logistic.html">plogis()</a></code>. O resultado confere com o da tabela 2x2?</li>
+<li>Escreva um parágrafo com o resultado do exercício 1 no formato da seção de resultados.</li>
+</ol>
+<section id="resumo-do-capítulo" class="level3 resumo-capitulo" data-number="9.10.1"><h3 data-number="9.10.1" class="anchored" data-anchor-id="resumo-do-capítulo">
+<span class="header-section-number">9.10.1</span> Resumo do capítulo</h3>
+<ul>
+<li>A regressão logística modela a <strong>probabilidade</strong> de um desfecho binário, e não a média, por isso respeita os limites entre 0 e 1.</li>
+<li>O modelo é uma reta no <strong>logito</strong>, o logaritmo da chance; a curva logística converte o logito de volta em probabilidade.</li>
+<li>Os coeficientes vêm da máxima verossimilhança binomial, não dos mínimos quadrados.</li>
+<li>O coeficiente exponenciado é a <strong>OR</strong>: 3,26 (IC95% 1,66–7,17) para o pré-natal inadequado nesta coorte.</li>
+<li>O <strong>IC95%</strong> informa magnitude e precisão; o p-valor informa apenas se a OR difere de 1.</li>
+<li>OR <strong>não</strong> é risco relativo: os dois se aproximam quando o desfecho é raro, como aqui (6,6%).</li>
+</ul></section></section><section id="para-saber-mais" class="level2" data-number="9.11"><h2 data-number="9.11" class="anchored" data-anchor-id="para-saber-mais">
+<span class="header-section-number">9.11</span> Para saber mais</h2>
+<ul>
+<li>Hosmer, D. W.; Lemeshow, S.; Sturdivant, R. X. (2013). <em>Applied Logistic Regression</em> (3ª ed.). Wiley. Capítulos 1 e 3.</li>
+<li>Agresti, A. (2019). <em>An Introduction to Categorical Data Analysis</em> (3ª ed.). Wiley. Capítulo 5.</li>
+<li>Rothman, K. J.; Greenland, S.; Lash, T. L. (2008). <em>Modern Epidemiology</em> (3ª ed.). Lippincott. Capítulo 14.</li>
+<li>Manual de R para Epidemiologistas (tradução para português): <a href="https://epirhandbook.com/pt/index.pt.html" class="uri">https://epirhandbook.com/pt/index.pt.html</a>
+</li>
+</ul>
+
+
+</section></main><!-- /main --><script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".sidebar-title > a, a.sidebar-logo-link").forEach(function (a) {
+    a.setAttribute("href", "../index.html");
+    a.setAttribute("title", "Voltar à página inicial do curso");
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./08_maxima_verossimilhanca.html" class="pagination-link" aria-label="Introdução à máxima verossimilhança">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Introdução à máxima verossimilhança</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./10_regressao_logistica_multipla.html" class="pagination-link" aria-label="Regressão logística múltipla">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II · <a href="https://wtassinari.github.io/curso_eae2/">Página inicial do curso</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/wtassinari/edit/main/09_regressao_logistica_simples.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Material didático — uso interno</p>
+</div>
+  </div>
+</footer>
+
+
+</body></html>

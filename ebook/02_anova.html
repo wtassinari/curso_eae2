@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>2&nbsp; ANOVA: do teste t à análise de variância – Estatística Aplicada à Epidemiologia II</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./03_correlacao.html" rel="next">
+<link href="./01_apresentacao.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a8a6ca4c8ce1454daca6d4a47298b5b0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+</head>
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./02_anova.html"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ANOVA: do teste t à análise de variância</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Estatística Aplicada à Epidemiologia II</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://wtassinari.github.io/curso_eae2/" title="Página inicial do curso" class="quarto-navigation-tool px-1" aria-label="Página inicial do curso"><i class="bi bi-house-fill"></i></a>
+    <a href="https://github.com/wtassinari" title="Código fonte" class="quarto-navigation-tool px-1" aria-label="Código fonte"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_apresentacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Apresentação da disciplina</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_anova.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ANOVA: do teste t à análise de variância</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_correlacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_regressao_linear_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Regressão linear simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">DAGs: o modelo conceitual dos determinantes do desfecho</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_regressao_linear_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Regressão linear múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_qui_quadrado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Qui-quadrado e teste exato de Fisher</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_maxima_verossimilhanca.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Introdução à máxima verossimilhança</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_regressao_logistica_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_regressao_logistica_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_sintese.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span></span></a>
+  </div>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Índice</h2>
+   
+  <ul>
+<li><a href="#qual-problema-queremos-investigar" id="toc-qual-problema-queremos-investigar" class="nav-link active" data-scroll-target="#qual-problema-queremos-investigar"><span class="header-section-number">2.1</span> Qual problema queremos investigar?</a></li>
+  <li>
+<a href="#do-teste-t-%C3%A0-anova" id="toc-do-teste-t-à-anova" class="nav-link" data-scroll-target="#do-teste-t-%C3%A0-anova"><span class="header-section-number">2.2</span> Do teste t à ANOVA</a>
+  <ul class="collapse">
+<li><a href="#o-que-o-teste-t-resolve" id="toc-o-que-o-teste-t-resolve" class="nav-link" data-scroll-target="#o-que-o-teste-t-resolve"><span class="header-section-number">2.2.1</span> O que o teste t resolve</a></li>
+  <li><a href="#o-problema-de-repetir-o-teste-t" id="toc-o-problema-de-repetir-o-teste-t" class="nav-link" data-scroll-target="#o-problema-de-repetir-o-teste-t"><span class="header-section-number">2.2.2</span> O problema de repetir o teste t</a></li>
+  <li><a href="#uma-%C3%BAnica-hip%C3%B3tese-para-todos-os-grupos" id="toc-uma-única-hipótese-para-todos-os-grupos" class="nav-link" data-scroll-target="#uma-%C3%BAnica-hip%C3%B3tese-para-todos-os-grupos"><span class="header-section-number">2.2.3</span> Uma única hipótese para todos os grupos</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#a-l%C3%B3gica-da-anova-duas-fontes-de-varia%C3%A7%C3%A3o" id="toc-a-lógica-da-anova-duas-fontes-de-variação" class="nav-link" data-scroll-target="#a-l%C3%B3gica-da-anova-duas-fontes-de-varia%C3%A7%C3%A3o"><span class="header-section-number">2.3</span> A lógica da ANOVA: duas fontes de variação</a>
+  <ul class="collapse">
+<li><a href="#decompondo-a-soma-de-quadrados" id="toc-decompondo-a-soma-de-quadrados" class="nav-link" data-scroll-target="#decompondo-a-soma-de-quadrados"><span class="header-section-number">2.3.1</span> Decompondo a soma de quadrados</a></li>
+  <li><a href="#graus-de-liberdade" id="toc-graus-de-liberdade" class="nav-link" data-scroll-target="#graus-de-liberdade"><span class="header-section-number">2.3.2</span> Graus de liberdade</a></li>
+  </ul>
+</li>
+  <li><a href="#a-estat%C3%ADstica-f" id="toc-a-estatística-f" class="nav-link" data-scroll-target="#a-estat%C3%ADstica-f"><span class="header-section-number">2.4</span> A estatística F</a></li>
+  <li>
+<a href="#como-fazer-no-r" id="toc-como-fazer-no-r" class="nav-link" data-scroll-target="#como-fazer-no-r"><span class="header-section-number">2.5</span> Como fazer no R</a>
+  <ul class="collapse">
+<li><a href="#as-m%C3%A9dias-dos-grupos" id="toc-as-médias-dos-grupos" class="nav-link" data-scroll-target="#as-m%C3%A9dias-dos-grupos"><span class="header-section-number">2.5.1</span> As médias dos grupos</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#pressupostos-da-anova" id="toc-pressupostos-da-anova" class="nav-link" data-scroll-target="#pressupostos-da-anova"><span class="header-section-number">2.6</span> Pressupostos da ANOVA</a>
+  <ul class="collapse">
+<li><a href="#como-conferir-na-pr%C3%A1tica" id="toc-como-conferir-na-prática" class="nav-link" data-scroll-target="#como-conferir-na-pr%C3%A1tica"><span class="header-section-number">2.6.1</span> Como conferir na prática</a></li>
+  <li><a href="#normalidade-dos-res%C3%ADduos" id="toc-normalidade-dos-resíduos" class="nav-link" data-scroll-target="#normalidade-dos-res%C3%ADduos"><span class="header-section-number">2.6.2</span> Normalidade dos resíduos</a></li>
+  </ul>
+</li>
+  <li>
+<a href="#o-p%C3%B3s-teste-de-tukey" id="toc-o-pós-teste-de-tukey" class="nav-link" data-scroll-target="#o-p%C3%B3s-teste-de-tukey"><span class="header-section-number">2.7</span> O pós-teste de Tukey</a>
+  <ul class="collapse">
+<li><a href="#como-o-tukey-funciona" id="toc-como-o-tukey-funciona" class="nav-link" data-scroll-target="#como-o-tukey-funciona"><span class="header-section-number">2.7.1</span> Como o Tukey funciona</a></li>
+  <li><a href="#o-tukey-no-r" id="toc-o-tukey-no-r" class="nav-link" data-scroll-target="#o-tukey-no-r"><span class="header-section-number">2.7.2</span> O Tukey no R</a></li>
+  <li><a href="#lendo-o-resultado" id="toc-lendo-o-resultado" class="nav-link" data-scroll-target="#lendo-o-resultado"><span class="header-section-number">2.7.3</span> Lendo o resultado</a></li>
+  <li><a href="#alternativas-ao-tukey" id="toc-alternativas-ao-tukey" class="nav-link" data-scroll-target="#alternativas-ao-tukey"><span class="header-section-number">2.7.4</span> Alternativas ao Tukey</a></li>
+  </ul>
+</li>
+  <li><a href="#quando-os-pressupostos-falham" id="toc-quando-os-pressupostos-falham" class="nav-link" data-scroll-target="#quando-os-pressupostos-falham"><span class="header-section-number">2.8</span> Quando os pressupostos falham</a></li>
+  <li><a href="#anova-%C3%A9-regress%C3%A3o-com-vari%C3%A1veis-indicadoras" id="toc-anova-é-regressão-com-variáveis-indicadoras" class="nav-link" data-scroll-target="#anova-%C3%A9-regress%C3%A3o-com-vari%C3%A1veis-indicadoras"><span class="header-section-number">2.9</span> ANOVA é regressão com variáveis indicadoras</a></li>
+  <li><a href="#como-relatar-o-resultado" id="toc-como-relatar-o-resultado" class="nav-link" data-scroll-target="#como-relatar-o-resultado"><span class="header-section-number">2.10</span> Como relatar o resultado</a></li>
+  <li><a href="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o" id="toc-ligação-com-a-dissertação" class="nav-link" data-scroll-target="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o"><span class="header-section-number">2.11</span> Ligação com a dissertação</a></li>
+  <li>
+<a href="#exerc%C3%ADcios" id="toc-exercícios" class="nav-link" data-scroll-target="#exerc%C3%ADcios"><span class="header-section-number">2.12</span> Exercícios</a>
+  <ul class="collapse">
+<li><a href="#resumo-do-cap%C3%ADtulo" id="toc-resumo-do-capítulo" class="nav-link" data-scroll-target="#resumo-do-cap%C3%ADtulo"><span class="header-section-number">2.12.1</span> Resumo do capítulo</a></li>
+  </ul>
+</li>
+  <li><a href="#para-saber-mais" id="toc-para-saber-mais" class="nav-link" data-scroll-target="#para-saber-mais"><span class="header-section-number">2.13</span> Para saber mais</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/wtassinari/edit/main/02_anova.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title">
+<span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ANOVA: do teste t à análise de variância</span>
+</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="qual-problema-queremos-investigar" class="level2" data-number="2.1"><h2 data-number="2.1" class="anchored" data-anchor-id="qual-problema-queremos-investigar">
+<span class="header-section-number">2.1</span> Qual problema queremos investigar?</h2>
+<p>Em uma maternidade pública, a equipe observa que o peso ao nascer varia bastante entre os bebês. Uma das explicações possíveis é o <strong>contexto socioeconômico da mãe</strong>: famílias com mais escolaridade tendem a ter melhor alimentação, mais acesso ao pré-natal e menos exposição a fatores de risco. A escolaridade materna, medida em três categorias — Fundamental, Médio e Superior —, seria então uma das variáveis a considerar.</p>
+<p>A pergunta que se coloca é direta: <strong>o peso médio ao nascer difere entre esses três grupos?</strong></p>
+<div class="pergunta">
+<p><strong>Pergunta de pesquisa:</strong> na coorte de nascimentos estudada, a média do peso ao nascer difere conforme a escolaridade materna (Fundamental, Médio, Superior)?</p>
+</div>
+<p>A variável resposta é <strong>numérica contínua</strong> (peso em gramas), o que sugere um modelo de médias. Mas a variável explicativa é <strong>categórica com três grupos</strong>, e não há como desenhar uma reta entre “Fundamental” e “Superior”. O que queremos comparar são médias entre grupos — e é exatamente para isso que serve a <strong>análise de variância</strong> (ANOVA).</p>
+</section><section id="do-teste-t-à-anova" class="level2" data-number="2.2"><h2 data-number="2.2" class="anchored" data-anchor-id="do-teste-t-à-anova">
+<span class="header-section-number">2.2</span> Do teste t à ANOVA</h2>
+<section id="o-que-o-teste-t-resolve" class="level3" data-number="2.2.1"><h3 data-number="2.2.1" class="anchored" data-anchor-id="o-que-o-teste-t-resolve">
+<span class="header-section-number">2.2.1</span> O que o teste t resolve</h3>
+<p>Em Estatística Aplicada à Epidemiologia I, você aprendeu a comparar as médias de <strong>dois</strong> grupos com o teste t de Student. A estatística é:</p>
+<p><span class="math display">\[
+t = \frac{\bar{x}_1 - \bar{x}_2}{s_p\sqrt{\dfrac{1}{n_1}+\dfrac{1}{n_2}}}
+\]</span></p>
+<p>em que <span class="math inline">\(\bar{x}_1\)</span> e <span class="math inline">\(\bar{x}_2\)</span> são as médias dos grupos, <span class="math inline">\(n_1\)</span> e <span class="math inline">\(n_2\)</span> os tamanhos e <span class="math inline">\(s_p\)</span> o desvio-padrão combinado. O numerador mede a <strong>diferença observada</strong>; o denominador, o <strong>erro esperado</strong> dessa diferença. Quanto maior a diferença em relação ao erro, maior o <span class="math inline">\(t\)</span> — e menor o p-valor.</p>
+<p>Com a base do curso, comparar o peso entre meninas e meninos produz:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/t.test.html">t.test</a></span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">sexo</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  peso_nasc by sexo
+t = -3.2586, df = 896.58, p-value = 0.001162
+alternative hypothesis: true difference in means between group Feminino and group Masculino is not equal to 0
+95 percent confidence interval:
+ -173.1628  -42.9812
+sample estimates:
+ mean in group Feminino mean in group Masculino 
+               3211.680                3319.752 </code></pre>
+</div>
+</div>
+<p>Meninas nascem, em média, com 3.212 g; meninos, com 3.320 g. A diferença de 108 g tem <span class="math inline">\(t = -3{,}26\)</span> e <span class="math inline">\(p = 0{,}001\)</span>: improvável como fruto do acaso.</p>
+</section><section id="o-problema-de-repetir-o-teste-t" class="level3" data-number="2.2.2"><h3 data-number="2.2.2" class="anchored" data-anchor-id="o-problema-de-repetir-o-teste-t">
+<span class="header-section-number">2.2.2</span> O problema de repetir o teste t</h3>
+<p>A tentação, diante de três grupos de escolaridade, é fazer três testes t:</p>
+<ul>
+<li>Fundamental × Médio;</li>
+<li>Fundamental × Superior;</li>
+<li>Médio × Superior.</li>
+</ul>
+<p>Cada um desses testes usa um nível de significância de 5%, o que significa 5% de chance de um falso positivo <strong>por teste</strong>. Se os três testes fossem independentes, a chance de pelo menos um falso positivo seria:</p>
+<p><span class="math display">\[
+1 - (1 - 0{,}05)^3 = 1 - 0{,}857 = 0{,}143
+\]</span></p>
+<p>ou seja, <strong>14,3%</strong>. Com seis grupos, seriam 15 comparações e uma chance de aproximadamente <strong>54%</strong> de encontrar ao menos uma diferença que não existe. É o chamado problema da <strong>multiplicidade</strong> ou <strong>comparação múltipla</strong>.</p>
+<p>O detalhe perverso é que cada saída do R mostra “p &lt; 0,05” e parece perfeitamente honesta. O risco inflado não aparece em lugar nenhum da tela.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Por que isso importa na dissertação
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Se você comparar cinco categorias de exposição com testes t dois a dois e reportar apenas os pares significativos, estará — mesmo sem querer — aumentando a chance de publicar um achado que não existe. Bancas e revisores experientes perguntam quantas comparações foram feitas.</p>
+</div>
+</div>
+</section><section id="uma-única-hipótese-para-todos-os-grupos" class="level3" data-number="2.2.3"><h3 data-number="2.2.3" class="anchored" data-anchor-id="uma-única-hipótese-para-todos-os-grupos">
+<span class="header-section-number">2.2.3</span> Uma única hipótese para todos os grupos</h3>
+<p>A ANOVA resolve o problema substituindo as três comparações por <strong>um único teste</strong>. As hipóteses são:</p>
+<p><span class="math display">\[
+H_0: \mu_{\text{Fundamental}} = \mu_{\text{Médio}} = \mu_{\text{Superior}}
+\]</span></p>
+<p><span class="math display">\[
+H_1: \text{pelo menos uma média difere das demais}
+\]</span></p>
+<p>Um teste, um nível de significância de 5%, um risco controlado. Note o que <span class="math inline">\(H_1\)</span> não diz: ela não aponta <strong>qual</strong> grupo difere. Essa resposta vem depois, com o pós-teste (Seção 7).</p>
+</section></section><section id="a-lógica-da-anova-duas-fontes-de-variação" class="level2" data-number="2.3"><h2 data-number="2.3" class="anchored" data-anchor-id="a-lógica-da-anova-duas-fontes-de-variação">
+<span class="header-section-number">2.3</span> A lógica da ANOVA: duas fontes de variação</h2>
+<p>O nome “análise de variância” parece um contrassenso: um teste sobre médias chamado de análise de variância. A razão é que a ANOVA não compara médias diretamente — ela compara <strong>duas fontes de variação</strong> e verifica se uma delas é grande demais para ser explicada pela outra.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="../images/fig_anova_entre_dentro.png" class="img-fluid figure-img"></p>
+<figcaption>As duas fontes de variação que a ANOVA compara: entre grupos e dentro dos grupos.</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Considere a figura. Cada ponto é um recém-nascido; as linhas coloridas são as médias dos três grupos; a linha tracejada é a média geral.</p>
+<ul>
+<li>A variação <strong>entre grupos</strong> mede o quanto as médias dos grupos se afastam da média geral. Ela reflete o possível efeito da escolaridade.</li>
+<li>A variação <strong>dentro dos grupos</strong> mede o quanto cada bebê se afasta da média do seu próprio grupo. Ela reflete tudo o que a escolaridade não explica: genética, nutrição, idade gestacional, tabagismo, azar.</li>
+</ul>
+<p>A intuição é simples: se as médias dos grupos estivessem todas na mesma altura (nenhuma variação entre grupos), não haveria evidência de efeito. Se estivessem muito separadas, mas os pontos dentro de cada grupo muito espalhados, a diferença poderia ser acaso. A ANOVA formaliza essa comparação.</p>
+<section id="decompondo-a-soma-de-quadrados" class="level3" data-number="2.3.1"><h3 data-number="2.3.1" class="anchored" data-anchor-id="decompondo-a-soma-de-quadrados">
+<span class="header-section-number">2.3.1</span> Decompondo a soma de quadrados</h3>
+<p>Matematicamente, a variação total se decompõe em duas partes que somam exatamente o todo:</p>
+<p><span class="math display">\[
+\underbrace{\sum_{i=1}^{n}(y_i-\bar{y})^2}_{SQ_{total}}
+\;=\;
+\underbrace{\sum_{g=1}^{k} n_g(\bar{y}_g-\bar{y})^2}_{SQ_{entre}}
+\;+\;
+\underbrace{\sum_{g=1}^{k}\sum_{i \in g}(y_i-\bar{y}_g)^2}_{SQ_{dentro}}
+\]</span></p>
+<p>Vamos por partes:</p>
+<ul>
+<li>
+<span class="math inline">\(y_i\)</span> é o peso do bebê <span class="math inline">\(i\)</span>; <span class="math inline">\(\bar{y}\)</span>, a média geral de todos os bebês; <span class="math inline">\(\bar{y}_g\)</span>, a média do grupo <span class="math inline">\(g\)</span>; <span class="math inline">\(n_g\)</span>, o número de bebês no grupo <span class="math inline">\(g\)</span>; <span class="math inline">\(k\)</span>, o número de grupos (aqui, 3).</li>
+<li>
+<strong>SQ</strong> significa <em>soma de quadrados</em>: os desvios são elevados ao quadrado para que positivos e negativos não se cancelem.</li>
+<li>
+<span class="math inline">\(SQ_{total}\)</span> mede o quanto cada bebê se afasta da média geral.</li>
+<li>
+<span class="math inline">\(SQ_{entre}\)</span> mede o quanto as médias dos grupos se afastam da média geral, ponderando pelo tamanho de cada grupo.</li>
+<li>
+<span class="math inline">\(SQ_{dentro}\)</span> mede o quanto cada bebê se afasta da média do seu grupo — é a variação “residual”, o que sobra.</li>
+</ul>
+<p>A identidade acima não é aproximada: é exata. Cada desvio individual em relação à média geral pode ser escrito como a soma de dois pedaços — (média do grupo − média geral) + (bebê − média do grupo) — e, ao elevar ao quadrado e somar, os produtos cruzados se anulam.</p>
+<p>Na nossa coorte:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">modelo_anova</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html">aov</a></span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">escolaridade</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html">anova</a></span><span class="op">(</span><span class="va">modelo_anova</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Variance Table
+
+Response: peso_nasc
+              Df    Sum Sq Mean Sq F value    Pr(&gt;F)    
+escolaridade   2   5146943 2573471  10.511 3.073e-05 ***
+Residuals    897 219606903  244824                      
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>A tabela traz <span class="math inline">\(SQ_{entre} = 5.146.943\)</span> e <span class="math inline">\(SQ_{dentro} = 219.606.903\)</span>, somando <span class="math inline">\(SQ_{total} = 224.753.845\)</span>. Ou seja: a escolaridade responde por cerca de <strong>2,3%</strong> de toda a variação do peso.</p>
+</section><section id="graus-de-liberdade" class="level3" data-number="2.3.2"><h3 data-number="2.3.2" class="anchored" data-anchor-id="graus-de-liberdade">
+<span class="header-section-number">2.3.2</span> Graus de liberdade</h3>
+<p>Cada soma de quadrados vem acompanhada de seus <strong>graus de liberdade</strong>, que funcionam como um “preço” pago em informação:</p>
+<ul>
+<li>
+<span class="math inline">\(SQ_{entre}\)</span> tem <span class="math inline">\(k-1\)</span> graus de liberdade: com <span class="math inline">\(k\)</span> médias de grupo, uma fica determinada pelas outras e pela média geral.</li>
+<li>
+<span class="math inline">\(SQ_{dentro}\)</span> tem <span class="math inline">\(n-k\)</span> graus de liberdade: cada grupo “gasta” um para estimar sua própria média.</li>
+<li>
+<span class="math inline">\(SQ_{total}\)</span> tem <span class="math inline">\(n-1\)</span>.</li>
+</ul>
+<p>Dividindo cada soma de quadrados por seus graus de liberdade, obtemos um <strong>quadrado médio</strong> (QM) — que é, na prática, uma variância:</p>
+<p><span class="math display">\[
+QM_{entre} = \frac{SQ_{entre}}{k-1} \qquad QM_{dentro} = \frac{SQ_{dentro}}{n-k}
+\]</span></p>
+</section></section><section id="a-estatística-f" class="level2" data-number="2.4"><h2 data-number="2.4" class="anchored" data-anchor-id="a-estatística-f">
+<span class="header-section-number">2.4</span> A estatística F</h2>
+<p>A estatística da ANOVA é a razão entre os dois quadrados médios:</p>
+<p><span class="math display">\[
+F = \frac{QM_{entre}}{QM_{dentro}} = \frac{SQ_{entre}/(k-1)}{SQ_{dentro}/(n-k)}
+\]</span></p>
+<ul>
+<li>Se <span class="math inline">\(H_0\)</span> for verdadeira, as médias dos grupos variam apenas por acaso, e <span class="math inline">\(QM_{entre}\)</span> deve ser parecido com <span class="math inline">\(QM_{dentro}\)</span>: <span class="math inline">\(F\)</span> fica próximo de 1.</li>
+<li>Se as médias realmente diferirem, <span class="math inline">\(QM_{entre}\)</span> cresce e <span class="math inline">\(F\)</span> fica grande.</li>
+<li>Sob <span class="math inline">\(H_0\)</span>, <span class="math inline">\(F\)</span> segue uma distribuição <span class="math inline">\(F\)</span> com <span class="math inline">\((k-1,\; n-k)\)</span> graus de liberdade. O p-valor é a probabilidade de observar um <span class="math inline">\(F\)</span> tão grande quanto o obtido, ou maior, nessa distribuição.</li>
+</ul>
+<div class="cell">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="../images/fig_anova_distribuicao_f.png" class="img-fluid figure-img"></p>
+<figcaption>Distribuição F com (2, 897) graus de liberdade: a região de rejeição a 5% e a estatística observada.</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Na nossa tabela:</p>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Fonte</th>
+<th style="text-align: right;">gl</th>
+<th style="text-align: right;">SQ</th>
+<th style="text-align: right;">QM</th>
+<th style="text-align: right;">F</th>
+<th style="text-align: right;">p</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Escolaridade</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5.146.943</td>
+<td style="text-align: right;">2.573.471</td>
+<td style="text-align: right;">10,51</td>
+<td style="text-align: right;">3,1 × 10⁻⁵</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Resíduo</td>
+<td style="text-align: right;">897</td>
+<td style="text-align: right;">219.606.903</td>
+<td style="text-align: right;">244.824</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">899</td>
+<td style="text-align: right;">224.753.845</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>O valor crítico a 5% para <span class="math inline">\(F(2, 897)\)</span> é 3,01. O <span class="math inline">\(F\)</span> observado é 10,51 — mais de três vezes o crítico. O p-valor, <span class="math inline">\(3{,}1 \times 10^{-5}\)</span>, indica que um resultado assim seria muito improvável se não houvesse diferença entre as médias. Rejeitamos <span class="math inline">\(H_0\)</span>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>O que o p-valor da ANOVA não diz
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ele não diz <strong>qual</strong> grupo é diferente, não diz se a diferença é <strong>grande</strong> na prática e não diz se a escolaridade <strong>causa</strong> maior peso. Um <span class="math inline">\(F\)</span> grande só informa que a variação entre grupos é improvável sob a hipótese de igualdade.</p>
+</div>
+</div>
+</section><section id="como-fazer-no-r" class="level2" data-number="2.5"><h2 data-number="2.5" class="anchored" data-anchor-id="como-fazer-no-r">
+<span class="header-section-number">2.5</span> Como fazer no R</h2>
+<p>O ajuste da ANOVA em R usa a função <code><a href="https://rdrr.io/r/stats/aov.html">aov()</a></code>, que tem a mesma sintaxe de fórmula dos modelos que já vimos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">modelo_anova</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/aov.html">aov</a></span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">escolaridade</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html">summary</a></span><span class="op">(</span><span class="va">modelo_anova</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              Df    Sum Sq Mean Sq F value   Pr(&gt;F)    
+escolaridade   2   5146943 2573471   10.51 3.07e-05 ***
+Residuals    897 219606903  244824                     
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>A saída de <code><a href="https://rdrr.io/r/base/summary.html">summary()</a></code> é a tabela ANOVA: uma linha para o fator (escolaridade), uma para o resíduo e, na base, os totais. As colunas são exatamente as da tabela anterior.</p>
+<p>Duas observações práticas:</p>
+<ul>
+<li>
+<code><a href="https://rdrr.io/r/stats/aov.html">aov()</a></code> e <code><a href="https://rdrr.io/r/stats/lm.html">lm()</a></code> ajustam, na prática, o mesmo modelo. A diferença é que <code><a href="https://rdrr.io/r/stats/aov.html">aov()</a></code> organiza a saída para a decomposição da variância, enquanto <code><a href="https://rdrr.io/r/stats/lm.html">lm()</a></code> devolve coeficientes.</li>
+<li>O pacote <code>broom</code> converte a tabela em um <code>data.frame</code>, útil para relatórios:</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">tidy</span><span class="op">(</span><span class="va">modelo_anova</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 6
+  term            df      sumsq   meansq statistic    p.value
+  &lt;chr&gt;        &lt;dbl&gt;      &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;
+1 escolaridade     2   5146943. 2573471.      10.5  0.0000307
+2 Residuals      897 219606903.  244824.      NA   NA        </code></pre>
+</div>
+</div>
+<section id="as-médias-dos-grupos" class="level3" data-number="2.5.1"><h3 data-number="2.5.1" class="anchored" data-anchor-id="as-médias-dos-grupos">
+<span class="header-section-number">2.5.1</span> As médias dos grupos</h3>
+<p>Antes de qualquer teste, vale descrever os grupos:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">dados</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">escolaridade</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>n <span class="op">=</span> <span class="fu">n</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>            media <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">peso_nasc</span><span class="op">)</span>,</span>
+<span>            dp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">peso_nasc</span><span class="op">)</span>,</span>
+<span>            mediana <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/median.html">median</a></span><span class="op">(</span><span class="va">peso_nasc</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span><span class="fu">across</span><span class="op">(</span><span class="va">media</span><span class="op">:</span><span class="va">mediana</span>, <span class="va">round</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  escolaridade     n media    dp mediana
+  &lt;fct&gt;        &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt;
+1 Fundamental    334  3189   472    3210
+2 Médio          361  3267   522    3257
+3 Superior       205  3391   483    3385</code></pre>
+</div>
+</div>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Escolaridade</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">Média (g)</th>
+<th style="text-align: right;">DP (g)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Fundamental</td>
+<td style="text-align: right;">334</td>
+<td style="text-align: right;">3.189</td>
+<td style="text-align: right;">472</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Médio</td>
+<td style="text-align: right;">361</td>
+<td style="text-align: right;">3.267</td>
+<td style="text-align: right;">522</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Superior</td>
+<td style="text-align: right;">205</td>
+<td style="text-align: right;">3.391</td>
+<td style="text-align: right;">483</td>
+</tr>
+</tbody>
+</table>
+<p>O padrão é monotônico: quanto maior a escolaridade, maior o peso médio. A diferença entre o grupo Fundamental e o Superior é de 201 g — cerca de 6% do peso médio.</p>
+</section></section><section id="pressupostos-da-anova" class="level2" data-number="2.6"><h2 data-number="2.6" class="anchored" data-anchor-id="pressupostos-da-anova">
+<span class="header-section-number">2.6</span> Pressupostos da ANOVA</h2>
+<p>A ANOVA, como todo teste que usa uma distribuição teórica, depende de suposições. Três são essenciais:</p>
+<p><strong>Independência.</strong> Cada observação deve ser independente das demais. Um bebê entra uma única vez na análise; gêmeos, medidas repetidas no mesmo indivíduo ou dados agrupados por hospital violam a suposição e exigem modelos específicos.</p>
+<p><strong>Normalidade dos resíduos.</strong> Dentro de cada grupo, os resíduos (a diferença entre o valor observado e a média do grupo) devem se distribuir aproximadamente como uma normal. Com amostras grandes, o teorema central do limite torna a ANOVA bastante robusta a desvios moderados; com amostras pequenas, a suposição pesa mais.</p>
+<p><strong>Homogeneidade de variâncias</strong> (<em>homocedasticidade</em>). A dispersão do desfecho deve ser parecida em todos os grupos. É a suposição mais importante na prática, porque grupos com variâncias muito desiguais distorcem o <span class="math inline">\(QM_{dentro}\)</span> — e, com ele, o <span class="math inline">\(F\)</span>.</p>
+<section id="como-conferir-na-prática" class="level3" data-number="2.6.1"><h3 data-number="2.6.1" class="anchored" data-anchor-id="como-conferir-na-prática">
+<span class="header-section-number">2.6.1</span> Como conferir na prática</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">dados</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">escolaridade</span>, y <span class="op">=</span> <span class="va">peso_nasc</span>, fill <span class="op">=</span> <span class="va">escolaridade</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_boxplot</span><span class="op">(</span>alpha <span class="op">=</span> <span class="fl">0.55</span>, width <span class="op">=</span> <span class="fl">0.55</span>, show.legend <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">scale_fill_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#123E5A"</span>, <span class="st">"#2C7A6B"</span>, <span class="st">"#B4553F"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Escolaridade materna"</span>, y <span class="op">=</span> <span class="st">"Peso ao nascer (g)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="va">tema</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="02_anova_files/figure-html/unnamed-chunk-8-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Peso ao nascer por escolaridade materna: dispersões semelhantes, médias deslocadas.</figcaption></figure>
+</div>
+</div>
+</div>
+<p>O boxplot já diz muito: as caixas têm altura parecida (variâncias semelhantes) e estão deslocadas verticalmente (médias diferentes).</p>
+<p>O teste formal de homogeneidade é o de <strong>Levene</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu">leveneTest</span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">escolaridade</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(&gt;F)
+group   2  1.3393 0.2625
+      897               </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/bartlett.test.html">bartlett.test</a></span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">escolaridade</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Bartlett test of homogeneity of variances
+
+data:  peso_nasc by escolaridade
+Bartlett's K-squared = 3.7661, df = 2, p-value = 0.1521</code></pre>
+</div>
+</div>
+<ul>
+<li>Desvios-padrão: 472 g, 522 g e 483 g — mesma ordem de grandeza.</li>
+<li>Levene: <span class="math inline">\(p = 0{,}26\)</span>. Bartlett: <span class="math inline">\(p = 0{,}15\)</span>. Nenhum sinal de violação.</li>
+</ul>
+<p>Levene compara o desvio absoluto de cada observação em relação à mediana do seu grupo. Um p-valor alto indica variâncias compatíveis com a igualdade; um p baixo é sinal de alerta. Bartlett é mais sensível a desvios de normalidade; Levene é a escolha mais segura na prática.</p>
+</section><section id="normalidade-dos-resíduos" class="level3" data-number="2.6.2"><h3 data-number="2.6.2" class="anchored" data-anchor-id="normalidade-dos-resíduos">
+<span class="header-section-number">2.6.2</span> Normalidade dos resíduos</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">modelo_anova</span>, which <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">modelo_anova</span>, which <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="02_anova_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>O primeiro gráfico (resíduos × valores ajustados) deve mostrar uma nuvem <strong>sem forma</strong> — sem funil, sem curva. O segundo (Q-Q) deve acompanhar a diagonal. Com 900 observações, desvios discretos não comprometem a conclusão.</p>
+</section></section><section id="o-pós-teste-de-tukey" class="level2" data-number="2.7"><h2 data-number="2.7" class="anchored" data-anchor-id="o-pós-teste-de-tukey">
+<span class="header-section-number">2.7</span> O pós-teste de Tukey</h2>
+<p>A ANOVA respondeu “existe diferença”. Falta responder <strong>onde</strong>.</p>
+<p>Comparar os três pares com testes t reintroduziria o problema da multiplicidade que a ANOVA evitou. A solução é usar um procedimento que compare todos os pares <strong>ajustando</strong> o p-valor e o intervalo de confiança para o conjunto de comparações. O mais usado é o <strong>Tukey HSD</strong> (<em>Honestly Significant Difference</em>, “diferença honestamente significativa”).</p>
+<section id="como-o-tukey-funciona" class="level3" data-number="2.7.1"><h3 data-number="2.7.1" class="anchored" data-anchor-id="como-o-tukey-funciona">
+<span class="header-section-number">2.7.1</span> Como o Tukey funciona</h3>
+<p>Para cada par de grupos <span class="math inline">\(i\)</span> e <span class="math inline">\(j\)</span>, o Tukey calcula a diferença das médias e um intervalo de confiança <strong>simultâneo</strong>:</p>
+<p><span class="math display">\[
+(\bar{y}_i - \bar{y}_j) \;\pm\; \frac{q_{1-\alpha;\;k,\;n-k}}{\sqrt{2}}\;
+\sqrt{QM_{dentro}\left(\frac{1}{n_i}+\frac{1}{n_j}\right)}
+\]</span></p>
+<ul>
+<li>
+<span class="math inline">\(q_{1-\alpha;\;k,\;n-k}\)</span> é o valor crítico da <strong>amplitude estudentizada</strong>, uma distribuição que já incorpora o número de grupos <span class="math inline">\(k\)</span> comparados.</li>
+<li>
+<span class="math inline">\(QM_{dentro}\)</span> é a mesma variância residual da tabela ANOVA.</li>
+<li>Quando os grupos têm tamanhos diferentes, essa versão é chamada de <strong>Tukey–Kramer</strong>.</li>
+<li>Se o intervalo de um par <strong>não inclui o zero</strong>, a diferença permanece estatisticamente significativa <strong>depois</strong> do ajuste.</li>
+</ul>
+<p>A lógica é a mesma dos intervalos de confiança que você já conhece, com um preço adicional: como o procedimento faz várias comparações ao mesmo tempo, o multiplicador <span class="math inline">\(q/\sqrt{2}\)</span> é maior do que o <span class="math inline">\(t\)</span> usual. O intervalo fica mais largo, e o p-valor, maior.</p>
+</section><section id="o-tukey-no-r" class="level3" data-number="2.7.2"><h3 data-number="2.7.2" class="anchored" data-anchor-id="o-tukey-no-r">
+<span class="header-section-number">2.7.2</span> O Tukey no R</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">tk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/TukeyHSD.html">TukeyHSD</a></span><span class="op">(</span><span class="va">modelo_anova</span><span class="op">)</span></span>
+<span><span class="va">tk</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = peso_nasc ~ escolaridade, data = dados)
+
+$escolaridade
+                          diff       lwr      upr     p adj
+Médio-Fundamental     78.15937 -10.03021 166.3490 0.0944334
+Superior-Fundamental 201.27755  98.21617 304.3389 0.0000155
+Superior-Médio       123.11818  21.53322 224.7031 0.0126022</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">tk</span>, las <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure"><p><img src="02_anova_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A saída traz, para cada par:</p>
+<ul>
+<li>
+<code>diff</code>: a diferença das médias (grupo − referência, na ordem alfabética).</li>
+<li>
+<code>lwr</code> e <code>upr</code>: os limites do IC95% <strong>ajustado</strong>.</li>
+<li>
+<code>p adj</code>: o p-valor ajustado para o número de comparações.</li>
+</ul></section><section id="lendo-o-resultado" class="level3" data-number="2.7.3"><h3 data-number="2.7.3" class="anchored" data-anchor-id="lendo-o-resultado">
+<span class="header-section-number">2.7.3</span> Lendo o resultado</h3>
+<table class="caption-top table">
+<thead><tr class="header">
+<th style="text-align: left;">Comparação</th>
+<th style="text-align: right;">Diferença (g)</th>
+<th style="text-align: left;">IC95% ajustado</th>
+<th style="text-align: right;">p ajustado</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Médio − Fundamental</td>
+<td style="text-align: right;">78</td>
+<td style="text-align: left;">−10 a 166</td>
+<td style="text-align: right;">0,094</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Superior − Fundamental</td>
+<td style="text-align: right;">201</td>
+<td style="text-align: left;">98 a 304</td>
+<td style="text-align: right;">&lt; 0,001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Superior − Médio</td>
+<td style="text-align: right;">123</td>
+<td style="text-align: left;">22 a 225</td>
+<td style="text-align: right;">0,013</td>
+</tr>
+</tbody>
+</table>
+<p>A leitura é direta:</p>
+<ul>
+<li>
+<strong>Médio × Fundamental:</strong> o intervalo inclui o zero (−10 a 166). Não há evidência de diferença depois do ajuste.</li>
+<li>
+<strong>Superior × Fundamental:</strong> 201 g a mais, com intervalo de 98 a 304 g — bem distante do zero.</li>
+<li>
+<strong>Superior × Médio:</strong> 123 g a mais (22 a 225), significativo.</li>
+</ul>
+<p>Conclusão: o peso médio é maior no grupo de escolaridade superior; entre Fundamental e Médio, a diferença observada é compatível com o acaso.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>O preço do ajuste, em números
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>No modelo de regressão com variáveis indicadoras, o contraste Médio − Fundamental tem <span class="math inline">\(p = 0{,}038\)</span>. O Tukey mostra o <strong>mesmo contraste</strong> com <span class="math inline">\(p = 0{,}094\)</span>. A diferença entre os dois números é exatamente a correção para multiplicidade — o mesmo dado, julgado com critérios diferentes. Reportar o primeiro sem mencionar que houve três comparações seria enganoso.</p>
+</div>
+</div>
+</section><section id="alternativas-ao-tukey" class="level3" data-number="2.7.4"><h3 data-number="2.7.4" class="anchored" data-anchor-id="alternativas-ao-tukey">
+<span class="header-section-number">2.7.4</span> Alternativas ao Tukey</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Procedimento</th>
+<th style="text-align: left;">Quando usar</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Tukey HSD</td>
+<td style="text-align: left;">Todas as comparações par a par (o caso mais comum)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Bonferroni</td>
+<td style="text-align: left;">Poucas comparações planejadas; simples de explicar, conservador</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Dunnett</td>
+<td style="text-align: left;">Vários grupos comparados a <strong>um</strong> grupo de referência (controle)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Scheffé</td>
+<td style="text-align: left;">Contrastes arbitrários, inclusive combinações de grupos</td>
+</tr>
+</tbody>
+</table></section></section><section id="quando-os-pressupostos-falham" class="level2" data-number="2.8"><h2 data-number="2.8" class="anchored" data-anchor-id="quando-os-pressupostos-falham">
+<span class="header-section-number">2.8</span> Quando os pressupostos falham</h2>
+<p>Nenhum teste é válido em qualquer situação. Se a homocedasticidade ou a normalidade falharem, há alternativas:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Situação</th>
+<th style="text-align: left;">Alternativa</th>
+<th style="text-align: left;">O que ela faz</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Variâncias muito diferentes</td>
+<td style="text-align: left;">ANOVA de Welch (<code><a href="https://rdrr.io/r/stats/oneway.test.html">oneway.test()</a></code>)</td>
+<td style="text-align: left;">Ajusta os graus de liberdade do denominador</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Distribuição muito assimétrica ou n pequeno</td>
+<td style="text-align: left;">Kruskal–Wallis (<code><a href="https://rdrr.io/r/stats/kruskal.test.html">kruskal.test()</a></code>)</td>
+<td style="text-align: left;">Compara medianas/postos, sem supor normalidade</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Medidas repetidas</td>
+<td style="text-align: left;">ANOVA de medidas repetidas / modelos mistos</td>
+<td style="text-align: left;">Modela a correlação entre observações do mesmo indivíduo</td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/oneway.test.html">oneway.test</a></span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">escolaridade</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    One-way analysis of means (not assuming equal variances)
+
+data:  peso_nasc and escolaridade
+F = 11.217, num df = 2.00, denom df = 526.79, p-value = 1.696e-05</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/kruskal.test.html">kruskal.test</a></span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">escolaridade</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Kruskal-Wallis rank sum test
+
+data:  peso_nasc by escolaridade
+Kruskal-Wallis chi-squared = 21.878, df = 2, p-value = 1.775e-05</code></pre>
+</div>
+</div>
+<p>Na nossa base, as três abordagens concordam: <span class="math inline">\(F = 10{,}51\)</span> (ANOVA), <span class="math inline">\(F = 11{,}22\)</span> (Welch) e <span class="math inline">\(p = 1{,}8\times10^{-5}\)</span> (Kruskal–Wallis). Quando elas discordam, a discordância é a informação mais importante: vale investigar <strong>o que</strong> está sendo violado antes de escolher o resultado que agrada.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Dica</span>Regra de bolso
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Olhe o boxplot. Se as caixas têm alturas muito diferentes e os grupos são pequenos, use Welch. Se há valores extremos puxando a média, use Kruskal–Wallis. Se ambos os problemas aparecem, use os dois e compare.</p>
+</div>
+</div>
+</section><section id="anova-é-regressão-com-variáveis-indicadoras" class="level2" data-number="2.9"><h2 data-number="2.9" class="anchored" data-anchor-id="anova-é-regressão-com-variáveis-indicadoras">
+<span class="header-section-number">2.9</span> ANOVA é regressão com variáveis indicadoras</h2>
+<p>Há uma ponte direta entre a ANOVA e os modelos de regressão dos próximos capítulos.</p>
+<p>A ANOVA pergunta “as médias diferem?”; a regressão pergunta “quanto?”. O R resolve as duas com a mesma máquina: <code>lm(peso_nasc ~ escolaridade)</code> cria duas <strong>variáveis indicadoras</strong> (dummy) — uma para “Médio” e outra para “Superior” — e trata “Fundamental” como <strong>categoria de referência</strong>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">escolaridade</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">tidy</span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 5
+  term                 estimate std.error statistic    p.value
+  &lt;chr&gt;                   &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;      &lt;dbl&gt;
+1 (Intercept)            3189.       27.1    118.   0         
+2 escolaridadeMédio        78.2      37.6      2.08 0.0378    
+3 escolaridadeSuperior    201.       43.9      4.58 0.00000519</code></pre>
+</div>
+</div>
+<p>A leitura dos coeficientes:</p>
+<ul>
+<li>
+<strong>Intercepto (3.189 g):</strong> média do grupo de referência (Fundamental).</li>
+<li>
+<strong>escolaridadeMédio (+78 g):</strong> quanto o grupo Médio pesa a mais que o Fundamental.</li>
+<li>
+<strong>escolaridadeSuperior (+201 g):</strong> quanto o Superior pesa a mais que o Fundamental.</li>
+</ul>
+<p>E o <span class="math inline">\(R^2\)</span> desse modelo é 0,023 — exatamente o mesmo valor de <span class="math inline">\(SQ_{entre}/SQ_{total}\)</span> da tabela ANOVA. Não é coincidência: é a mesma conta escrita de outra forma.</p>
+<div class="pergunta">
+<p>Essa é a porta de entrada para os modelos múltiplos: com <code><a href="https://rdrr.io/r/stats/lm.html">lm()</a></code> é possível misturar variáveis contínuas (idade gestacional, renda) e categóricas (escolaridade, tabagismo) no mesmo modelo — e é isso que faz o ajuste por confundidores.</p>
+</div>
+<p>A equivalência entre ANOVA e regressão é retomada no capítulo de regressão linear simples, onde os três tipos de variável explicativa (quantitativa, binária e com mais de dois níveis) aparecem lado a lado, cada um com seu teste clássico equivalente.</p>
+</section><section id="como-relatar-o-resultado" class="level2" data-number="2.10"><h2 data-number="2.10" class="anchored" data-anchor-id="como-relatar-o-resultado">
+<span class="header-section-number">2.10</span> Como relatar o resultado</h2>
+<p>Um bom parágrafo de ANOVA informa, nesta ordem: o que foi comparado e em quem; a estatística <span class="math inline">\(F\)</span> com os graus de liberdade e o p-valor; as médias por grupo; o resultado do pós-teste; e o tamanho do efeito com suas limitações.</p>
+<blockquote class="blockquote">
+<p>Na coorte estudada (n = 900), o peso médio ao nascer diferiu entre os grupos de escolaridade materna (3.189 g no Fundamental; 3.267 g no Médio; 3.391 g no Superior; ANOVA: <span class="math inline">\(F(2,\;897) = 10{,}51\)</span>; <span class="math inline">\(p &lt; 0{,}001\)</span>). O pós-teste de Tukey mostrou que o grupo de escolaridade superior apresentou peso médio superior ao Fundamental (diferença de 201 g; IC95% 98–304; <span class="math inline">\(p &lt; 0{,}001\)</span>) e ao Médio (123 g; IC95% 22–225; <span class="math inline">\(p = 0{,}013\)</span>); a diferença entre Fundamental e Médio não foi estatisticamente significativa após o ajuste (78 g; IC95% −10 a 166; <span class="math inline">\(p = 0{,}094\)</span>). A escolaridade explicou cerca de 2% da variação do peso (<span class="math inline">\(\eta^2 = 0{,}023\)</span>), indicando que outros determinantes — idade gestacional, tabagismo e renda — respondem pela maior parte da variabilidade.</p>
+</blockquote>
+<p>Um checklist rápido:</p>
+<ul>
+<li>
+<strong>F</strong> com dois graus de liberdade e p-valor.</li>
+<li>
+<strong>Médias</strong> (e desvios-padrão) de cada grupo.</li>
+<li>
+<strong>Pós-teste</strong> declarado pelo nome, com as diferenças e intervalos.</li>
+<li>
+<strong>Tamanho do efeito</strong> (<span class="math inline">\(\eta^2\)</span>, <span class="math inline">\(R^2\)</span> ou diferença em unidades).</li>
+<li>
+<strong>Limitação:</strong> associação observacional, não efeito causal.</li>
+</ul></section><section id="ligação-com-a-dissertação" class="level2" data-number="2.11"><h2 data-number="2.11" class="anchored" data-anchor-id="ligação-com-a-dissertação">
+<span class="header-section-number">2.11</span> Ligação com a dissertação</h2>
+<p>A ANOVA aparece com frequência em projetos de mestrado e doutorado em saúde, sempre que o desfecho é contínuo e a exposição é uma categoria com três ou mais níveis:</p>
+<ul>
+<li>peso ao nascer por categoria de renda familiar;</li>
+<li>pressão arterial por faixa de IMC;</li>
+<li>escore de qualidade de vida por região de moradia;</li>
+<li>tempo de internação por tipo de cirurgia.</li>
+</ul>
+<p>Três cuidados que valem para o seu texto:</p>
+<p><strong>Exposição ordinal.</strong> A escolaridade tem ordem (Fundamental &lt; Médio &lt; Superior). A ANOVA trata os níveis como categorias e <strong>ignora essa ordem</strong> — o que é conservador, mas perde informação. Um teste de <strong>tendência linear</strong> (por exemplo, com a variável codificada como 1, 2, 3) pode detectar um gradiente que a ANOVA não capta.</p>
+<p><strong>Confundimento.</strong> A ANOVA compara médias <strong>brutas</strong>. Se mães com mais escolaridade também têm mais renda e menos tabagismo, parte da diferença de 201 g pode ser dessas outras variáveis. Separar isso exige um modelo com ajuste — a regressão linear múltipla.</p>
+<p><strong>Múltiplos desfechos.</strong> Se você testar a mesma exposição contra cinco desfechos diferentes, o problema da multiplicidade volta, agora entre desfechos. Declare no protocolo quais são os desfechos principais.</p>
+</section><section id="exercícios" class="level2" data-number="2.12"><h2 data-number="2.12" class="anchored" data-anchor-id="exercícios">
+<span class="header-section-number">2.12</span> Exercícios</h2>
+<ol type="1">
+<li>Compare a média de <code>peso_nasc</code> entre mães fumantes e não fumantes com um teste t. Depois, ajuste a ANOVA com <code>tabagismo</code> e verifique se <span class="math inline">\(F = t^2\)</span>.</li>
+<li>Ajuste a ANOVA de <code>peso_nasc</code> por <code>prenatal_inadequado</code> e interprete o <span class="math inline">\(F\)</span> e o p-valor.</li>
+<li>Faça a ANOVA de <code>peso_nasc</code> por <code>escolaridade</code>, apresente a tabela com <span class="math inline">\(SQ_{entre}\)</span>, <span class="math inline">\(SQ_{dentro}\)</span> e <span class="math inline">\(SQ_{total}\)</span> e confirme que as duas primeiras somam a terceira.</li>
+<li>Rode o Tukey do exercício 3 e escreva, em uma frase, quais grupos diferem entre si.</li>
+<li>Repita a análise usando <code>idade_gest</code> como desfecho. Os pressupostos se mantêm? Qual alternativa você usaria se não se mantivessem?</li>
+<li>Reflita: se cada grupo tivesse 15 bebês em vez de aproximadamente 300, o <span class="math inline">\(F\)</span> aumentaria ou diminuiria? Justifique olhando os graus de liberdade e o <span class="math inline">\(QM_{dentro}\)</span>.</li>
+</ol>
+<section id="resumo-do-capítulo" class="level3 resumo-capitulo" data-number="2.12.1"><h3 data-number="2.12.1" class="anchored" data-anchor-id="resumo-do-capítulo">
+<span class="header-section-number">2.12.1</span> Resumo do capítulo</h3>
+<ul>
+<li>A ANOVA generaliza o teste t para <strong>três ou mais</strong> grupos, com uma única hipótese e um único nível de significância.</li>
+<li>Ela decompõe a variação total em <strong>entre grupos</strong> e <strong>dentro dos grupos</strong>; a estatística <span class="math inline">\(F\)</span> é a razão entre as duas.</li>
+<li>
+<span class="math inline">\(F\)</span> grande e p pequeno indicam que <strong>alguma</strong> média difere — não qual.</li>
+<li>O <strong>Tukey HSD</strong> compara todos os pares com ajuste para multiplicidade; intervalos que cruzam o zero indicam ausência de diferença.</li>
+<li>Pressupostos: independência, normalidade dos resíduos e homogeneidade de variâncias; quando falham, há Welch e Kruskal–Wallis.</li>
+<li>A ANOVA é um caso particular da <strong>regressão linear</strong>: a mesma conta, escrita de outro jeito.</li>
+</ul></section></section><section id="para-saber-mais" class="level2" data-number="2.13"><h2 data-number="2.13" class="anchored" data-anchor-id="para-saber-mais">
+<span class="header-section-number">2.13</span> Para saber mais</h2>
+<ul>
+<li>Tukey, J. W. (1949). Comparing individual means in the analysis of variance. <em>Biometrics</em>, 5(2), 99–114.</li>
+<li>Kruskal, W. H.; Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. <em>Journal of the American Statistical Association</em>, 47(260), 583–621.</li>
+<li>Levene, H. (1960). Robust tests for equality of variances. In: Olkin, I. et al.&nbsp;<em>Contributions to Probability and Statistics</em>. Stanford University Press.</li>
+<li>Faraway, J. J. (2014). <em>Linear Models with R</em> (2ª ed.). CRC Press.</li>
+<li>Harrell, F. E. (2015). <em>Regression Modeling Strategies</em> (2ª ed.). Springer.</li>
+<li>Manual de R para Epidemiologistas (tradução para português): <a href="https://epirhandbook.com/pt/index.pt.html" class="uri">https://epirhandbook.com/pt/index.pt.html</a>
+</li>
+</ul>
+
+
+</section></main><!-- /main --><script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".sidebar-title > a, a.sidebar-logo-link").forEach(function (a) {
+    a.setAttribute("href", "../index.html");
+    a.setAttribute("title", "Voltar à página inicial do curso");
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./01_apresentacao.html" class="pagination-link" aria-label="Apresentação da disciplina">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Apresentação da disciplina</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./03_correlacao.html" class="pagination-link" aria-label="Correlação entre variáveis">
+        <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II · <a href="https://wtassinari.github.io/curso_eae2/">Página inicial do curso</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/wtassinari/edit/main/02_anova.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Material didático — uso interno</p>
+</div>
+  </div>
+</footer>
+
+
+</body></html>

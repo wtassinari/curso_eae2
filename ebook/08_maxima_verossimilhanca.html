@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>8&nbsp; Introdução à máxima verossimilhança – Estatística Aplicada à Epidemiologia II</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./09_regressao_logistica_simples.html" rel="next">
+<link href="./07_qui_quadrado.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-a8a6ca4c8ce1454daca6d4a47298b5b0.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script><script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+</head>
+<body class="nav-sidebar docked quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top"><nav class="quarto-secondary-nav"><div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./08_maxima_verossimilhanca.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Introdução à máxima verossimilhança</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Procurar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav></header><!-- content --><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto"><div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo light-content py-0 d-lg-inline d-none"><img src="./../images/logo_fiocruz.png" alt="Fiocruz" class="sidebar-logo dark-content py-0 d-lg-inline d-none"></a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Estatística Aplicada à Epidemiologia II</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://wtassinari.github.io/curso_eae2/" title="Página inicial do curso" class="quarto-navigation-tool px-1" aria-label="Página inicial do curso"><i class="bi bi-house-fill"></i></a>
+    <a href="https://github.com/wtassinari" title="Código fonte" class="quarto-navigation-tool px-1" aria-label="Código fonte"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Procurar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+<li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prefácio</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_apresentacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Apresentação da disciplina</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_anova.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">ANOVA: do teste t à análise de variância</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_correlacao.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Correlação entre variáveis</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_regressao_linear_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Regressão linear simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_dags.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">DAGs: o modelo conceitual dos determinantes do desfecho</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_regressao_linear_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Regressão linear múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_qui_quadrado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Qui-quadrado e teste exato de Fisher</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_maxima_verossimilhanca.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Introdução à máxima verossimilhança</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_regressao_logistica_simples.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_regressao_logistica_multipla.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Regressão logística múltipla</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_sintese.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Da análise à dissertação</span></span></a>
+  </div>
+</li>
+    </ul>
+</div>
+</nav><div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">Índice</h2>
+   
+  <ul>
+<li><a href="#qual-problema-queremos-resolver" id="toc-qual-problema-queremos-resolver" class="nav-link active" data-scroll-target="#qual-problema-queremos-resolver"><span class="header-section-number">8.1</span> Qual problema queremos resolver?</a></li>
+  <li><a href="#a-ideia-central-qual-modelo-torna-os-dados-mais-plaus%C3%ADveis" id="toc-a-ideia-central-qual-modelo-torna-os-dados-mais-plausíveis" class="nav-link" data-scroll-target="#a-ideia-central-qual-modelo-torna-os-dados-mais-plaus%C3%ADveis"><span class="header-section-number">8.2</span> A ideia central: qual modelo torna os dados mais plausíveis?</a></li>
+  <li><a href="#um-exemplo-concreto-a-moeda" id="toc-um-exemplo-concreto-a-moeda" class="nav-link" data-scroll-target="#um-exemplo-concreto-a-moeda"><span class="header-section-number">8.3</span> Um exemplo concreto: a moeda</a></li>
+  <li><a href="#verossimilhan%C3%A7a-n%C3%A3o-%C3%A9-probabilidade" id="toc-verossimilhança-não-é-probabilidade" class="nav-link" data-scroll-target="#verossimilhan%C3%A7a-n%C3%A3o-%C3%A9-probabilidade"><span class="header-section-number">8.4</span> Verossimilhança não é probabilidade</a></li>
+  <li><a href="#por-que-usar-o-logaritmo" id="toc-por-que-usar-o-logaritmo" class="nav-link" data-scroll-target="#por-que-usar-o-logaritmo"><span class="header-section-number">8.5</span> Por que usar o logaritmo?</a></li>
+  <li><a href="#como-o-computador-encontra-o-m%C3%A1ximo" id="toc-como-o-computador-encontra-o-máximo" class="nav-link" data-scroll-target="#como-o-computador-encontra-o-m%C3%A1ximo"><span class="header-section-number">8.6</span> Como o computador encontra o máximo</a></li>
+  <li><a href="#m%C3%ADnimos-quadrados-%C3%A9-um-caso-de-m%C3%A1xima-verossimilhan%C3%A7a" id="toc-mínimos-quadrados-é-um-caso-de-máxima-verossimilhança" class="nav-link" data-scroll-target="#m%C3%ADnimos-quadrados-%C3%A9-um-caso-de-m%C3%A1xima-verossimilhan%C3%A7a"><span class="header-section-number">8.7</span> Mínimos quadrados é um caso de máxima verossimilhança</a></li>
+  <li>
+<a href="#o-que-a-log-verossimilhan%C3%A7a-permite-comparar" id="toc-o-que-a-log-verossimilhança-permite-comparar" class="nav-link" data-scroll-target="#o-que-a-log-verossimilhan%C3%A7a-permite-comparar"><span class="header-section-number">8.8</span> O que a log-verossimilhança permite comparar</a>
+  <ul class="collapse">
+<li><a href="#teste-da-raz%C3%A3o-de-verossimilhan%C3%A7as-lrt" id="toc-teste-da-razão-de-verossimilhanças-lrt" class="nav-link" data-scroll-target="#teste-da-raz%C3%A3o-de-verossimilhan%C3%A7as-lrt"><span class="header-section-number">8.8.1</span> Teste da razão de verossimilhanças (LRT)</a></li>
+  <li><a href="#crit%C3%A9rio-de-informa%C3%A7%C3%A3o-de-akaike-aic" id="toc-critério-de-informação-de-akaike-aic" class="nav-link" data-scroll-target="#crit%C3%A9rio-de-informa%C3%A7%C3%A3o-de-akaike-aic"><span class="header-section-number">8.8.2</span> Critério de informação de Akaike (AIC)</a></li>
+  </ul>
+</li>
+  <li><a href="#quando-a-verossimilhan%C3%A7a-n%C3%A3o-encontra-o-m%C3%A1ximo" id="toc-quando-a-verossimilhança-não-encontra-o-máximo" class="nav-link" data-scroll-target="#quando-a-verossimilhan%C3%A7a-n%C3%A3o-encontra-o-m%C3%A1ximo"><span class="header-section-number">8.9</span> Quando a verossimilhança “não encontra o máximo”</a></li>
+  <li><a href="#o-que-fazer-na-pr%C3%A1tica" id="toc-o-que-fazer-na-prática" class="nav-link" data-scroll-target="#o-que-fazer-na-pr%C3%A1tica"><span class="header-section-number">8.10</span> O que fazer na prática</a></li>
+  <li><a href="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o" id="toc-ligação-com-a-dissertação" class="nav-link" data-scroll-target="#liga%C3%A7%C3%A3o-com-a-disserta%C3%A7%C3%A3o"><span class="header-section-number">8.11</span> Ligação com a dissertação</a></li>
+  <li>
+<a href="#exerc%C3%ADcios" id="toc-exercícios" class="nav-link" data-scroll-target="#exerc%C3%ADcios"><span class="header-section-number">8.12</span> Exercícios</a>
+  <ul class="collapse">
+<li><a href="#resumo-do-cap%C3%ADtulo" id="toc-resumo-do-capítulo" class="nav-link" data-scroll-target="#resumo-do-cap%C3%ADtulo"><span class="header-section-number">8.12.1</span> Resumo do capítulo</a></li>
+  </ul>
+</li>
+  <li><a href="#para-saber-mais" id="toc-para-saber-mais" class="nav-link" data-scroll-target="#para-saber-mais"><span class="header-section-number">8.13</span> Para saber mais</a></li>
+  </ul><div class="toc-actions"><ul><li><a href="https://github.com/wtassinari/edit/main/08_maxima_verossimilhanca.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block default"><div class="quarto-title">
+<h1 class="title">
+<span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Introdução à máxima verossimilhança</span>
+</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header><section id="qual-problema-queremos-resolver" class="level2" data-number="8.1"><h2 data-number="8.1" class="anchored" data-anchor-id="qual-problema-queremos-resolver">
+<span class="header-section-number">8.1</span> Qual problema queremos resolver?</h2>
+<p>Até aqui, você aprendeu a <strong>interpretar</strong> o que o R devolve: coeficientes, intervalos de confiança, p-valores, <span class="math inline">\(R^2\)</span>. Mas há uma pergunta que costuma ficar sem resposta: <strong>de onde vêm esses números?</strong></p>
+<p>Quando você escreve <code><a href="https://rdrr.io/r/stats/lm.html">lm()</a></code> ou <code><a href="https://rdrr.io/r/stats/glm.html">glm()</a></code> e aperta “Run”, o computador não “adivinha” os coeficientes. Ele resolve um problema de otimização: entre todas as retas (ou curvas) possíveis, escolhe uma segundo um critério. Na regressão linear, esse critério é <strong>minimizar a soma dos resíduos ao quadrado</strong> — como vimos no Capítulo 4. Na regressão logística, esse critério não funciona, e o R usa outro: a <strong>máxima verossimilhança</strong>.</p>
+<div class="pergunta">
+<p><strong>Pergunta central do capítulo:</strong> qual é a lógica que o R usa para escolher os coeficientes de um modelo — e por que ela explica saídas que parecem misteriosas, como <code>deviance</code>, <code>AIC</code> e “converged”?</p>
+</div>
+<p>Entender essa lógica não é preciosismo teórico. Ela é a base para comparar modelos, interpretar testes de hipótese e perceber quando o modelo não é confiável.</p>
+</section><section id="a-ideia-central-qual-modelo-torna-os-dados-mais-plausíveis" class="level2" data-number="8.2"><h2 data-number="8.2" class="anchored" data-anchor-id="a-ideia-central-qual-modelo-torna-os-dados-mais-plausíveis">
+<span class="header-section-number">8.2</span> A ideia central: qual modelo torna os dados mais plausíveis?</h2>
+<p><strong>Verossimilhança</strong> (<em>likelihood</em>) é a plausibilidade dos dados observados sob um determinado valor de parâmetro.</p>
+<p>A lógica inverte a pergunta usual:</p>
+<ul>
+<li>Na <strong>probabilidade</strong>, o parâmetro é conhecido e perguntamos sobre o resultado: “se a moeda tem 50% de chance de dar cara, qual a probabilidade de sair 7 caras em 10 lançamentos?”</li>
+<li>Na <strong>verossimilhança</strong>, o resultado é conhecido (os dados que você coletou) e perguntamos sobre o parâmetro: “dado que saíram 7 caras em 10, qual valor de <span class="math inline">\(p\)</span> é mais plausível?”</li>
+</ul>
+<p>A <strong>estimativa de máxima verossimilhança</strong> é o valor do parâmetro que torna os dados observados mais prováveis. É esse valor que o R reporta como coeficiente.</p>
+</section><section id="um-exemplo-concreto-a-moeda" class="level2" data-number="8.3"><h2 data-number="8.3" class="anchored" data-anchor-id="um-exemplo-concreto-a-moeda">
+<span class="header-section-number">8.3</span> Um exemplo concreto: a moeda</h2>
+<p>Suponha que você lance uma moeda 10 vezes e observe 7 caras. Qual é a “força” mais plausível da moeda?</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">caras</span> <span class="op">&lt;-</span> <span class="fl">7</span></span>
+<span><span class="va">lancamentos</span> <span class="op">&lt;-</span> <span class="fl">10</span></span>
+<span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0.01</span>, <span class="fl">0.99</span>, by <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">tibble</span><span class="op">(</span>p <span class="op">=</span> <span class="va">p</span>, L <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html">dbinom</a></span><span class="op">(</span><span class="va">caras</span>, size <span class="op">=</span> <span class="va">lancamentos</span>, prob <span class="op">=</span> <span class="va">p</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">p</span>, y <span class="op">=</span> <span class="va">L</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#123E5A"</span>, linewidth <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_vline</span><span class="op">(</span>xintercept <span class="op">=</span> <span class="va">caras</span> <span class="op">/</span> <span class="va">lancamentos</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>,</span>
+<span>             colour <span class="op">=</span> <span class="st">"#B4553F"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Proporção de caras (p)"</span>, y <span class="op">=</span> <span class="st">"Verossimilhança"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme_minimal</span><span class="op">(</span>base_size <span class="op">=</span> <span class="fl">14</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="08_maxima_verossimilhanca_files/figure-html/unnamed-chunk-1-1.png" class="img-fluid figure-img" width="672"></p>
+<figcaption>Curva de verossimilhança para 7 caras em 10 lançamentos.</figcaption></figure>
+</div>
+</div>
+</div>
+<p>A curva mostra, para cada valor possível de <span class="math inline">\(p\)</span>, quão plausível seria observar 7 caras em 10 lançamentos. O ponto mais alto está em <span class="math inline">\(p = 0{,}7\)</span> — exatamente a proporção observada.</p>
+<p>Dois detalhes importantes:</p>
+<ul>
+<li>A <strong>altura</strong> da curva não tem interpretação direta (verossimilhanças não são probabilidades de parâmetros).</li>
+<li>A <strong>largura</strong> da curva indica <strong>precisão</strong>: uma curva estreita significa estimativa precisa; uma curva larga, estimativa incerta. Com 10 lançamentos, a curva é larga; com 1.000 lançamentos, seria bem mais estreita.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>A mesma lógica na regressão
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Na regressão, o computador testa combinações de coeficientes (<span class="math inline">\(\beta_0\)</span>, <span class="math inline">\(\beta_1\)</span>, <span class="math inline">\(\beta_2\)</span>…) e procura aquela que torna os 900 pesos observados mais prováveis. A diferença é que agora há vários parâmetros ao mesmo tempo — e nenhuma fórmula fechada para o ponto de máximo.</p>
+</div>
+</div>
+</section><section id="verossimilhança-não-é-probabilidade" class="level2" data-number="8.4"><h2 data-number="8.4" class="anchored" data-anchor-id="verossimilhança-não-é-probabilidade">
+<span class="header-section-number">8.4</span> Verossimilhança não é probabilidade</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Probabilidade</th>
+<th style="text-align: left;">Verossimilhança</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">O que varia</td>
+<td style="text-align: left;">O resultado (dados)</td>
+<td style="text-align: left;">O parâmetro</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">O que é fixo</td>
+<td style="text-align: left;">O parâmetro</td>
+<td style="text-align: left;">Os dados observados</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pergunta</td>
+<td style="text-align: left;">“Se <span class="math inline">\(p = 0{,}7\)</span>, qual a chance de 7 caras?”</td>
+<td style="text-align: left;">“Com 7 caras, qual <span class="math inline">\(p\)</span> é mais plausível?”</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Soma/integral</td>
+<td style="text-align: left;">Soma 1 sobre todos os resultados possíveis</td>
+<td style="text-align: left;">Não precisa somar 1</td>
+</tr>
+</tbody>
+</table>
+<p>É por isso que se diz “plausibilidade” e não “probabilidade do parâmetro”. Uma verossimilhança de 0,24 não significa “24% de chance de <span class="math inline">\(p\)</span> ser 0,7”.</p>
+</section><section id="por-que-usar-o-logaritmo" class="level2" data-number="8.5"><h2 data-number="8.5" class="anchored" data-anchor-id="por-que-usar-o-logaritmo">
+<span class="header-section-number">8.5</span> Por que usar o logaritmo?</h2>
+<p>A verossimilhança de observações independentes é um <strong>produto</strong> de probabilidades. Com 900 observações, esse produto se torna um número minúsculo (facilmente abaixo de <span class="math inline">\(10^{-100}\)</span>), o que causa problemas numéricos no computador.</p>
+<p>A solução é trabalhar com o <strong>logaritmo</strong>, que transforma produtos em somas:</p>
+<p><span class="math display">\[
+\log L = \sum_{i=1}^{n} \log f(y_i \mid \theta)
+\]</span></p>
+<p>Como o logaritmo é uma função <strong>crescente</strong>, o valor do parâmetro que maximiza <span class="math inline">\(L\)</span> também maximiza <span class="math inline">\(\log L\)</span>. Nada muda conceitualmente; ganha-se estabilidade computacional.</p>
+<p>Daí vêm duas quantidades que aparecem em toda saída do R:</p>
+<ul>
+<li>
+<strong>log-verossimilhança</strong> (<code>logLik</code>): quanto maior, melhor.</li>
+<li>
+<strong>deviance</strong>: <span class="math inline">\(-2 \times \log L\)</span>. Quanto menor, melhor.</li>
+</ul></section><section id="como-o-computador-encontra-o-máximo" class="level2" data-number="8.6"><h2 data-number="8.6" class="anchored" data-anchor-id="como-o-computador-encontra-o-máximo">
+<span class="header-section-number">8.6</span> Como o computador encontra o máximo</h2>
+<p>Na maioria dos modelos não existe fórmula fechada para o ponto de máximo. O R usa <strong>algoritmos iterativos</strong>:</p>
+<ol type="1">
+<li>Escolhe valores iniciais para os coeficientes.</li>
+<li>Calcula a log-verossimilhança e a direção em que ela cresce.</li>
+<li>Dá um passo nessa direção e recalcula.</li>
+<li>Repete até que o ganho seja desprezível — nesse momento, a saída informa que o modelo <strong>convergiu</strong>.</li>
+</ol>
+<p>Na regressão logística, o método usado é o IRLS (<em>iteratively reweighted least squares</em>), equivalente ao método de Newton-Raphson nesse contexto. É também por isso que, ao pedir intervalos de confiança, o R imprime “Waiting for profiling to be done…”: ele refaz o ajuste dezenas de vezes, variando um coeficiente de cada vez, para traçar o perfil da verossimilhança.</p>
+</section><section id="mínimos-quadrados-é-um-caso-de-máxima-verossimilhança" class="level2" data-number="8.7"><h2 data-number="8.7" class="anchored" data-anchor-id="mínimos-quadrados-é-um-caso-de-máxima-verossimilhança">
+<span class="header-section-number">8.7</span> Mínimos quadrados é um caso de máxima verossimilhança</h2>
+<p>Na regressão linear, se assumirmos que os resíduos seguem distribuição normal com variância constante:</p>
+<p><span class="math display">\[
+\text{maximizar } \log L \;\equiv\; \text{minimizar} \sum_{i=1}^{n}(y_i - \hat{y}_i)^2
+\]</span></p>
+<p>Ou seja, a reta de <strong>mínimos quadrados</strong> do Capítulo 4 é também a reta de <strong>máxima verossimilhança</strong>, sob a hipótese de normalidade dos resíduos. Isso explica por que a normalidade aparece como pressuposto: é ela que garante a equivalência entre os dois critérios.</p>
+<p>No modelo logístico, o desfecho é binário e a hipótese passa a ser <strong>binomial</strong> — e aí não existe fórmula fechada.</p>
+</section><section id="o-que-a-log-verossimilhança-permite-comparar" class="level2" data-number="8.8"><h2 data-number="8.8" class="anchored" data-anchor-id="o-que-a-log-verossimilhança-permite-comparar">
+<span class="header-section-number">8.8</span> O que a log-verossimilhança permite comparar</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">m_linear</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">peso_nasc</span> <span class="op">~</span> <span class="va">idade_gest</span>, data <span class="op">=</span> <span class="va">dados</span><span class="op">)</span></span>
+<span><span class="va">m_logit</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span>, data <span class="op">=</span> <span class="va">dados</span>,</span>
+<span>                family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">m_linear</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>'log Lik.' -6668.506 (df=3)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html">logLik</a></span><span class="op">(</span><span class="va">m_logit</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>'log Lik.' -211.3424 (df=2)</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/deviance.html">deviance</a></span><span class="op">(</span><span class="va">m_logit</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 422.6849</code></pre>
+</div>
+</div>
+<p>A log-verossimilhança do modelo linear é muito maior (menos negativa) que a do logístico — mas <strong>não</strong> se deve concluir que ele é “melhor”: os desfechos são diferentes (gramas versus 0/1) e as densidades envolvidas também. Comparações de verossimilhança só fazem sentido entre modelos do <strong>mesmo tipo</strong>, ajustados aos <strong>mesmos dados</strong>.</p>
+<section id="teste-da-razão-de-verossimilhanças-lrt" class="level3" data-number="8.8.1"><h3 data-number="8.8.1" class="anchored" data-anchor-id="teste-da-razão-de-verossimilhanças-lrt">
+<span class="header-section-number">8.8.1</span> Teste da razão de verossimilhanças (LRT)</h3>
+<p>Para comparar modelos <strong>aninhados</strong> (um contém o outro), a diferença de deviances segue uma distribuição qui-quadrado:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span>, data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span> <span class="op">+</span> <span class="va">renda_sm</span>, data <span class="op">=</span> <span class="va">dados</span>,</span>
+<span>          family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html">anova</a></span><span class="op">(</span><span class="va">m1</span>, <span class="va">m2</span>, test <span class="op">=</span> <span class="st">"LRT"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Deviance Table
+
+Model 1: baixo_peso ~ prenatal_inadequado
+Model 2: baixo_peso ~ prenatal_inadequado + renda_sm
+  Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)   
+1       898     422.68                        
+2       897     413.00  1   9.6838 0.001859 **
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+<p>A deviance cai de aproximadamente 422,7 para 413,0 (diferença ≈ 9,68, com 1 grau de liberdade), com <span class="math inline">\(p \approx 0{,}002\)</span>: a inclusão da renda melhora significativamente o ajuste.</p>
+</section><section id="critério-de-informação-de-akaike-aic" class="level3" data-number="8.8.2"><h3 data-number="8.8.2" class="anchored" data-anchor-id="critério-de-informação-de-akaike-aic">
+<span class="header-section-number">8.8.2</span> Critério de informação de Akaike (AIC)</h3>
+<p><span class="math display">\[
+\text{AIC} = -2\log L + 2k
+\]</span></p>
+<p>onde <span class="math inline">\(k\)</span> é o número de parâmetros estimados. O AIC penaliza modelos mais complexos, equilibrando ajuste e simplicidade.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">m3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html">glm</a></span><span class="op">(</span><span class="va">baixo_peso</span> <span class="op">~</span> <span class="va">prenatal_inadequado</span> <span class="op">+</span> <span class="va">renda_sm</span> <span class="op">+</span> <span class="va">escolaridade</span>,</span>
+<span>          data <span class="op">=</span> <span class="va">dados</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html">AIC</a></span><span class="op">(</span><span class="va">m1</span>, <span class="va">m2</span>, <span class="va">m3</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   df      AIC
+m1  2 426.6849
+m2  3 419.0011
+m3  5 422.4740</code></pre>
+</div>
+</div>
+<p>O menor AIC (≈ 419,0) é o do modelo <code>m2</code>: acrescentar escolaridade não compensou a perda de parcimônia. O AIC só pode ser comparado entre modelos ajustados aos mesmos dados.</p>
+</section></section><section id="quando-a-verossimilhança-não-encontra-o-máximo" class="level2" data-number="8.9"><h2 data-number="8.9" class="anchored" data-anchor-id="quando-a-verossimilhança-não-encontra-o-máximo">
+<span class="header-section-number">8.9</span> Quando a verossimilhança “não encontra o máximo”</h2>
+<p>Três situações comuns explicam saídas estranhas:</p>
+<p><strong>Não convergência.</strong> O algoritmo não encontrou o máximo (dados escassos, modelo complexo, escala ruim das variáveis). A saída traz avisos ou erros-padrão absurdos.</p>
+<p><strong>Separação.</strong> Uma variável (ou combinação) prediz o desfecho perfeitamente. O coeficiente “explode” para o infinito e o erro-padrão fica enorme. O R avisa: <code>fitted probabilities numerically 0 or 1 occurred</code>.</p>
+<p><strong>Excesso de variáveis para poucos eventos.</strong> A verossimilhança fica otimista e o modelo instável. A regra prática é ter pelo menos <strong>10 eventos por variável</strong> — com 59 casos de baixo peso, no máximo cerca de 5 variáveis.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Quantos eventos existem na base?</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">dados</span><span class="op">$</span><span class="va">baixo_peso</span> <span class="op">==</span> <span class="st">"Sim"</span><span class="op">)</span></span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 59</code></pre>
+</div>
+</div>
+</section><section id="o-que-fazer-na-prática" class="level2" data-number="8.10"><h2 data-number="8.10" class="anchored" data-anchor-id="o-que-fazer-na-prática">
+<span class="header-section-number">8.10</span> O que fazer na prática</h2>
+<ul>
+<li>
+<strong>Compare modelos com LRT</strong> quando um é aninhado do outro e o desfecho é o mesmo.</li>
+<li>
+<strong>Use AIC</strong> para comparar modelos alternativos com os mesmos dados; menor é melhor.</li>
+<li>
+<strong>Reporte o número de eventos e de variáveis</strong> ao descrever um modelo logístico.</li>
+<li>
+<strong>Desconfie de erros-padrão gigantes</strong> ou de coeficientes com magnitude absurda.</li>
+<li>
+<strong>Prefira modelos mais simples</strong> quando o ganho de ajuste é pequeno — parcimônia é uma virtude estatística e epidemiológica.</li>
+</ul></section><section id="ligação-com-a-dissertação" class="level2" data-number="8.11"><h2 data-number="8.11" class="anchored" data-anchor-id="ligação-com-a-dissertação">
+<span class="header-section-number">8.11</span> Ligação com a dissertação</h2>
+<p>Você não precisa reportar log-verossimilhança e AIC em todos os artigos, mas precisa saber o que eles significam. Na seção de métodos, basta indicar o modelo e o software; nos resultados, informe os testes de comparação de modelos quando eles fundamentarem uma escolha. E, se o seu modelo não convergiu, isso precisa ser dito — e não escondido.</p>
+</section><section id="exercícios" class="level2" data-number="8.12"><h2 data-number="8.12" class="anchored" data-anchor-id="exercícios">
+<span class="header-section-number">8.12</span> Exercícios</h2>
+<ol type="1">
+<li>Em 12 lançamentos, saíram 9 caras. Calcule a verossimilhança para <span class="math inline">\(p = 0{,}3\)</span>, <span class="math inline">\(0{,}5\)</span>, <span class="math inline">\(0{,}7\)</span> e <span class="math inline">\(0{,}9\)</span>.</li>
+<li>Explique a diferença entre probabilidade e verossimilhança em no máximo cinco linhas.</li>
+<li>Mostre que maximizar <span class="math inline">\(L\)</span> e maximizar <span class="math inline">\(\log L\)</span> levam ao mesmo resultado.</li>
+<li>Obtenha <code><a href="https://rdrr.io/r/stats/logLik.html">logLik()</a></code> e <code><a href="https://rdrr.io/r/stats/deviance.html">deviance()</a></code> de um modelo logístico e verifique a relação entre eles.</li>
+<li>Rode <code>anova(m1, m2, test = "LRT")</code> e interprete o resultado em uma frase.</li>
+<li>Quantos eventos de baixo peso existem na base? Quantas variáveis você poderia incluir?</li>
+</ol>
+<section id="resumo-do-capítulo" class="level3 resumo-capitulo" data-number="8.12.1"><h3 data-number="8.12.1" class="anchored" data-anchor-id="resumo-do-capítulo">
+<span class="header-section-number">8.12.1</span> Resumo do capítulo</h3>
+<ul>
+<li>O R escolhe os coeficientes que tornam os dados observados mais plausíveis: máxima verossimilhança.</li>
+<li>A verossimilhança vira log-verossimilhança (estabilidade numérica) e deviance (<span class="math inline">\(-2 \log L\)</span>).</li>
+<li>Na regressão linear, máxima verossimilhança e mínimos quadrados coincidem sob normalidade.</li>
+<li>Na regressão logística, o R usa máxima verossimilhança com algoritmo iterativo.</li>
+<li>LRT e AIC são as ferramentas de comparação que derivam da verossimilhança.</li>
+</ul></section></section><section id="para-saber-mais" class="level2" data-number="8.13"><h2 data-number="8.13" class="anchored" data-anchor-id="para-saber-mais">
+<span class="header-section-number">8.13</span> Para saber mais</h2>
+<ul>
+<li>Harrell, F. E. (2015). <em>Regression Modeling Strategies</em> (2ª ed.). Springer. Capítulo 9.</li>
+<li>Agresti, A. (2019). <em>An Introduction to Categorical Data Analysis</em> (3ª ed.). Wiley.</li>
+<li>Hosmer, D. W.; Lemeshow, S.; Sturdivant, R. X. (2013). <em>Applied Logistic Regression</em> (3ª ed.). Wiley.</li>
+</ul>
+
+
+</section></main><!-- /main --><script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".sidebar-title > a, a.sidebar-logo-link").forEach(function (a) {
+    a.setAttribute("href", "../index.html");
+    a.setAttribute("title", "Voltar à página inicial do curso");
+  });
+});
+</script><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><nav class="page-navigation"><div class="nav-page nav-page-previous">
+      <a href="./07_qui_quadrado.html" class="pagination-link" aria-label="Qui-quadrado e teste exato de Fisher">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Qui-quadrado e teste exato de Fisher</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./09_regressao_logistica_simples.html" class="pagination-link" aria-label="Regressão logística simples">
+        <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Regressão logística simples</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+<p>ENSP/Fiocruz · Estatística Aplicada à Epidemiologia II · <a href="https://wtassinari.github.io/curso_eae2/">Página inicial do curso</a></p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/wtassinari/edit/main/08_maxima_verossimilhanca.qmd" class="toc-action"><i class="bi bi-github"></i>Editar essa página</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p>Material didático — uso interno</p>
+</div>
+  </div>
+</footer>
+
+
+</body></html>

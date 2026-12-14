@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Prof.&nbsp;Wagner Tassinari · ENSP/Fiocruz">
+
+<title>Lista de exercícios — Máxima verossimilhança – Estatística Aplicada à Epidemiologia II</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-73766e75f9f7081cf9b762327975c0cf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed fullcontent quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../images/logo_fiocruz_simbolo.png" alt="Fiocruz" class="navbar-logo light-content">
+    <img src="../images/logo_fiocruz_simbolo.png" alt="Fiocruz" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-módulos" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Módulos</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-módulos">    
+        <li>
+    <a class="dropdown-item" href="../01_apresentacao.html">
+ <span class="dropdown-text">1. Apresentação da disciplina</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../02_anova.html">
+ <span class="dropdown-text">2. ANOVA: do teste t à análise de variância</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../03_correlacao.html">
+ <span class="dropdown-text">3. Correlação</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../04_regressao_linear_simples.html">
+ <span class="dropdown-text">4. Regressão linear simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../05_dags.html">
+ <span class="dropdown-text">5. DAGs: o modelo conceitual dos determinantes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../06_regressao_linear_multipla.html">
+ <span class="dropdown-text">6. Regressão linear múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../07_qui_quadrado.html">
+ <span class="dropdown-text">7. Qui-quadrado e teste de Fisher</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../08_maxima_verossimilhanca.html">
+ <span class="dropdown-text">8. Máxima verossimilhança</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../09_regressao_logistica_simples.html">
+ <span class="dropdown-text">9. Regressão logística simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../10_regressao_logistica_multipla.html">
+ <span class="dropdown-text">10. Regressão logística múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../11_sintese.html">
+ <span class="dropdown-text">11. Da análise à dissertação</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-listas" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Listas</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-listas">    
+        <li>
+    <a class="dropdown-item" href="../listas/01_apresentacao_lista.html">
+ <span class="dropdown-text">1. Apresentação da disciplina</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/02_anova_lista.html">
+ <span class="dropdown-text">2. ANOVA: do teste t à análise de variância</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/03_correlacao_lista.html">
+ <span class="dropdown-text">3. Correlação</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/04_regressao_linear_simples_lista.html">
+ <span class="dropdown-text">4. Regressão linear simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/05_dags_lista.html">
+ <span class="dropdown-text">5. DAGs: o modelo conceitual dos determinantes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/06_regressao_linear_multipla_lista.html">
+ <span class="dropdown-text">6. Regressão linear múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/07_qui_quadrado_lista.html">
+ <span class="dropdown-text">7. Qui-quadrado e teste de Fisher</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/08_maxima_verossimilhanca_lista.html">
+ <span class="dropdown-text">8. Máxima verossimilhança</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/09_regressao_logistica_simples_lista.html">
+ <span class="dropdown-text">9. Regressão logística simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/10_regressao_logistica_multipla_lista.html">
+ <span class="dropdown-text">10. Regressão logística múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/11_sintese_lista.html">
+ <span class="dropdown-text">11. Da análise à dissertação</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-gabaritos" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Gabaritos</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-gabaritos">    
+        <li>
+    <a class="dropdown-item" href="../gabaritos/01_apresentacao_gabarito.html">
+ <span class="dropdown-text">1. Apresentação da disciplina</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/02_anova_gabarito.html">
+ <span class="dropdown-text">2. ANOVA: do teste t à análise de variância</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/03_correlacao_gabarito.html">
+ <span class="dropdown-text">3. Correlação</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/04_regressao_linear_simples_gabarito.html">
+ <span class="dropdown-text">4. Regressão linear simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/05_dags_gabarito.html">
+ <span class="dropdown-text">5. DAGs: o modelo conceitual dos determinantes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/06_regressao_linear_multipla_gabarito.html">
+ <span class="dropdown-text">6. Regressão linear múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/07_qui_quadrado_gabarito.html">
+ <span class="dropdown-text">7. Qui-quadrado e teste de Fisher</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/08_maxima_verossimilhanca_gabarito.html">
+ <span class="dropdown-text">8. Máxima verossimilhança</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/09_regressao_logistica_simples_gabarito.html">
+ <span class="dropdown-text">9. Regressão logística simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/10_regressao_logistica_multipla_gabarito.html">
+ <span class="dropdown-text">10. Regressão logística múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/11_sintese_gabarito.html">
+ <span class="dropdown-text">11. Da análise à dissertação</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/wtassinari"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Lista de exercícios — Máxima verossimilhança</h1>
+<p class="subtitle lead">Estatística Aplicada à Epidemiologia II · Módulo 8</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor</div>
+    <div class="quarto-title-meta-contents">
+             <p>Prof.&nbsp;Wagner Tassinari · ENSP/Fiocruz </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Data de Publicação</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">31 de dezembro de 2025</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Como entregar
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Resolva as questões em um script <code>.R</code> comentado. Nas questões conceituais, responda em texto corrido, com no máximo um parágrafo por item.</p>
+</div>
+</div>
+<p><strong>Base de dados:</strong> <code>dados/coorte_nascimentos.csv</code> (n = 900). Carregue com:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>dados <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"dados/coorte_nascimentos.csv"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.character), factor))</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+<section id="questão-1-a-lógica-da-verossimilhança" class="level2">
+<h2 class="anchored" data-anchor-id="questão-1-a-lógica-da-verossimilhança">Questão 1 — A lógica da verossimilhança</h2>
+<p>Em 12 lançamentos de uma moeda, saíram 9 caras.</p>
+<ol type="a">
+<li><p>Calcule a verossimilhança para <span class="math inline">\(p = 0{,}3\)</span>, <span class="math inline">\(p = 0{,}5\)</span>, <span class="math inline">\(p = 0{,}7\)</span> e <span class="math inline">\(p = 0{,}9\)</span>. Use <code>dbinom(9, 12, p)</code>.</p></li>
+<li><p>Qual desses valores é o mais plausível? Ele coincide com a proporção observada?</p></li>
+<li><p>Faça um gráfico da verossimilhança para <span class="math inline">\(p\)</span> de 0,01 a 0,99 e marque o ponto de máximo.</p></li>
+</ol>
+<hr>
+</section>
+<section id="questão-2-probabilidade-x-verossimilhança" class="level2">
+<h2 class="anchored" data-anchor-id="questão-2-probabilidade-x-verossimilhança">Questão 2 — Probabilidade x verossimilhança</h2>
+<p>Explique, com suas palavras e em no máximo cinco linhas, a diferença entre:</p>
+<ol type="a">
+<li><p>“a probabilidade de observar 9 caras em 12 lançamentos, se <span class="math inline">\(p = 0{,}75\)</span>”;</p></li>
+<li><p>“a verossimilhança de <span class="math inline">\(p = 0{,}75\)</span>, dado que observei 9 caras em 12 lançamentos”.</p></li>
+</ol>
+<hr>
+</section>
+<section id="questão-3-log-verossimilhança" class="level2">
+<h2 class="anchored" data-anchor-id="questão-3-log-verossimilhança">Questão 3 — Log-verossimilhança</h2>
+<p>Usando o mesmo exemplo da Questão 1:</p>
+<ol type="a">
+<li><p>Calcule a log-verossimilhança (<code>dbinom(9, 12, p, log = TRUE)</code>) para os mesmos quatro valores de <span class="math inline">\(p\)</span>.</p></li>
+<li><p>Mostre que o valor de <span class="math inline">\(p\)</span> que maximiza a verossimilhança é o mesmo que maximiza a log-verossimilhança.</p></li>
+<li><p>Por que os programas usam log-verossimilhança em vez de verossimilhança?</p></li>
+</ol>
+<hr>
+</section>
+<section id="questão-4-log-verossimilhança-no-r" class="level2">
+<h2 class="anchored" data-anchor-id="questão-4-log-verossimilhança-no-r">Questão 4 — Log-verossimilhança no R</h2>
+<p>Ajuste os dois modelos abaixo com a base da coorte:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>m_linear <span class="ot">&lt;-</span> <span class="fu">lm</span>(peso_nasc <span class="sc">~</span> idade_gest, <span class="at">data =</span> dados)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>m_logit  <span class="ot">&lt;-</span> <span class="fu">glm</span>(baixo_peso <span class="sc">~</span> prenatal_inadequado, <span class="at">data =</span> dados, <span class="at">family =</span> binomial)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="a">
+<li><p>Obtenha <code>logLik()</code> e <code>deviance()</code> de cada um.</p></li>
+<li><p>Verifique a relação: <code>deviance(m_logit)</code> é igual a <span class="math inline">\(-2 \times \text{logLik}(m_logit)\)</span>?</p></li>
+<li><p>É válido comparar a log-verossimilhança dos dois modelos entre si? Justifique.</p></li>
+</ol>
+<hr>
+</section>
+<section id="questão-5-teste-da-razão-de-verossimilhanças" class="level2">
+<h2 class="anchored" data-anchor-id="questão-5-teste-da-razão-de-verossimilhanças">Questão 5 — Teste da razão de verossimilhanças</h2>
+<p>Ajuste:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m1 <span class="ot">&lt;-</span> <span class="fu">glm</span>(baixo_peso <span class="sc">~</span> prenatal_inadequado, <span class="at">data =</span> dados, <span class="at">family =</span> binomial)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>m2 <span class="ot">&lt;-</span> <span class="fu">glm</span>(baixo_peso <span class="sc">~</span> prenatal_inadequado <span class="sc">+</span> renda_sm, <span class="at">data =</span> dados, <span class="at">family =</span> binomial)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="a">
+<li><p>Rode <code>anova(m1, m2, test = "LRT")</code> e interprete o resultado.</p></li>
+<li><p>O que a hipótese nula desse teste afirma?</p></li>
+<li><p>Acrescentar <code>renda_sm</code> melhorou o modelo? Como você reportaria isso em um artigo?</p></li>
+</ol>
+<hr>
+</section>
+<section id="questão-6-aic" class="level2">
+<h2 class="anchored" data-anchor-id="questão-6-aic">Questão 6 — AIC</h2>
+<ol type="a">
+<li><p>Compare <code>AIC(m1, m2)</code> e <code>AIC(m1, m2, m3)</code>, incluindo um terceiro modelo com <code>escolaridade</code>.</p></li>
+<li><p>Explique o que o AIC penaliza e por que ele não pode ser comparado entre modelos com desfechos diferentes.</p></li>
+</ol>
+<hr>
+</section>
+<section id="questão-7-convergência" class="level2">
+<h2 class="anchored" data-anchor-id="questão-7-convergência">Questão 7 — Convergência</h2>
+<p>Rode o modelo abaixo e observe a saída:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>m_ruim <span class="ot">&lt;-</span> <span class="fu">glm</span>(baixo_peso <span class="sc">~</span> prenatal_inadequado <span class="sc">+</span> renda_sm <span class="sc">+</span> escolaridade <span class="sc">+</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                sexo <span class="sc">+</span> tabagismo <span class="sc">+</span> idade_mae <span class="sc">+</span> consultas_prenatal,</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>              <span class="at">data =</span> dados, <span class="at">family =</span> binomial)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(m_ruim)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<ol type="a">
+<li><p>Há algum aviso de convergência ou erros-padrão muito grandes?</p></li>
+<li><p>Quantos casos de <code>baixo_peso == "Sim"</code> existem na base? Qual seria o número máximo de variáveis recomendado pela regra de 10 eventos por variável?</p></li>
+<li><p>O que você faria para obter um modelo mais estável?</p></li>
+</ol>
+<hr>
+</section>
+<section id="questão-8-interpretação-crítica" class="level2">
+<h2 class="anchored" data-anchor-id="questão-8-interpretação-crítica">Questão 8 — Interpretação crítica</h2>
+<p>Um colega afirma: <em>“Como o modelo logístico é estimado por máxima verossimilhança, o p-valor do coeficiente é a probabilidade de o coeficiente ser verdadeiro.”</em></p>
+<ol type="a">
+<li><p>A afirmação está correta? Justifique.</p></li>
+<li><p>Escreva uma definição correta do que o p-valor representa nesse contexto.</p></li>
+</ol>
+<hr>
+</section>
+<section id="questão-9-aplicação-ao-seu-projeto" class="level2">
+<h2 class="anchored" data-anchor-id="questão-9-aplicação-ao-seu-projeto">Questão 9 — Aplicação ao seu projeto</h2>
+<p>Para o desfecho e a exposição principais do <strong>seu</strong> projeto de dissertação ou tese:</p>
+<ol type="a">
+<li><p>Qual modelo você pretende ajustar (linear ou logístico)? Por quê?</p></li>
+<li><p>Quantos eventos (ou quantas observações, no caso linear) você tem? Quantas variáveis isso permite incluir, pela regra de 10 eventos por variável?</p></li>
+<li><p>Que problemas de convergência você antecipa e como pretende lidar com eles?</p></li>
+</ol>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

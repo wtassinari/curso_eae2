@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Prof.&nbsp;Wagner Tassinari · ENSP/Fiocruz">
+
+<title>Gabarito — Qui-quadrado e Fisher – Estatística Aplicada à Epidemiologia II</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-73766e75f9f7081cf9b762327975c0cf.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../images/logo_fiocruz_simbolo.png" alt="Fiocruz" class="navbar-logo light-content">
+    <img src="../images/logo_fiocruz_simbolo.png" alt="Fiocruz" class="navbar-logo dark-content">
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Procurar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Início</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-módulos" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Módulos</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-módulos">    
+        <li>
+    <a class="dropdown-item" href="../01_apresentacao.html">
+ <span class="dropdown-text">1. Apresentação da disciplina</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../02_anova.html">
+ <span class="dropdown-text">2. ANOVA: do teste t à análise de variância</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../03_correlacao.html">
+ <span class="dropdown-text">3. Correlação</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../04_regressao_linear_simples.html">
+ <span class="dropdown-text">4. Regressão linear simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../05_dags.html">
+ <span class="dropdown-text">5. DAGs: o modelo conceitual dos determinantes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../06_regressao_linear_multipla.html">
+ <span class="dropdown-text">6. Regressão linear múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../07_qui_quadrado.html">
+ <span class="dropdown-text">7. Qui-quadrado e teste de Fisher</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../08_maxima_verossimilhanca.html">
+ <span class="dropdown-text">8. Máxima verossimilhança</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../09_regressao_logistica_simples.html">
+ <span class="dropdown-text">9. Regressão logística simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../10_regressao_logistica_multipla.html">
+ <span class="dropdown-text">10. Regressão logística múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../11_sintese.html">
+ <span class="dropdown-text">11. Da análise à dissertação</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-listas" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Listas</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-listas">    
+        <li>
+    <a class="dropdown-item" href="../listas/01_apresentacao_lista.html">
+ <span class="dropdown-text">1. Apresentação da disciplina</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/02_anova_lista.html">
+ <span class="dropdown-text">2. ANOVA: do teste t à análise de variância</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/03_correlacao_lista.html">
+ <span class="dropdown-text">3. Correlação</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/04_regressao_linear_simples_lista.html">
+ <span class="dropdown-text">4. Regressão linear simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/05_dags_lista.html">
+ <span class="dropdown-text">5. DAGs: o modelo conceitual dos determinantes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/06_regressao_linear_multipla_lista.html">
+ <span class="dropdown-text">6. Regressão linear múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/07_qui_quadrado_lista.html">
+ <span class="dropdown-text">7. Qui-quadrado e teste de Fisher</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/08_maxima_verossimilhanca_lista.html">
+ <span class="dropdown-text">8. Máxima verossimilhança</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/09_regressao_logistica_simples_lista.html">
+ <span class="dropdown-text">9. Regressão logística simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/10_regressao_logistica_multipla_lista.html">
+ <span class="dropdown-text">10. Regressão logística múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../listas/11_sintese_lista.html">
+ <span class="dropdown-text">11. Da análise à dissertação</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-gabaritos" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Gabaritos</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-gabaritos">    
+        <li>
+    <a class="dropdown-item" href="../gabaritos/01_apresentacao_gabarito.html">
+ <span class="dropdown-text">1. Apresentação da disciplina</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/02_anova_gabarito.html">
+ <span class="dropdown-text">2. ANOVA: do teste t à análise de variância</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/03_correlacao_gabarito.html">
+ <span class="dropdown-text">3. Correlação</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/04_regressao_linear_simples_gabarito.html">
+ <span class="dropdown-text">4. Regressão linear simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/05_dags_gabarito.html">
+ <span class="dropdown-text">5. DAGs: o modelo conceitual dos determinantes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/06_regressao_linear_multipla_gabarito.html">
+ <span class="dropdown-text">6. Regressão linear múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/07_qui_quadrado_gabarito.html">
+ <span class="dropdown-text">7. Qui-quadrado e teste de Fisher</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/08_maxima_verossimilhanca_gabarito.html">
+ <span class="dropdown-text">8. Máxima verossimilhança</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/09_regressao_logistica_simples_gabarito.html">
+ <span class="dropdown-text">9. Regressão logística simples</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/10_regressao_logistica_multipla_gabarito.html">
+ <span class="dropdown-text">10. Regressão logística múltipla</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../gabaritos/11_sintese_gabarito.html">
+ <span class="dropdown-text">11. Da análise à dissertação</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/wtassinari"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Nesta página</h2>
+   
+  <ul class="collapse">
+  <li><a href="#questão-1-a-tabela-de-contingência" id="toc-questão-1-a-tabela-de-contingência" class="nav-link active" data-scroll-target="#questão-1-a-tabela-de-contingência">Questão 1 — A tabela de contingência</a></li>
+  <li><a href="#questão-2-qui-quadrado-com-e-sem-correção" id="toc-questão-2-qui-quadrado-com-e-sem-correção" class="nav-link" data-scroll-target="#questão-2-qui-quadrado-com-e-sem-correção">Questão 2 — Qui-quadrado com e sem correção</a></li>
+  <li><a href="#questão-3-teste-exato-e-odds-ratio" id="toc-questão-3-teste-exato-e-odds-ratio" class="nav-link" data-scroll-target="#questão-3-teste-exato-e-odds-ratio">Questão 3 — Teste exato e odds ratio</a></li>
+  <li><a href="#questão-4-a-regra-dos-esperados" id="toc-questão-4-a-regra-dos-esperados" class="nav-link" data-scroll-target="#questão-4-a-regra-dos-esperados">Questão 4 — A regra dos esperados</a></li>
+  <li><a href="#questão-5-do-categórico-ao-contínuo" id="toc-questão-5-do-categórico-ao-contínuo" class="nav-link" data-scroll-target="#questão-5-do-categórico-ao-contínuo">Questão 5 — Do categórico ao contínuo</a></li>
+  <li><a href="#questão-6-tabela-32" id="toc-questão-6-tabela-32" class="nav-link" data-scroll-target="#questão-6-tabela-32">Questão 6 — Tabela 3×2</a></li>
+  <li><a href="#questão-7-or-a-partir-de-um-artigo" id="toc-questão-7-or-a-partir-de-um-artigo" class="nav-link" data-scroll-target="#questão-7-or-a-partir-de-um-artigo">Questão 7 — OR a partir de um artigo</a></li>
+  <li><a href="#questão-8-or-e-rr" id="toc-questão-8-or-e-rr" class="nav-link" data-scroll-target="#questão-8-or-e-rr">Questão 8 — OR e RR</a></li>
+  <li><a href="#questão-9-leitura-crítica" id="toc-questão-9-leitura-crítica" class="nav-link" data-scroll-target="#questão-9-leitura-crítica">Questão 9 — Leitura crítica</a></li>
+  <li><a href="#questão-10-do-resultado-ao-parágrafo" id="toc-questão-10-do-resultado-ao-parágrafo" class="nav-link" data-scroll-target="#questão-10-do-resultado-ao-parágrafo">Questão 10 — Do resultado ao parágrafo</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Gabarito — Qui-quadrado e Fisher</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Código</button></div></div>
+<p class="subtitle lead">Estatística Aplicada à Epidemiologia II · Módulo 7 · Lista de exercícios</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Autor</div>
+    <div class="quarto-title-meta-contents">
+             <p>Prof.&nbsp;Wagner Tassinari · ENSP/Fiocruz </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Data de Publicação</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">31 de dezembro de 2025</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Importante</span>Como usar este gabarito
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>O objetivo não é “acertar o número”, mas <strong>reproduzir a análise e saber justificar cada escolha</strong>. Compare sua saída com a daqui: valores levemente diferentes podem ocorrer se você inverter a ordem das linhas ou colunas (a estatística é a mesma; a leitura das células muda).</p>
+</div>
+</div>
+<section id="questão-1-a-tabela-de-contingência" class="level2">
+<h2 class="anchored" data-anchor-id="questão-1-a-tabela-de-contingência">Questão 1 — A tabela de contingência</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>t1 <span class="ot">&lt;-</span> <span class="fu">table</span>(dados<span class="sc">$</span>tabagismo, dados<span class="sc">$</span>baixo_peso)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">addmargins</span>(t1)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     
+      Nao Sim Sum
+  Nao 694  46 740
+  Sim 147  13 160
+  Sum 841  59 900</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(t1, <span class="at">margin =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     
+        Nao   Sim
+  Nao 0.938 0.062
+  Sim 0.919 0.081</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">chisq.test</span>(t1)<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     
+        Nao  Sim
+  Nao 691.5 48.5
+  Sim 149.5 10.5</code></pre>
+</div>
+</div>
+<p><strong>Respostas esperadas</strong></p>
+<ol type="a">
+<li><p>Não fumantes: 694 sem baixo peso e 46 com (740 no total). Fumantes: 147 e 13 (160 no total).</p></li>
+<li><p>Não fumantes: 6,2%; fumantes: 8,1%; diferença de <strong>1,9 ponto percentual</strong>.</p></li>
+<li><p>Esperados: 691,5 / 48,5 e 149,5 / 10,5. O menor esperado é <strong>10,5</strong> — acima de 5, portanto o qui-quadrado é adequado.</p></li>
+</ol>
+</section>
+<section id="questão-2-qui-quadrado-com-e-sem-correção" class="level2">
+<h2 class="anchored" data-anchor-id="questão-2-qui-quadrado-com-e-sem-correção">Questão 2 — Qui-quadrado com e sem correção</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t1, <span class="at">correct =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's Chi-squared test with Yates' continuity correction
+
+data:  t1
+X-squared = 0.50188, df = 1, p-value = 0.4787</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t1, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's Chi-squared test
+
+data:  t1
+X-squared = 0.78246, df = 1, p-value = 0.3764</code></pre>
+</div>
+</div>
+<p><strong>Respostas esperadas</strong></p>
+<ol type="a">
+<li><p>Com Yates: <span class="math inline">\(\chi^2 = 0{,}50\)</span>; <span class="math inline">\(p = 0{,}479\)</span>. Sem correção: <span class="math inline">\(\chi^2 = 0{,}79\)</span>; <span class="math inline">\(p = 0{,}376\)</span>.</p></li>
+<li><p>Os dois p-valores são altos; a decisão <strong>não</strong> muda: não há evidência de associação a 5%.</p></li>
+<li><p>A correção de Yates reduz cada discrepância em 0,5 antes de elevar ao quadrado, aproximando a distribuição contínua <span class="math inline">\(\chi^2\)</span> das contagens discretas. Ela é aplicada por padrão em tabelas 2×2 porque, com contagens pequenas, a aproximação contínua tende a produzir p-valores otimistas (falsos positivos).</p></li>
+</ol>
+</section>
+<section id="questão-3-teste-exato-e-odds-ratio" class="level2">
+<h2 class="anchored" data-anchor-id="questão-3-teste-exato-e-odds-ratio">Questão 3 — Teste exato e odds ratio</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(t1)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Fisher's Exact Test for Count Data
+
+data:  t1
+p-value = 0.3792
+alternative hypothesis: true odds ratio is not equal to 1
+95 percent confidence interval:
+ 0.6441215 2.5895251
+sample estimates:
+odds ratio 
+  1.333758 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># OR à mão: (casos expostos * não casos não expostos) / (não casos expostos * casos não expostos)</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>(<span class="dv">13</span> <span class="sc">*</span> <span class="dv">694</span>) <span class="sc">/</span> (<span class="dv">147</span> <span class="sc">*</span> <span class="dv">46</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1.334221</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">v_cramer</span>(t1)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.02948551</code></pre>
+</div>
+</div>
+<p><strong>Respostas esperadas</strong></p>
+<ol type="a">
+<li><p>Fisher: <span class="math inline">\(p = 0{,}379\)</span> — concorda com o qui-quadrado (sem evidência de associação).</p></li>
+<li><p>OR = (13 × 694) / (147 × 46) = 9.022 / 6.762 = <strong>1,33</strong>.</p></li>
+<li><p>A chance de baixo peso é 1,33 vez maior entre fumantes, mas o IC95% (0,64–2,59) inclui o 1: o dado é compatível com ausência de associação e com efeitos em ambas as direções.</p></li>
+<li><p>V de Cramér = 0,029: associação <strong>desprezível</strong>. O tamanho de efeito é mais informativo que o p-valor aqui.</p></li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Nota
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Comentário para a aula:</strong> este é um resultado importante e frequentemente mal interpretado. Na base, o tabagismo se associa ao <strong>peso contínuo</strong> (<span class="math inline">\(p &lt; 0{,}001\)</span>, diferença de 190 g), mas não ao <strong>ponto de corte</strong> de 2.500 g. Dicotomizar o desfecho joga informação fora e reduz o poder.</p>
+</div>
+</div>
+</section>
+<section id="questão-4-a-regra-dos-esperados" class="level2">
+<h2 class="anchored" data-anchor-id="questão-4-a-regra-dos-esperados">Questão 4 — A regra dos esperados</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>t4 <span class="ot">&lt;-</span> <span class="fu">table</span>(dados<span class="sc">$</span>tabagismo, dados<span class="sc">$</span>mortalidade_neonatal)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">addmargins</span>(t4)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     
+      Nao Sim Sum
+  Nao 726  14 740
+  Sim 152   8 160
+  Sum 878  22 900</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">chisq.test</span>(t4)<span class="sc">$</span>expected, <span class="dv">1</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     
+        Nao  Sim
+  Nao 721.9 18.1
+  Sim 156.1  3.9</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t4, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.02096994</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t4, <span class="at">correct =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.04274094</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(t4)<span class="sc">$</span>p.value</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.04109247</code></pre>
+</div>
+</div>
+<p><strong>Respostas esperadas</strong></p>
+<ol type="a">
+<li><p>Esperados: 721,9 / 18,1 e 156,1 / <strong>3,9</strong>. Sim: uma célula tem esperado abaixo de 5 (3,9), o que representa 25% das células — acima do limite de 20%.</p></li>
+<li><p>Sem correção: <span class="math inline">\(p = 0{,}021\)</span>; com Yates: <span class="math inline">\(p = 0{,}043\)</span>; Fisher: <span class="math inline">\(p = 0{,}041\)</span>. Os três rejeitam <span class="math inline">\(H_0\)</span>, mas com margens diferentes.</p></li>
+<li><p><strong>Fisher</strong>, porque a regra dos esperados é violada. Se optasse pelo qui-quadrado, deveria declarar a versão usada e discutir a fragilidade do p-valor próximo de 0,05.</p></li>
+</ol>
+</section>
+<section id="questão-5-do-categórico-ao-contínuo" class="level2">
+<h2 class="anchored" data-anchor-id="questão-5-do-categórico-ao-contínuo">Questão 5 — Do categórico ao contínuo</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>t5 <span class="ot">&lt;-</span> <span class="fu">table</span>(dados<span class="sc">$</span>sexo, dados<span class="sc">$</span>baixo_peso)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="fu">addmargins</span>(t5)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           
+            Nao Sim Sum
+  Feminino  407  37 444
+  Masculino 434  22 456
+  Sum       841  59 900</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(t5, <span class="at">margin =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           
+              Nao   Sim
+  Feminino  0.917 0.083
+  Masculino 0.952 0.048</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t5, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.03347757</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t5, <span class="at">correct =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.04641294</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(t5)<span class="sc">$</span>p.value</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.04263342</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(peso_nasc <span class="sc">~</span> sexo, <span class="at">data =</span> dados)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Welch Two Sample t-test
+
+data:  peso_nasc by sexo
+t = -3.2586, df = 896.58, p-value = 0.001162
+alternative hypothesis: true difference in means between group Feminino and group Masculino is not equal to 0
+95 percent confidence interval:
+ -173.1628  -42.9812
+sample estimates:
+ mean in group Feminino mean in group Masculino 
+               3211.680                3319.752 </code></pre>
+</div>
+</div>
+<p><strong>Respostas esperadas</strong></p>
+<ol type="a">
+<li><p>Meninas: 37/444 = <strong>8,3%</strong>; meninos: 22/456 = <strong>4,8%</strong>.</p></li>
+<li><p>Sem correção: <span class="math inline">\(p = 0{,}033\)</span>; com Yates: <span class="math inline">\(p = 0{,}046\)</span>; Fisher: <span class="math inline">\(p = 0{,}043\)</span>. Os três rejeitam <span class="math inline">\(H_0\)</span> a 5%, mas o p-valor é limítrofe — a conclusão depende pouco do teste, mas muito do tamanho da amostra.</p></li>
+<li><p>O teste t compara a <strong>média do peso</strong> (3.212 g × 3.320 g; <span class="math inline">\(p = 0{,}001\)</span>); o qui-quadrado compara a <strong>proporção de baixo peso</strong> (8,3% × 4,8%; <span class="math inline">\(p = 0{,}033\)</span>). São perguntas diferentes sobre os mesmos dados: uma usa toda a informação do peso, a outra apenas o ponto de corte. Por isso o teste t é mais potente aqui.</p></li>
+</ol>
+</section>
+<section id="questão-6-tabela-32" class="level2">
+<h2 class="anchored" data-anchor-id="questão-6-tabela-32">Questão 6 — Tabela 3×2</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>t6 <span class="ot">&lt;-</span> <span class="fu">table</span>(dados<span class="sc">$</span>escolaridade, dados<span class="sc">$</span>baixo_peso)</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">addmargins</span>(t6)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             
+              Nao Sim Sum
+  Fundamental 306  28 334
+  Médio       337  24 361
+  Superior    198   7 205
+  Sum         841  59 900</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(t6, <span class="at">margin =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             
+                Nao   Sim
+  Fundamental 0.916 0.084
+  Médio       0.934 0.066
+  Superior    0.966 0.034</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t6)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Pearson's Chi-squared test
+
+data:  t6
+X-squared = 5.1278, df = 2, p-value = 0.077</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="fu">v_cramer</span>(t6)</span></code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.07548227</code></pre>
+</div>
+</div>
+<p><strong>Respostas esperadas</strong></p>
+<ol type="a">
+<li><p><span class="math inline">\(gl = (3-1)(2-1) = 2\)</span>.</p></li>
+<li><p><span class="math inline">\(\chi^2 = 5{,}13\)</span>; <span class="math inline">\(gl = 2\)</span>; <span class="math inline">\(p = 0{,}077\)</span>.</p></li>
+<li><p>V de Cramér = 0,075: associação fraca; e o p-valor não atinge 5%. O gradiente (8,4% → 6,6% → 3,4%) é sugestivo, mas o dado não sustenta uma conclusão firme.</p></li>
+<li><p>Não é incoerente: no Módulo 2, a ANOVA do <strong>peso contínuo</strong> por escolaridade deu <span class="math inline">\(p &lt; 0{,}001\)</span>. A diferença entre os dois resultados é o <strong>poder</strong>: usar o peso em gramas aproveita toda a variação; usar o ponto de corte de 2.500 g transforma uma variável rica em um único bit. Antes de concluir “não há associação”, vale testar a tendência linear ou usar o desfecho contínuo.</p></li>
+</ol>
+</section>
+<section id="questão-7-or-a-partir-de-um-artigo" class="level2">
+<h2 class="anchored" data-anchor-id="questão-7-or-a-partir-de-um-artigo">Questão 7 — OR a partir de um artigo</h2>
+<p><strong>Respostas esperadas</strong></p>
+<ol type="a">
+<li><p>OR = (60 × 275) / (140 × 25) = 16.500 / 3.500 = <strong>4,71</strong>.</p></li>
+<li><p>Não usa máscara: 60/200 = 30%; usa: 25/300 = 8,3%. Diferença de <strong>21,7 pontos percentuais</strong>.</p></li>
+<li><p>Sugestão: <em>“Não usar máscara associou-se a uma chance 4,7 vezes maior de infecção respiratória (OR = 4,71; IC95% calculável com <code>fisher.test</code>) em profissionais de saúde, diferença que corresponde a 21,7 pontos percentuais na prevalência de infecção.”</em></p></li>
+</ol>
+</section>
+<section id="questão-8-or-e-rr" class="level2">
+<h2 class="anchored" data-anchor-id="questão-8-or-e-rr">Questão 8 — OR e RR</h2>
+<p><strong>Respostas esperadas</strong></p>
+<ol type="a">
+<li><p>Risco no exposto: <span class="math inline">\(1{,}5 \times 0{,}40 = 0{,}60\)</span> (60%).</p></li>
+<li><p><span class="math inline">\(\text{OR} = 1{,}5 \times \dfrac{0{,}60}{0{,}40} = 2{,}25\)</span>.</p></li>
+<li><p>A OR <strong>exagera</strong> o efeito (2,25 contra 1,50) porque o desfecho é frequente. No artigo, é preciso deixar claro qual medida foi usada: se o desenho permite estimar o RR (coorte ou transversal), reporte o RR; a OR é a alternativa quando o RR não é estimável (caso-controle) ou quando se usa regressão logística.</p></li>
+</ol>
+</section>
+<section id="questão-9-leitura-crítica" class="level2">
+<h2 class="anchored" data-anchor-id="questão-9-leitura-crítica">Questão 9 — Leitura crítica</h2>
+<p><strong>Respostas esperadas</strong></p>
+<ol type="a">
+<li><p>Três erros: (i) <strong>p-valor não comprova causalidade</strong> — “protege” sugere efeito causal que um teste bivariado não sustenta; (ii) <strong>p-valor não mede força</strong> — o V de Cramér é 0,075, associação fraca; (iii) a frase não informa o <strong>tamanho de efeito</strong> nem o intervalo de confiança.</p></li>
+<li><p>Pelo texto, não é possível saber: é preciso ver o código. Em tabelas 2×2, <code>chisq.test()</code> usa Yates por padrão; quem não especifica <code>correct = FALSE</code> reportou o valor corrigido.</p></li>
+<li><p>Sugestão: <em>“Observou-se associação inversa entre escolaridade materna e baixo peso ao nascer, com proporção de baixo peso de 8,4% no grupo Fundamental, 6,6% no Médio e 3,4% no Superior (<span class="math inline">\(\chi^2 = 5{,}13\)</span>; <span class="math inline">\(gl = 2\)</span>; <span class="math inline">\(p = 0{,}077\)</span>; V de Cramér = 0,08). A associação é fraca e não atingiu significância estatística, embora o gradiente observado seja compatível com um efeito dose-resposta.”</em></p></li>
+</ol>
+</section>
+<section id="questão-10-do-resultado-ao-parágrafo" class="level2">
+<h2 class="anchored" data-anchor-id="questão-10-do-resultado-ao-parágrafo">Questão 10 — Do resultado ao parágrafo</h2>
+<p><strong>Parágrafo-modelo</strong></p>
+<blockquote class="blockquote">
+<p>Entre os 900 recém-nascidos da coorte, a proporção de baixo peso ao nascer foi maior entre os bebês de mães com pré-natal inadequado (8,6%) do que entre os de mães com pré-natal adequado (2,8%), diferença de 5,8 pontos percentuais (IC95% 2,9–8,7). A associação foi estatisticamente significativa (qui-quadrado de Pearson: <span class="math inline">\(\chi^2 = 11{,}36\)</span>; <span class="math inline">\(gl = 1\)</span>; <span class="math inline">\(p &lt; 0{,}001\)</span>; teste exato de Fisher: <span class="math inline">\(p = 0{,}0006\)</span>), com razão de chances de 3,26 (IC95% 1,58–6,72). A força da associação é modesta (V de Cramér = 0,11), e o desenho observacional não permite atribuir ao pré-natal inadequado uma relação causal com o baixo peso, que pode compartilhar determinantes socioeconômicos com o acesso ao serviço.</p>
+</blockquote>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Dica</span>Critérios de correção sugeridos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Critério</th>
+<th style="text-align: center;">Peso</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Código correto e reprodutível</td>
+<td style="text-align: center;">25%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Tabela, esperados e interpretação das proporções</td>
+<td style="text-align: center;">20%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Escolha entre qui-quadrado, Yates e Fisher</td>
+<td style="text-align: center;">25%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Medidas de efeito (OR, V de Cramér) com IC</td>
+<td style="text-align: center;">20%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Interpretação e parágrafo de resultados</td>
+<td style="text-align: center;">10%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+
+<!-- -->
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiada");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiada");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+    const viewSource = window.document.getElementById('quarto-view-source') ||
+                       window.document.getElementById('quarto-code-tools-source');
+    if (viewSource) {
+      const sourceUrl = viewSource.getAttribute("data-quarto-source-url");
+      viewSource.addEventListener("click", function(e) {
+        if (sourceUrl) {
+          // rstudio viewer pane
+          if (/\bcapabilities=\b/.test(window.location)) {
+            window.open(sourceUrl);
+          } else {
+            window.location.href = sourceUrl;
+          }
+        } else {
+          const modal = new bootstrap.Modal(document.getElementById('quarto-embedded-source-code-modal'));
+          modal.show();
+        }
+        return false;
+      });
+    }
+    function toggleCodeHandler(show) {
+      return function(e) {
+        const cellDetails = window.document.querySelectorAll(".cell details.code-fold");
+        for (let i=0; i<cellDetails.length; i++) {
+          const details = cellDetails[i];
+          if (show) {
+            details.open = true;
+          } else {
+            details.removeAttribute("open");
+          }
+        }
+        const cellCodeDivs = window.document.querySelectorAll(".cell div.sourceCode.cell-code");
+        const fromCls = show ? "hidden" : "unhidden";
+        const toCls = show ? "unhidden" : "hidden";
+        for (let i=0; i<cellCodeDivs.length; i++) {
+          const codeDiv = cellCodeDivs[i];
+          if (codeDiv.classList.contains(fromCls)) {
+            codeDiv.classList.remove(fromCls);
+            codeDiv.classList.add(toCls);
+          } 
+        }
+        return false;
+      }
+    }
+    const hideAllCode = window.document.getElementById("quarto-hide-all-code");
+    if (hideAllCode) {
+      hideAllCode.addEventListener("click", toggleCodeHandler(false));
+    }
+    const showAllCode = window.document.getElementById("quarto-show-all-code");
+    if (showAllCode) {
+      showAllCode.addEventListener("click", toggleCodeHandler(true));
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Código fonte</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb47" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Gabarito — Qui-quadrado e Fisher"</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Estatística Aplicada à Epidemiologia II · Módulo 7 · Lista de exercícios"</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span><span class="co"> "Prof. Wagner Tassinari · ENSP/Fiocruz"</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "2026"</span></span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 2</span></span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: false</span></span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a><span class="in">```{r setup}</span></span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb47-17"><a href="#cb47-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-18"><a href="#cb47-18" aria-hidden="true" tabindex="-1"></a>dados <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"dados/coorte_nascimentos.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb47-19"><a href="#cb47-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.character), factor),</span>
+<span id="cb47-20"><a href="#cb47-20" aria-hidden="true" tabindex="-1"></a>         <span class="at">escolaridade =</span> <span class="fu">factor</span>(escolaridade,</span>
+<span id="cb47-21"><a href="#cb47-21" aria-hidden="true" tabindex="-1"></a>                               <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Fundamental"</span>, <span class="st">"Medio"</span>, <span class="st">"Superior"</span>),</span>
+<span id="cb47-22"><a href="#cb47-22" aria-hidden="true" tabindex="-1"></a>                               <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Fundamental"</span>, <span class="st">"Médio"</span>, <span class="st">"Superior"</span>)))</span>
+<span id="cb47-23"><a href="#cb47-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-24"><a href="#cb47-24" aria-hidden="true" tabindex="-1"></a>v_cramer <span class="ot">&lt;-</span> <span class="cf">function</span>(tab) {</span>
+<span id="cb47-25"><a href="#cb47-25" aria-hidden="true" tabindex="-1"></a>  chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(tab, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>statistic</span>
+<span id="cb47-26"><a href="#cb47-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sqrt</span>(<span class="fu">as.numeric</span>(chi) <span class="sc">/</span> (<span class="fu">sum</span>(tab) <span class="sc">*</span> (<span class="fu">min</span>(<span class="fu">dim</span>(tab)) <span class="sc">-</span> <span class="dv">1</span>)))</span>
+<span id="cb47-27"><a href="#cb47-27" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb47-28"><a href="#cb47-28" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb47-29"><a href="#cb47-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-30"><a href="#cb47-30" aria-hidden="true" tabindex="-1"></a>::: {.callout-important}</span>
+<span id="cb47-31"><a href="#cb47-31" aria-hidden="true" tabindex="-1"></a><span class="fu">## Como usar este gabarito</span></span>
+<span id="cb47-32"><a href="#cb47-32" aria-hidden="true" tabindex="-1"></a>O objetivo não é "acertar o número", mas **reproduzir a análise e saber justificar cada escolha**. Compare sua saída com a daqui: valores levemente diferentes podem ocorrer se você inverter a ordem das linhas ou colunas (a estatística é a mesma; a leitura das células muda).</span>
+<span id="cb47-33"><a href="#cb47-33" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb47-34"><a href="#cb47-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-35"><a href="#cb47-35" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 1 — A tabela de contingência</span></span>
+<span id="cb47-36"><a href="#cb47-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-39"><a href="#cb47-39" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb47-40"><a href="#cb47-40" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb47-41"><a href="#cb47-41" aria-hidden="true" tabindex="-1"></a>t1 <span class="ot">&lt;-</span> <span class="fu">table</span>(dados<span class="sc">$</span>tabagismo, dados<span class="sc">$</span>baixo_peso)</span>
+<span id="cb47-42"><a href="#cb47-42" aria-hidden="true" tabindex="-1"></a><span class="fu">addmargins</span>(t1)</span>
+<span id="cb47-43"><a href="#cb47-43" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(t1, <span class="at">margin =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span>
+<span id="cb47-44"><a href="#cb47-44" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">chisq.test</span>(t1)<span class="sc">$</span>expected, <span class="dv">1</span>)</span>
+<span id="cb47-45"><a href="#cb47-45" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb47-46"><a href="#cb47-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-47"><a href="#cb47-47" aria-hidden="true" tabindex="-1"></a>**Respostas esperadas**</span>
+<span id="cb47-48"><a href="#cb47-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-49"><a href="#cb47-49" aria-hidden="true" tabindex="-1"></a>a) Não fumantes: 694 sem baixo peso e 46 com (740 no total). Fumantes: 147 e 13 (160 no total).</span>
+<span id="cb47-50"><a href="#cb47-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-51"><a href="#cb47-51" aria-hidden="true" tabindex="-1"></a>b) Não fumantes: 6,2%; fumantes: 8,1%; diferença de **1,9 ponto percentual**.</span>
+<span id="cb47-52"><a href="#cb47-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-53"><a href="#cb47-53" aria-hidden="true" tabindex="-1"></a>c) Esperados: 691,5 / 48,5 e 149,5 / 10,5. O menor esperado é **10,5** — acima de 5, portanto o qui-quadrado é adequado.</span>
+<span id="cb47-54"><a href="#cb47-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-55"><a href="#cb47-55" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 2 — Qui-quadrado com e sem correção</span></span>
+<span id="cb47-56"><a href="#cb47-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-59"><a href="#cb47-59" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb47-60"><a href="#cb47-60" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb47-61"><a href="#cb47-61" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t1, <span class="at">correct =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb47-62"><a href="#cb47-62" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t1, <span class="at">correct =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb47-63"><a href="#cb47-63" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb47-64"><a href="#cb47-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-65"><a href="#cb47-65" aria-hidden="true" tabindex="-1"></a>**Respostas esperadas**</span>
+<span id="cb47-66"><a href="#cb47-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-67"><a href="#cb47-67" aria-hidden="true" tabindex="-1"></a>a) Com Yates: $\chi^2 = 0{,}50$; $p = 0{,}479$. Sem correção: $\chi^2 = 0{,}79$; $p = 0{,}376$.</span>
+<span id="cb47-68"><a href="#cb47-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-69"><a href="#cb47-69" aria-hidden="true" tabindex="-1"></a>b) Os dois p-valores são altos; a decisão **não** muda: não há evidência de associação a 5%.</span>
+<span id="cb47-70"><a href="#cb47-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-71"><a href="#cb47-71" aria-hidden="true" tabindex="-1"></a>c) A correção de Yates reduz cada discrepância em 0,5 antes de elevar ao quadrado, aproximando a distribuição contínua $\chi^2$ das contagens discretas. Ela é aplicada por padrão em tabelas 2×2 porque, com contagens pequenas, a aproximação contínua tende a produzir p-valores otimistas (falsos positivos).</span>
+<span id="cb47-72"><a href="#cb47-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-73"><a href="#cb47-73" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 3 — Teste exato e odds ratio</span></span>
+<span id="cb47-74"><a href="#cb47-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-77"><a href="#cb47-77" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb47-78"><a href="#cb47-78" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb47-79"><a href="#cb47-79" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(t1)</span>
+<span id="cb47-80"><a href="#cb47-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-81"><a href="#cb47-81" aria-hidden="true" tabindex="-1"></a><span class="co"># OR à mão: (casos expostos * não casos não expostos) / (não casos expostos * casos não expostos)</span></span>
+<span id="cb47-82"><a href="#cb47-82" aria-hidden="true" tabindex="-1"></a>(<span class="dv">13</span> <span class="sc">*</span> <span class="dv">694</span>) <span class="sc">/</span> (<span class="dv">147</span> <span class="sc">*</span> <span class="dv">46</span>)</span>
+<span id="cb47-83"><a href="#cb47-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-84"><a href="#cb47-84" aria-hidden="true" tabindex="-1"></a><span class="fu">v_cramer</span>(t1)</span>
+<span id="cb47-85"><a href="#cb47-85" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb47-86"><a href="#cb47-86" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-87"><a href="#cb47-87" aria-hidden="true" tabindex="-1"></a>**Respostas esperadas**</span>
+<span id="cb47-88"><a href="#cb47-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-89"><a href="#cb47-89" aria-hidden="true" tabindex="-1"></a>a) Fisher: $p = 0{,}379$ — concorda com o qui-quadrado (sem evidência de associação).</span>
+<span id="cb47-90"><a href="#cb47-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-91"><a href="#cb47-91" aria-hidden="true" tabindex="-1"></a>b) OR = (13 × 694) / (147 × 46) = 9.022 / 6.762 = **1,33**.</span>
+<span id="cb47-92"><a href="#cb47-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-93"><a href="#cb47-93" aria-hidden="true" tabindex="-1"></a>c) A chance de baixo peso é 1,33 vez maior entre fumantes, mas o IC95% (0,64–2,59) inclui o 1: o dado é compatível com ausência de associação e com efeitos em ambas as direções.</span>
+<span id="cb47-94"><a href="#cb47-94" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-95"><a href="#cb47-95" aria-hidden="true" tabindex="-1"></a>d) V de Cramér = 0,029: associação **desprezível**. O tamanho de efeito é mais informativo que o p-valor aqui.</span>
+<span id="cb47-96"><a href="#cb47-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-97"><a href="#cb47-97" aria-hidden="true" tabindex="-1"></a>::: {.callout-note}</span>
+<span id="cb47-98"><a href="#cb47-98" aria-hidden="true" tabindex="-1"></a>**Comentário para a aula:** este é um resultado importante e frequentemente mal interpretado. Na base, o tabagismo se associa ao **peso contínuo** ($p &lt; 0{,}001$, diferença de 190 g), mas não ao **ponto de corte** de 2.500 g. Dicotomizar o desfecho joga informação fora e reduz o poder.</span>
+<span id="cb47-99"><a href="#cb47-99" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb47-100"><a href="#cb47-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-101"><a href="#cb47-101" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 4 — A regra dos esperados</span></span>
+<span id="cb47-102"><a href="#cb47-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-105"><a href="#cb47-105" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb47-106"><a href="#cb47-106" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb47-107"><a href="#cb47-107" aria-hidden="true" tabindex="-1"></a>t4 <span class="ot">&lt;-</span> <span class="fu">table</span>(dados<span class="sc">$</span>tabagismo, dados<span class="sc">$</span>mortalidade_neonatal)</span>
+<span id="cb47-108"><a href="#cb47-108" aria-hidden="true" tabindex="-1"></a><span class="fu">addmargins</span>(t4)</span>
+<span id="cb47-109"><a href="#cb47-109" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">chisq.test</span>(t4)<span class="sc">$</span>expected, <span class="dv">1</span>)</span>
+<span id="cb47-110"><a href="#cb47-110" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t4, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value</span>
+<span id="cb47-111"><a href="#cb47-111" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t4, <span class="at">correct =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value</span>
+<span id="cb47-112"><a href="#cb47-112" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(t4)<span class="sc">$</span>p.value</span>
+<span id="cb47-113"><a href="#cb47-113" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb47-114"><a href="#cb47-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-115"><a href="#cb47-115" aria-hidden="true" tabindex="-1"></a>**Respostas esperadas**</span>
+<span id="cb47-116"><a href="#cb47-116" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-117"><a href="#cb47-117" aria-hidden="true" tabindex="-1"></a>a) Esperados: 721,9 / 18,1 e 156,1 / **3,9**. Sim: uma célula tem esperado abaixo de 5 (3,9), o que representa 25% das células — acima do limite de 20%.</span>
+<span id="cb47-118"><a href="#cb47-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-119"><a href="#cb47-119" aria-hidden="true" tabindex="-1"></a>b) Sem correção: $p = 0{,}021$; com Yates: $p = 0{,}043$; Fisher: $p = 0{,}041$. Os três rejeitam $H_0$, mas com margens diferentes.</span>
+<span id="cb47-120"><a href="#cb47-120" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-121"><a href="#cb47-121" aria-hidden="true" tabindex="-1"></a>c) **Fisher**, porque a regra dos esperados é violada. Se optasse pelo qui-quadrado, deveria declarar a versão usada e discutir a fragilidade do p-valor próximo de 0,05.</span>
+<span id="cb47-122"><a href="#cb47-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-123"><a href="#cb47-123" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 5 — Do categórico ao contínuo</span></span>
+<span id="cb47-124"><a href="#cb47-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-127"><a href="#cb47-127" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb47-128"><a href="#cb47-128" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb47-129"><a href="#cb47-129" aria-hidden="true" tabindex="-1"></a>t5 <span class="ot">&lt;-</span> <span class="fu">table</span>(dados<span class="sc">$</span>sexo, dados<span class="sc">$</span>baixo_peso)</span>
+<span id="cb47-130"><a href="#cb47-130" aria-hidden="true" tabindex="-1"></a><span class="fu">addmargins</span>(t5)</span>
+<span id="cb47-131"><a href="#cb47-131" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(t5, <span class="at">margin =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span>
+<span id="cb47-132"><a href="#cb47-132" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t5, <span class="at">correct =</span> <span class="cn">FALSE</span>)<span class="sc">$</span>p.value</span>
+<span id="cb47-133"><a href="#cb47-133" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t5, <span class="at">correct =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value</span>
+<span id="cb47-134"><a href="#cb47-134" aria-hidden="true" tabindex="-1"></a><span class="fu">fisher.test</span>(t5)<span class="sc">$</span>p.value</span>
+<span id="cb47-135"><a href="#cb47-135" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-136"><a href="#cb47-136" aria-hidden="true" tabindex="-1"></a><span class="fu">t.test</span>(peso_nasc <span class="sc">~</span> sexo, <span class="at">data =</span> dados)</span>
+<span id="cb47-137"><a href="#cb47-137" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb47-138"><a href="#cb47-138" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-139"><a href="#cb47-139" aria-hidden="true" tabindex="-1"></a>**Respostas esperadas**</span>
+<span id="cb47-140"><a href="#cb47-140" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-141"><a href="#cb47-141" aria-hidden="true" tabindex="-1"></a>a) Meninas: 37/444 = **8,3%**; meninos: 22/456 = **4,8%**.</span>
+<span id="cb47-142"><a href="#cb47-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-143"><a href="#cb47-143" aria-hidden="true" tabindex="-1"></a>b) Sem correção: $p = 0{,}033$; com Yates: $p = 0{,}046$; Fisher: $p = 0{,}043$. Os três rejeitam $H_0$ a 5%, mas o p-valor é limítrofe — a conclusão depende pouco do teste, mas muito do tamanho da amostra.</span>
+<span id="cb47-144"><a href="#cb47-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-145"><a href="#cb47-145" aria-hidden="true" tabindex="-1"></a>c) O teste t compara a **média do peso** (3.212 g × 3.320 g; $p = 0{,}001$); o qui-quadrado compara a **proporção de baixo peso** (8,3% × 4,8%; $p = 0{,}033$). São perguntas diferentes sobre os mesmos dados: uma usa toda a informação do peso, a outra apenas o ponto de corte. Por isso o teste t é mais potente aqui.</span>
+<span id="cb47-146"><a href="#cb47-146" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-147"><a href="#cb47-147" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 6 — Tabela 3×2</span></span>
+<span id="cb47-148"><a href="#cb47-148" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-151"><a href="#cb47-151" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb47-152"><a href="#cb47-152" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: true</span></span>
+<span id="cb47-153"><a href="#cb47-153" aria-hidden="true" tabindex="-1"></a>t6 <span class="ot">&lt;-</span> <span class="fu">table</span>(dados<span class="sc">$</span>escolaridade, dados<span class="sc">$</span>baixo_peso)</span>
+<span id="cb47-154"><a href="#cb47-154" aria-hidden="true" tabindex="-1"></a><span class="fu">addmargins</span>(t6)</span>
+<span id="cb47-155"><a href="#cb47-155" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(t6, <span class="at">margin =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="dv">3</span>)</span>
+<span id="cb47-156"><a href="#cb47-156" aria-hidden="true" tabindex="-1"></a><span class="fu">chisq.test</span>(t6)</span>
+<span id="cb47-157"><a href="#cb47-157" aria-hidden="true" tabindex="-1"></a><span class="fu">v_cramer</span>(t6)</span>
+<span id="cb47-158"><a href="#cb47-158" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb47-159"><a href="#cb47-159" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-160"><a href="#cb47-160" aria-hidden="true" tabindex="-1"></a>**Respostas esperadas**</span>
+<span id="cb47-161"><a href="#cb47-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-162"><a href="#cb47-162" aria-hidden="true" tabindex="-1"></a>a) $gl = (3-1)(2-1) = 2$.</span>
+<span id="cb47-163"><a href="#cb47-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-164"><a href="#cb47-164" aria-hidden="true" tabindex="-1"></a>b) $\chi^2 = 5{,}13$; $gl = 2$; $p = 0{,}077$.</span>
+<span id="cb47-165"><a href="#cb47-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-166"><a href="#cb47-166" aria-hidden="true" tabindex="-1"></a>c) V de Cramér = 0,075: associação fraca; e o p-valor não atinge 5%. O gradiente (8,4% → 6,6% → 3,4%) é sugestivo, mas o dado não sustenta uma conclusão firme.</span>
+<span id="cb47-167"><a href="#cb47-167" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-168"><a href="#cb47-168" aria-hidden="true" tabindex="-1"></a>d) Não é incoerente: no Módulo 2, a ANOVA do **peso contínuo** por escolaridade deu $p &lt; 0{,}001$. A diferença entre os dois resultados é o **poder**: usar o peso em gramas aproveita toda a variação; usar o ponto de corte de 2.500 g transforma uma variável rica em um único bit. Antes de concluir "não há associação", vale testar a tendência linear ou usar o desfecho contínuo.</span>
+<span id="cb47-169"><a href="#cb47-169" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-170"><a href="#cb47-170" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 7 — OR a partir de um artigo</span></span>
+<span id="cb47-171"><a href="#cb47-171" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-172"><a href="#cb47-172" aria-hidden="true" tabindex="-1"></a>**Respostas esperadas**</span>
+<span id="cb47-173"><a href="#cb47-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-174"><a href="#cb47-174" aria-hidden="true" tabindex="-1"></a>a) OR = (60 × 275) / (140 × 25) = 16.500 / 3.500 = **4,71**.</span>
+<span id="cb47-175"><a href="#cb47-175" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-176"><a href="#cb47-176" aria-hidden="true" tabindex="-1"></a>b) Não usa máscara: 60/200 = 30%; usa: 25/300 = 8,3%. Diferença de **21,7 pontos percentuais**.</span>
+<span id="cb47-177"><a href="#cb47-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-178"><a href="#cb47-178" aria-hidden="true" tabindex="-1"></a>c) Sugestão: *"Não usar máscara associou-se a uma chance 4,7 vezes maior de infecção respiratória (OR = 4,71; IC95% calculável com `fisher.test`) em profissionais de saúde, diferença que corresponde a 21,7 pontos percentuais na prevalência de infecção."*</span>
+<span id="cb47-179"><a href="#cb47-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-180"><a href="#cb47-180" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 8 — OR e RR</span></span>
+<span id="cb47-181"><a href="#cb47-181" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-182"><a href="#cb47-182" aria-hidden="true" tabindex="-1"></a>**Respostas esperadas**</span>
+<span id="cb47-183"><a href="#cb47-183" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-184"><a href="#cb47-184" aria-hidden="true" tabindex="-1"></a>a) Risco no exposto: $1{,}5 \times 0{,}40 = 0{,}60$ (60%).</span>
+<span id="cb47-185"><a href="#cb47-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-186"><a href="#cb47-186" aria-hidden="true" tabindex="-1"></a>b) $\text{OR} = 1{,}5 \times \dfrac{0{,}60}{0{,}40} = 2{,}25$.</span>
+<span id="cb47-187"><a href="#cb47-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-188"><a href="#cb47-188" aria-hidden="true" tabindex="-1"></a>c) A OR **exagera** o efeito (2,25 contra 1,50) porque o desfecho é frequente. No artigo, é preciso deixar claro qual medida foi usada: se o desenho permite estimar o RR (coorte ou transversal), reporte o RR; a OR é a alternativa quando o RR não é estimável (caso-controle) ou quando se usa regressão logística.</span>
+<span id="cb47-189"><a href="#cb47-189" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-190"><a href="#cb47-190" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 9 — Leitura crítica</span></span>
+<span id="cb47-191"><a href="#cb47-191" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-192"><a href="#cb47-192" aria-hidden="true" tabindex="-1"></a>**Respostas esperadas**</span>
+<span id="cb47-193"><a href="#cb47-193" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-194"><a href="#cb47-194" aria-hidden="true" tabindex="-1"></a>a) Três erros: (i) **p-valor não comprova causalidade** — "protege" sugere efeito causal que um teste bivariado não sustenta; (ii) **p-valor não mede força** — o V de Cramér é 0,075, associação fraca; (iii) a frase não informa o **tamanho de efeito** nem o intervalo de confiança.</span>
+<span id="cb47-195"><a href="#cb47-195" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-196"><a href="#cb47-196" aria-hidden="true" tabindex="-1"></a>b) Pelo texto, não é possível saber: é preciso ver o código. Em tabelas 2×2, <span class="in">`chisq.test()`</span> usa Yates por padrão; quem não especifica <span class="in">`correct = FALSE`</span> reportou o valor corrigido.</span>
+<span id="cb47-197"><a href="#cb47-197" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-198"><a href="#cb47-198" aria-hidden="true" tabindex="-1"></a>c) Sugestão: *"Observou-se associação inversa entre escolaridade materna e baixo peso ao nascer, com proporção de baixo peso de 8,4% no grupo Fundamental, 6,6% no Médio e 3,4% no Superior ($\chi^2 = 5{,}13$; $gl = 2$; $p = 0{,}077$; V de Cramér = 0,08). A associação é fraca e não atingiu significância estatística, embora o gradiente observado seja compatível com um efeito dose-resposta."*</span>
+<span id="cb47-199"><a href="#cb47-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-200"><a href="#cb47-200" aria-hidden="true" tabindex="-1"></a><span class="fu">## Questão 10 — Do resultado ao parágrafo</span></span>
+<span id="cb47-201"><a href="#cb47-201" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-202"><a href="#cb47-202" aria-hidden="true" tabindex="-1"></a>**Parágrafo-modelo**</span>
+<span id="cb47-203"><a href="#cb47-203" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-204"><a href="#cb47-204" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; Entre os 900 recém-nascidos da coorte, a proporção de baixo peso ao nascer foi maior entre os bebês de mães com pré-natal inadequado (8,6%) do que entre os de mães com pré-natal adequado (2,8%), diferença de 5,8 pontos percentuais (IC95% 2,9–8,7). A associação foi estatisticamente significativa (qui-quadrado de Pearson: $\chi^2 = 11{,}36$; $gl = 1$; $p &lt; 0{,}001$; teste exato de Fisher: $p = 0{,}0006$), com razão de chances de 3,26 (IC95% 1,58–6,72). A força da associação é modesta (V de Cramér = 0,11), e o desenho observacional não permite atribuir ao pré-natal inadequado uma relação causal com o baixo peso, que pode compartilhar determinantes socioeconômicos com o acesso ao serviço.</span></span>
+<span id="cb47-205"><a href="#cb47-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-206"><a href="#cb47-206" aria-hidden="true" tabindex="-1"></a>::: {.callout-tip}</span>
+<span id="cb47-207"><a href="#cb47-207" aria-hidden="true" tabindex="-1"></a><span class="fu">## Critérios de correção sugeridos</span></span>
+<span id="cb47-208"><a href="#cb47-208" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Critério <span class="pp">|</span> Peso <span class="pp">|</span></span>
+<span id="cb47-209"><a href="#cb47-209" aria-hidden="true" tabindex="-1"></a><span class="pp">|:---|:---:|</span></span>
+<span id="cb47-210"><a href="#cb47-210" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Código correto e reprodutível <span class="pp">|</span> 25% <span class="pp">|</span></span>
+<span id="cb47-211"><a href="#cb47-211" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Tabela, esperados e interpretação das proporções <span class="pp">|</span> 20% <span class="pp">|</span></span>
+<span id="cb47-212"><a href="#cb47-212" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Escolha entre qui-quadrado, Yates e Fisher <span class="pp">|</span> 25% <span class="pp">|</span></span>
+<span id="cb47-213"><a href="#cb47-213" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Medidas de efeito (OR, V de Cramér) com IC <span class="pp">|</span> 20% <span class="pp">|</span></span>
+<span id="cb47-214"><a href="#cb47-214" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Interpretação e parágrafo de resultados <span class="pp">|</span> 10% <span class="pp">|</span></span>
+<span id="cb47-215"><a href="#cb47-215" aria-hidden="true" tabindex="-1"></a>:::</span>
+</code></pre></div><button title="Copiar para a área de transferência" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+</div></div></div></div></div>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
